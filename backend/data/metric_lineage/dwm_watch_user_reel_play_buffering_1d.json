@@ -1,0 +1,249 @@
+{
+  "file": "dwm/dwm_watch_user_reel_play_buffering_1d.sql",
+  "target_table": "dwm.dwm_watch_user_reel_play_buffering_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'reel_play_buffering'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "event_name",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_id, a.event_name, a.server_time, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(a.event_extra, '$.play_direction') AS play_direction, GET_JSON_OBJECT(a.event_extra, '$.scene') AS scene FROM (SELECT a.dt, a.platform, a.event_name, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = 'reel_play_buffering' QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1) AS a"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_info",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "play_direction",
+        "scene",
+        "event_id",
+        "event_name",
+        "server_time",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.short_play_code, a.play_direction, a.scene)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.play_direction",
+        "expression": "a.play_direction",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.scene",
+        "expression": "a.scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "load_cnt",
+        "expression": "SUM(1) AS load_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(server_time) AS fst_watch_tm /*  当天首次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MAX(server_time) AS lst_watch_tm /* 当天末次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "order_info",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "43": "表达式分区建表才支持 这种写法---",
+    "68": "数据上报时间",
+    "72": "事件id相同的数据保留当天上报的最后一条 数据去重的排序",
+    "98": "当天首次会话时间",
+    "99": "当天末次会话时间"
+  },
+  "business_enrichment": {
+    "summary": "统计单日用户观看短剧的卡顿缓冲次数及时间，用于评估播放体验。",
+    "use_case": "产品和研发团队使用。用于监控短剧播放卡顿情况，评估不同版本或地区的播放流畅度，以优化播放体验。",
+    "metric_meanings": {
+      "load_cnt": "单日短剧播放卡顿缓冲的总次数",
+      "fst_watch_tm": "用户当天首次发生卡顿缓冲的服务器时间",
+      "lst_watch_tm": "用户当天末次发生卡顿缓冲的服务器时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name = 'reel_play_buffering'",
+        "meaning": "仅筛选短剧播放缓冲（卡顿）事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供用户播放缓冲的底层行为事件明细",
+      "dim.dim_user_account_view": "关联获取用户的账号、设备及注册等基础属性"
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "file": "ads/ads_product_user_short_play_1d.sql",
+  "target_table": "ads.ads_product_user_short_play_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "play_time_real",
+      "sources": [
+        {
+          "table": "dwm.`",
+          "alias": "dwm_watch_user_play_time_real_1d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "watch_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.user_id, a.short_play_code, MIN(a.fst_tm) AS fst_watch_tm, MIN(a.lst_tm) AS lst_watch_tm, ARRAY_AGG_DISTINCT(a.page_from) AS page_from, SUM(a.watch_times) AS watch_tm, BITMAP_AGG(a.episode) AS episode_cnt, MAX(CASE WHEN a.episode >= a.lock_begin + 1 THEN 1 ELSE 0 END) AS is_cross_lock, MAX(CASE WHEN a.episode >= b.total_episodes THEN 1 ELSE 0 END) AS is_finish_watch, MAX(CASE WHEN NOT c.user_id IS NULL THEN 1 ELSE 0 END) AS is_like, SUM(watch_cnt) AS watch_cnt FROM dwm.` AS dwm_watch_user_play_time_real_1d"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwm.`",
+        "alias": "dwm_watch_user_play_time_real_1d",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "short_play_code",
+        "fst_tm",
+        "lst_tm",
+        "page_from",
+        "watch_times",
+        "episode",
+        "lock_begin"
+      ],
+      "b": [
+        "total_episodes"
+      ],
+      "c": [
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(a.fst_tm) AS fst_watch_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MIN(a.lst_tm) AS lst_watch_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "page_from",
+        "expression": "ARRAY_AGG_DISTINCT(a.page_from) AS page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_tm",
+        "expression": "SUM(a.watch_times) AS watch_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_cnt",
+        "expression": "BITMAP_AGG(a.episode) AS episode_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_cross_lock",
+        "expression": "MAX(CASE WHEN a.episode >= a.lock_begin + 1 THEN 1 ELSE 0 END) AS is_cross_lock",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_finish_watch",
+        "expression": "MAX(CASE WHEN a.episode >= b.total_episodes THEN 1 ELSE 0 END) AS is_finish_watch",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_like",
+        "expression": "MAX(CASE WHEN NOT c.user_id IS NULL THEN 1 ELSE 0 END) AS is_like",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "SUM(watch_cnt) AS watch_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.`"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计用户维度的短剧单日播放行为，用于分析短剧观看及转化情况。",
+    "use_case": "产品和运营团队使用，用于评估短剧吸引力、付费解锁转化率及完播率，辅助内容策略调整。",
+    "metric_meanings": {
+      "fst_watch_tm": "单日首次观看时间",
+      "lst_watch_tm": "单日最后观看时间",
+      "watch_tm": "单日累计观看时长或总次数",
+      "episode_cnt": "单日观看的去重集数统计",
+      "is_cross_lock": "是否解锁付费集（观看至锁定集之后）",
+      "is_finish_watch": "是否完播（观看集数达到该剧总集数）",
+      "is_like": "是否点赞（存在点赞行为记录即为1）",
+      "watch_cnt": "单日累计播放次数总和"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户单日观看短剧的基础行为数据"
+    }
+  }
+}

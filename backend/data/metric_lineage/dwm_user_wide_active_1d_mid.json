@@ -1,0 +1,142 @@
+{
+  "file": "dwm/dwm_user_wide_active_1d_mid.sql",
+  "target_table": "dwm.dwm_user_wide_active_1d_mid",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.platform, a.user_id, a.event_id, a.event_name, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.model, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('app_start', 'app_launch', 'interactive', 'active', 'active_user') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_id",
+        "event_name",
+        "server_time",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "model",
+        "event_extra"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_id",
+        "expression": "a.event_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_name",
+        "expression": "a.event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "model",
+        "expression": "model",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.level') AS TEXT) AS level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.level_type') AS TEXT) AS level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.ab_test_id') AS TEXT) AS ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.from') AS TEXT) AS page_from",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "------------------------------",
+    "7": "表达式分区建表才支持 这种写法---",
+    "30": "数据上报时间",
+    "34": "事件id相同的数据保留当天上报的第一条 数据去重的排序"
+  },
+  "business_enrichment": {
+    "summary": "统计每日App活跃用户的中间宽表，用于支撑用户活跃度分析。",
+    "use_case": "运营和产品团队使用，用于分析App日活（DAU）、用户粘性及活跃趋势，辅助制定用户促活策略。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.dt = '${date_var}' AND a.event_name IN ('app_start', 'app_launch', 'interactive', 'active', 'active_user') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name",
+        "meaning": "筛选App启动及交互等活跃事件并按事件去重"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端所有用户行为事件明细数据"
+    }
+  }
+}

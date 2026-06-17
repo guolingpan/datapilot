@@ -1,0 +1,122 @@
+{
+  "file": "dwd/dwd_iaa_income_1d.sql",
+  "target_table": "dwd.dwd_iaa_income_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT SUM(CASE WHEN vam.campaign_id IS NULL OR vam.campaign_id = '' THEN hel.dollar ELSE 0 END) AS iaa_income_natural, SUM(CASE WHEN (vam.campaign_id <> '' OR NOT vam.campaign_id IS NULL) AND (hc.short_play_id IS NULL OR hc.short_play_id = 0 OR hsp.id IS NULL OR hsp.id = 0 OR hc.short_play_id <> hsp.id) THEN hel.dollar ELSE 0 END) AS iaa_income_other, hel.ad_unit_id AS ad_unit_id, '${date_var}' AS dt, hu.country_code AS country_code, hsp.id AS short_play_id FROM (SELECT DISTINCT (event_id) AS i"
+      },
+      {
+        "table": "dwd.dwd_real_items_1d",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.country_code = t2.country_code AND t1.ad_unit_id = t2.ad_unit_id AND t1.dt = t2.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_id",
+        "dt",
+        "iaa_income_natural",
+        "iaa_income_other",
+        "country_code",
+        "ad_unit_id"
+      ],
+      "t2": [
+        "dt",
+        "real_items",
+        "country_code",
+        "ad_unit_id"
+      ],
+      "hel": [
+        "ad_unit_id",
+        "uid",
+        "short_play_code",
+        "dollar"
+      ],
+      "hu": [
+        "country_code",
+        "user_id"
+      ],
+      "hsp": [
+        "id",
+        "short_play_code"
+      ],
+      "vam": [
+        "user_id",
+        "campaign_id"
+      ],
+      "hc": [
+        "campaign_id",
+        "short_play_id"
+      ]
+    },
+    "group_by": [
+      "t1.short_play_id",
+      "t1.dt"
+    ],
+    "output_metrics": [
+      {
+        "name": "t1.short_play_id",
+        "expression": "t1.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.dt",
+        "expression": "t1.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "iaa_income_natural",
+        "expression": "SUM(t1.iaa_income_natural * COALESCE(t2.real_items, 1)) AS iaa_income_natural",
+        "is_aggregate": true
+      },
+      {
+        "name": "iaa_income_other",
+        "expression": "SUM(t1.iaa_income_other * COALESCE(t2.real_items, 1)) AS iaa_income_other",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_real_items_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "drop table if exists dwd.dwd_iaa_income_1d;",
+    "5": "CREATE TABLE dwd.dwd_iaa_income_1d (",
+    "6": "short_play_id string,",
+    "7": "dt date,",
+    "8": "iaa_income_natural DECIMAL(20,5),",
+    "9": "iaa_income_other DECIMAL(20,5)",
+    "10": ")",
+    "11": "PARTITION BY date_trunc('day', dt)",
+    "12": "PROPERTIES (",
+    "13": "\"enable_persistent_index\" = \"true\"",
+    "14": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧的自然与非自然广告收入明细数据。",
+    "use_case": "供短剧运营和商业化团队使用，用于评估各短剧的广告变现能力及ROI分析。",
+    "metric_meanings": {
+      "iaa_income_natural": "短剧自然流量广告收入，结合实际系数折算",
+      "iaa_income_other": "短剧其他流量广告收入，结合实际系数折算"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "t1": "提供短剧原始广告收入及基础维度信息",
+      "dwd.dwd_real_items_1d": "提供国家及广告单元级别的真实折算系数"
+    }
+  }
+}

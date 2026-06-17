@@ -1,0 +1,378 @@
+{
+  "file": "ads/ads_cms_material_daily_report.sql",
+  "target_table": "ads.ads_cms_material_daily_report",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "match_pay",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_time",
+            "dollar",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5) AND first_subscription = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "create_time",
+            "real_dollar",
+            "first_subscription",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 AND TRIM(campaign_id) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "id",
+            "user_id",
+            "ad_id",
+            "create_time",
+            "is_valid_report_v3",
+            "campaign_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT adm.dt, adm.ad_id, COUNT(DISTINCT adm.user_id) AS pay_unt, COUNT(1) AS pay_cnt FROM (/* 具体匹配 */ SELECT dt, id, user_id, ad_id, create_time, create_time2 FROM (SELECT dt, id, user_id, ad_id, create_time, LEAD(create_time, 1, '9999-12-31 23:59:59') OVER (PARTITION BY user_id ORDER BY create_time) AS create_time2 FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 AND TRIM(campaign_id) <> '') AS t) AS adm JOIN (SELECT dt, 1 AS type, user_id, dollar AS pay_amt, pay_time FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT dt, 2 AS type, user_id, real_dollar AS pay_amt, create_time FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 2, 5) AND first_subscription = 1) AS pay O"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_ad_mg_material_daily_report_view",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE start_time_day = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_video_ad_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.ad_id = b.ad_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_material_view",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.material_id = c.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "match_pay",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "a.start_time_day = match_pay.dt AND a.ad_id = match_pay.ad_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "id",
+        "ad_channel",
+        "material_id",
+        "optimizer",
+        "spend",
+        "cpc",
+        "cpm",
+        "impressions",
+        "clicks",
+        "ctr",
+        "ads_num",
+        "registration",
+        "app_install",
+        "real_time_app_install",
+        "conversion",
+        "start_time_day",
+        "ad_id"
+      ],
+      "b": [
+        "media_material_id",
+        "video_create_time",
+        "campaign_id",
+        "campaign_name",
+        "ad_group_id",
+        "ad_group_name",
+        "ad_id",
+        "ad_name"
+      ],
+      "c": [
+        "title",
+        "cover_id",
+        "frame_extraction_cover",
+        "video_url",
+        "producer",
+        "short_play_id",
+        "duration",
+        "id"
+      ],
+      "match_pay": [
+        "pay_unt",
+        "dt",
+        "ad_id"
+      ],
+      "adm": [
+        "dt",
+        "ad_id",
+        "user_id",
+        "create_time2",
+        "create_time"
+      ],
+      "pay": [
+        "pay_time",
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "a.start_time_day AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.id",
+        "expression": "a.id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.ad_channel",
+        "expression": "a.ad_channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.material_id",
+        "expression": "a.material_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.optimizer",
+        "expression": "a.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.spend",
+        "expression": "a.spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.cpc",
+        "expression": "a.cpc",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.cpm",
+        "expression": "a.cpm",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.impressions",
+        "expression": "a.impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.clicks",
+        "expression": "a.clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.ctr",
+        "expression": "a.ctr",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.ads_num",
+        "expression": "a.ads_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.registration",
+        "expression": "a.registration",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_install",
+        "expression": "a.app_install",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.real_time_app_install",
+        "expression": "a.real_time_app_install",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.conversion",
+        "expression": "a.conversion",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "match_pay.pay_unt AS pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.media_material_id /* dim_hi_video_ad_view */",
+        "expression": "b.media_material_id /* dim_hi_video_ad_view */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.video_create_time",
+        "expression": "b.video_create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_id",
+        "expression": "b.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.ad_group_id",
+        "expression": "b.ad_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.ad_group_name",
+        "expression": "b.ad_group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.ad_id",
+        "expression": "b.ad_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.ad_name",
+        "expression": "b.ad_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.title /* dim_hi_material_view */",
+        "expression": "c.title /* dim_hi_material_view */",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.cover_id",
+        "expression": "c.cover_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.frame_extraction_cover",
+        "expression": "c.frame_extraction_cover",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.video_url",
+        "expression": "c.video_url",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.producer",
+        "expression": "c.producer",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.short_play_id",
+        "expression": "c.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.duration",
+        "expression": "c.duration",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwd.dwd_ad_mg_material_daily_report_view",
+    "dim.dim_mg_video_ad_view",
+    "dim.dim_mg_material_view",
+    "match_pay"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "具体匹配",
+    "40": "dim_hi_video_ad_view",
+    "49": "dim_hi_material_view"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各广告素材的投放消耗、转化及带来的实际支付情况，用于素材效果评估。",
+    "use_case": "优化师和素材制作团队使用。用于评估不同素材的ROI、获客成本及转化效果，指导后续素材制作和广告预算分配。",
+    "metric_meanings": {
+      "spend": "广告素材的每日投放总花费",
+      "impressions": "广告素材的每日总曝光次数",
+      "clicks": "广告素材的每日总点击次数",
+      "registration": "广告素材带来的注册用户数",
+      "app_install": "广告素材带来的App安装量",
+      "conversion": "广告平台回传的转化数",
+      "pay_unt": "广告归因带来的实际支付金额或人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或已完成的有效单买订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2, 5) AND first_subscription = 1",
+        "meaning": "筛选有效的首次订阅记录"
+      },
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1 AND TRIM(campaign_id) <> ''",
+        "meaning": "筛选有明确广告计划的有效归因数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_mg_material_daily_report_view": "提供素材维度的每日基础投放与转化数据",
+      "dim.dim_mg_video_ad_view": "补充广告计划、广告组等层级维度信息",
+      "dim.dim_mg_material_view": "补充素材标题、制作人、短剧等内容属性",
+      "dwd.dwd_trade_bs_order_view": "提供单买订单的支付数据用于计算后端转化",
+      "dwd.dwd_trade_subscription_user_view": "提供订阅订单的支付数据用于计算后端转化",
+      "dwd.dwd_ad_bs_ad_match_view": "提供用户与广告的归因匹配关系"
+    }
+  }
+}

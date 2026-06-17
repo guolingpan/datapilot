@@ -1,0 +1,745 @@
+{
+  "file": "ads/ads_core_metrics.sql",
+  "target_table": "ads.ads_core_metrics",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "user",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "reg_tm",
+            "device_id",
+            "user_id",
+            "match_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, reg_tm, COALESCE(platform, 0) AS platform, CASE WHEN channel IS NULL OR TRIM(channel) = '' THEN '' ELSE channel END AS channel, device_id FROM (SELECT COALESCE(user_id, match_id) AS user_id, platform, channel, reg_tm, device_id, ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id) ORDER BY dt) AS rn FROM ads.ads_wide_user_create_v3_1d WHERE dt <= '${date_var}') AS a WHERE rn = 1"
+    },
+    {
+      "cte_name": "active",
+      "sources": [
+        {
+          "table": "user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_name",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_name",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COUNT(DISTINCT a.user_id) AS dau, COUNT(DISTINCT CASE WHEN a.event_name = 'interactive' OR a.event_name = 'app_start' OR a.event_name = 'app_launch' THEN a.user_id ELSE NULL END) AS login_users FROM (SELECT DISTINCT user_id, event_name FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}') AS a LEFT JOIN user AS b ON a.user_id = b.user_id WHERE NOT a.user_id IS NULL"
+    },
+    {
+      "cte_name": "usercnt",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT reg_tm IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "reg_tm",
+            "channel",
+            "platform",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, HOUR(reg_tm) AS hours, CASE WHEN channel IS NULL OR TRIM(channel) = '' THEN '' ELSE channel END AS channel, COALESCE(platform, 0) AS platform, COUNT(CASE WHEN NOT user_id IS NULL AND match_id IS NULL THEN user_id ELSE NULL END) AS natural_users, COUNT(COALESCE(user_id, match_id)) AS new_users, COUNT(CASE WHEN NOT user_id IS NULL AND match_id IS NULL THEN NULL ELSE user_id END) AS match_users, BITMAP_AGG(COALESCE(user_id, match_id)) AS new_users_bit FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}' AND NOT reg_tm IS NULL GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "appevent",
+      "sources": [
+        {
+          "table": "user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "user_id",
+            "event_name",
+            "event_extra",
+            "app_version",
+            "server_time",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('app_start', 'parse_to_jump', 'order_create_fail', 'order_show', 'order_create', 'interactive', 'app_launch', 'ad_real_impressions', 'ad_placement_show', 'watch_ad_click')",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_name",
+            "event_extra",
+            "app_version",
+            "server_time",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.hours, b.platform, b.channel, COUNT(DISTINCT CASE WHEN a.event_name = 'app_start' THEN a.user_id ELSE NULL END) AS app_start_users, BITMAP_AGG(CASE WHEN a.event_name = 'app_start' THEN a.user_id ELSE NULL END) AS app_start_users_bit, COUNT(DISTINCT CASE WHEN event_name = 'parse_to_jump' AND GET_JSON_OBJECT(event_extra, '$.reel_id') <> '' THEN a.user_id ELSE NULL END) AS match_users_pull_drama_success, COUNT(DISTINCT CASE WHEN a.event_name = 'order_create_fail' THEN a.user_id ELSE NULL END) AS pay_fail_users, COUNT(DISTINCT CASE WHEN (b.platform = 1 AND a.event_name = 'order_show') OR (b.platform = 2 AND VERSION_COMPARE(a.app_version, '1.6.5') < 0 AND a.event_name = 'order_create') OR (b.platform = 2 AND VERSION_COMPARE(a.app_version, '1.6.5') >= 0 AND a.event_name = 'order_show') "
+    },
+    {
+      "cte_name": "newuserstart",
+      "sources": [
+        {
+          "table": "usercnt",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "channel",
+            "platform",
+            "hours",
+            "new_users_bit"
+          ]
+        },
+        {
+          "table": "appevent",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_start_users_bit",
+            "hours",
+            "channel",
+            "platform"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT channel, platform, hours, BITMAP_UNION_COUNT(app_start_users) AS app_start_users FROM (SELECT a.channel, a.platform, a.hours, BITMAP_AND(a.new_users_bit, b.app_start_users_bit) AS app_start_users FROM usercnt AS a LEFT JOIN appevent AS b ON a.channel = b.channel AND a.platform = b.platform AND a.hours = b.hours) AS a GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "sub",
+      "sources": [
+        {
+          "table": "user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "user_id",
+            "create_time",
+            "pay_time",
+            "dt",
+            "status",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "create_time",
+            "dt",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_time",
+            "dt",
+            "order_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.hours, b.platform, b.channel, COUNT(*) AS unsubscribe_count FROM (SELECT HOUR(create_time) AS hours, user_id FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (5) UNION ALL SELECT HOUR(pay_time) AS hours, user_id FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (5)) AS a LEFT JOIN user AS b ON a.user_id = b.user_id WHERE NOT a.user_id IS NULL GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "ord",
+      "sources": [
+        {
+          "table": "user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "user_id",
+            "dollar",
+            "real_dollar",
+            "server_time",
+            "event_extra",
+            "pay_time",
+            "create_time",
+            "dt",
+            "order_status",
+            "status",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'ad_impressions' AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "server_time",
+            "event_extra",
+            "dt",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "pay_time",
+            "dt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "real_dollar",
+            "create_time",
+            "dt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.hours, b.platform, b.channel, COUNT(CASE WHEN a.otype <> 'imp' THEN a.user_id ELSE NULL END) AS order_total, SUM(a.pay_amt) AS total_income FROM (SELECT HOUR(pay_time) AS hours, user_id, 'order' AS otype, dollar AS pay_amt FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT HOUR(create_time) AS hours, user_id, 'sub' AS otype, real_dollar AS pay_amt FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 5) UNION ALL SELECT HOUR(server_time) AS hours, user_id, 'imp' AS otype, GET_JSON_OBJECT(event_extra, '$.ecpm') AS pay_amt FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'ad_impressions' AND NOT user_id IS NULL) AS a LEFT JOIN user AS b ON a.user_id = b.user_id WHERE NOT a"
+    },
+    {
+      "cte_name": "newuser",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT reg_tm IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "reg_tm",
+            "channel",
+            "platform",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, HOUR(reg_tm) AS hours, CASE WHEN channel IS NULL OR TRIM(channel) = '' THEN '' ELSE channel END AS channel, COALESCE(platform, 0) AS platform, COALESCE(user_id, match_id) AS user_id FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}' AND NOT reg_tm IS NULL"
+    },
+    {
+      "cte_name": "neword",
+      "sources": [
+        {
+          "table": "newuser",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL AND NOT b.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "user_id",
+            "pay_time",
+            "create_time",
+            "dt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_time",
+            "dt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "create_time",
+            "dt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.hours, b.platform, b.channel, COUNT(DISTINCT CASE WHEN a.otype = 'order' THEN a.user_id ELSE NULL END) AS new_internal_purchase_users, COUNT(DISTINCT CASE WHEN a.otype = 'sub' THEN a.user_id ELSE NULL END) AS new_subscription_users FROM (SELECT HOUR(pay_time) AS hours, user_id, 'order' AS otype FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT HOUR(create_time) AS hours, user_id, 'sub' AS otype FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 5)) AS a INNER JOIN newuser AS b ON a.user_id = b.user_id WHERE NOT a.user_id IS NULL AND NOT b.user_id IS NULL GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "installstart",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT reg_tm IS NULL AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "device_id",
+            "reg_tm",
+            "channel",
+            "platform",
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "channel",
+            "user_id",
+            "device_id",
+            "server_time",
+            "dt",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'app_start'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "device_id",
+            "server_time",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.hours, a.platform, a.channel, COUNT(DISTINCT a.device_id) AS new_install_users, COUNT(DISTINCT b.device_id) AS app_start_devices FROM (SELECT HOUR(reg_tm) AS hours, CASE WHEN channel IS NULL OR TRIM(channel) = '' THEN '' ELSE channel END AS channel, COALESCE(platform, 0) AS platform, device_id FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}' AND NOT reg_tm IS NULL AND NOT user_id IS NULL) AS a LEFT JOIN (SELECT a.hours, b.platform, b.channel, a.device_id FROM (SELECT HOUR(server_time) AS hours, user_id, device_id FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'app_start') AS a LEFT JOIN user AS b ON a.user_id = b.user_id WHERE NOT a.user_id IS NULL) AS b ON a.hours = b.hours AND a.platform = b.platform AND a.channel = b.channel AND a.dev"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "usercnt",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "active",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "1 = 1",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "appevent",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = c.channel AND a.platform = c.platform AND a.hours = c.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "sub",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = d.channel AND a.platform = d.platform AND a.hours = d.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ord",
+        "alias": "e",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = e.channel AND a.platform = e.platform AND a.hours = e.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "neword",
+        "alias": "f",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = f.channel AND a.platform = f.platform AND a.hours = f.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "newuserstart",
+        "alias": "g",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = g.channel AND a.platform = g.platform AND a.hours = g.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "installstart",
+        "alias": "h",
+        "join_type": "LEFT",
+        "on_condition": "a.channel = h.channel AND a.platform = h.platform AND a.hours = h.hours",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "hours",
+        "channel",
+        "platform",
+        "natural_users",
+        "new_users",
+        "match_users",
+        "user_id",
+        "pay_amt",
+        "device_id",
+        "event_name",
+        "otype",
+        "new_users_bit",
+        "app_version",
+        "event_extra"
+      ],
+      "b": [
+        "dau",
+        "login_users",
+        "platform",
+        "channel",
+        "user_id",
+        "device_id",
+        "app_start_users_bit",
+        "hours"
+      ],
+      "g": [
+        "app_start_users",
+        "hours",
+        "channel",
+        "platform"
+      ],
+      "c": [
+        "match_users_pull_drama_success",
+        "pay_fail_users",
+        "start_pay_users",
+        "daily_active_users",
+        "ads_scene_show_count",
+        "ads_scene_count",
+        "incentive_ads_show_count",
+        "incentive_ads_scene_count",
+        "hours",
+        "channel",
+        "platform"
+      ],
+      "e": [
+        "order_total",
+        "total_income",
+        "hours",
+        "channel",
+        "platform"
+      ],
+      "h": [
+        "app_start_devices",
+        "new_install_users",
+        "hours",
+        "channel",
+        "platform"
+      ],
+      "d": [
+        "unsubscribe_count",
+        "hours",
+        "channel",
+        "platform"
+      ],
+      "f": [
+        "new_internal_purchase_users",
+        "new_subscription_users",
+        "hours",
+        "channel",
+        "platform"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.hours",
+        "expression": "a.hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.channel",
+        "expression": "a.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.natural_users",
+        "expression": "a.natural_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.new_users",
+        "expression": "a.new_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.dau",
+        "expression": "b.dau",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.login_users",
+        "expression": "b.login_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "g.app_start_users",
+        "expression": "g.app_start_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.match_users_pull_drama_success",
+        "expression": "c.match_users_pull_drama_success",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.match_users",
+        "expression": "a.match_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.pay_fail_users",
+        "expression": "c.pay_fail_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.start_pay_users",
+        "expression": "c.start_pay_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "unsubscribe_count",
+        "expression": "COALESCE(d.unsubscribe_count, 0) AS unsubscribe_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "e.order_total",
+        "expression": "e.order_total",
+        "is_aggregate": false
+      },
+      {
+        "name": "e.total_income",
+        "expression": "e.total_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.daily_active_users",
+        "expression": "c.daily_active_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_internal_purchase_users",
+        "expression": "COALESCE(f.new_internal_purchase_users, 0) AS new_internal_purchase_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_subscription_users",
+        "expression": "COALESCE(f.new_subscription_users, 0) AS new_subscription_users",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.ads_scene_show_count",
+        "expression": "c.ads_scene_show_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.ads_scene_count",
+        "expression": "c.ads_scene_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.incentive_ads_show_count",
+        "expression": "c.incentive_ads_show_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.incentive_ads_scene_count",
+        "expression": "c.incentive_ads_scene_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "h.app_start_devices",
+        "expression": "h.app_start_devices",
+        "is_aggregate": false
+      },
+      {
+        "name": "h.new_install_users",
+        "expression": "h.new_install_users",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_create_v3_1d",
+    "user",
+    "dwm.dwm_user_wide_active_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "usercnt",
+    "appevent",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwd.dwd_trade_bs_order_view",
+    "newuser",
+    "active",
+    "sub",
+    "ord",
+    "neword",
+    "newuserstart",
+    "installstart"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日新增、活跃、行为事件及订阅转化情况的核心指标表。",
+    "use_case": "管理层与运营团队使用，用于监控大盘核心数据走势，评估获客、活跃及商业化变现效果。",
+    "metric_meanings": {
+      "new_users_bit": "每日新注册用户数（注册时间非空）",
+      "app_start_users_bit": "每日启动App的用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_wide_user_create_v3_1d",
+        "condition": "NOT reg_tm IS NULL",
+        "meaning": "筛选出真正完成注册的用户"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('app_start', 'parse_to_jump', 'order_create_fail', 'order_show', 'order_create', 'interactive', 'app_launch', 'ad_real_impressions', 'ad_placement_show', 'watch_ad_click')",
+        "meaning": "筛选启动、订单、广告等核心事件"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (5)",
+        "meaning": "筛选已成功或生效的订阅记录"
+      },
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status IN (5)",
+        "meaning": "筛选已支付或成功的订单记录"
+      },
+      {
+        "table": "user",
+        "condition": "NOT a.user_id IS NULL",
+        "meaning": "剔除无用户归属的异常数据"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_create_v3_1d": "提供用户基础属性及新增注册数据",
+      "dwm.dwm_user_wide_active_1d": "提供每日活跃用户明细",
+      "dwd.dwd_flow_app_event_all_view": "提供用户核心行为事件明细",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅状态明细",
+      "dwd.dwd_trade_bs_order_view": "提供用户订单交易明细"
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "file": "dwd/dwd_reg_ad_revenue_1d.sql",
+  "target_table": "dwd.dwd_reg_ad_revenue_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t7)",
+        "alias": "t7",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t1.campaign_id AS campaign_id, t1.dt AS dt, t1.reg_date AS reg_date, COALESCE(COALESCE(t1.country_code, t2.country_code), 0) AS country_code, COALESCE(COALESCE(t1.ad_unit_id, t2.ad_unit_id), 0) AS ad_unit_id, t1.all_ad_income AS all_ad_income, t1.all_ad_income * COALESCE(t2.estimatedEarnings / NULLIF(t2.all_ad_income, 0), 1) AS all_ad_income_fix FROM (SELECT tb.reg_date AS reg_date, tb.statistic_date AS dt, tb.campaign_id AS campaign_id, tb.country_code, SUM(tb.dollar) AS all_ad_income, t"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "campaign_id",
+        "dt",
+        "reg_date",
+        "all_ad_income",
+        "country_code",
+        "ad_unit_id"
+      ],
+      "t2": [
+        "country_code",
+        "ad_unit_id",
+        "estimatedEarnings",
+        "all_ad_income",
+        "country",
+        "ad_unit"
+      ],
+      "tb": [
+        "country_code",
+        "reg_date",
+        "statistic_date",
+        "campaign_id",
+        "ad_unit_id",
+        "dollar"
+      ],
+      "hu": [
+        "uid",
+        "country_code",
+        "user_id",
+        "create_time"
+      ],
+      "hel": [
+        "dollar",
+        "ad_unit_id",
+        "statistic_date",
+        "uid"
+      ],
+      "vam": [
+        "campaign_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "campaign_id",
+      "dt",
+      "reg_date",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_date",
+        "expression": "reg_date",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_ad_income)",
+        "expression": "SUM(all_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income_fix)",
+        "expression": "SUM(all_ad_income_fix)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "drop table if exists dwd.dwd_reg_ad_revenue_1d;",
+    "4": "CREATE TABLE dwd.dwd_reg_ad_revenue_1d (",
+    "5": "`campaign_id` string COMMENT '推广系列Id',",
+    "6": "`dt` date COMMENT '统计日期',",
+    "7": "`reg_date` date COMMENT '注册日期',",
+    "8": "`country_code` string COMMENT '投放国家',",
+    "9": "`all_ad_income` DECIMAL(20,5) COMMENT '广告总收入',",
+    "10": "`all_ad_income_fix` DECIMAL(20,5) COMMENT '广告总收入（修正后）'",
+    "11": ")",
+    "12": "PARTITION BY date_trunc('day', dt)",
+    "13": "DISTRIBUTED BY HASH (country_code)",
+    "14": "PROPERTIES (",
+    "15": "\"enable_persistent_index\" = \"true\"",
+    "16": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计按注册日、国家、广告活动划分的每日广告收入明细。",
+    "use_case": "投放优化师和商业化团队使用，追踪不同买量渠道和国家的新增用户后续每天的广告变现能力，评估投放ROI。",
+    "metric_meanings": {
+      "SUM(all_ad_income)": "每日产生的总广告收入汇总",
+      "SUM(all_ad_income_fix)": "经过修正（如反作弊或汇率调整）后的总广告收入"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

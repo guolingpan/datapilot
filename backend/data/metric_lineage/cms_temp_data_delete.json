@@ -1,0 +1,10 @@
+{
+  "file": "cms/cms_temp_data_delete.sql",
+  "target_table": "",
+  "layer": "cms",
+  "ctes": [],
+  "final_select": {},
+  "all_source_tables": [],
+  "parse_error": "SQL parse failed",
+  "inline_comments": {}
+}

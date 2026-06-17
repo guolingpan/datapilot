@@ -1,0 +1,1896 @@
+{
+  "_comment": "待补表映射模板：请填写 table(schema.table) 字段，填完后可自动生成 glossary entries 再训练",
+  "_count": 210,
+  "mappings": [
+    {
+      "sheet": "基础总指标-通用",
+      "row": 2,
+      "term": "总收入",
+      "table": "",
+      "description": "统计周期内端内所有IAP（包含订阅，单购）+IAA收入、端外三方支付",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 3,
+      "term": "净收入",
+      "table": "",
+      "description": "统计周期内端内所有IAP（包含订阅，单购)*按个各地区税率*渠道费+IAA收入+端外三方支付*三方渠道费",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 4,
+      "term": "净营收毛利",
+      "table": "",
+      "description": "净收入-返点后投放消耗(总投放消耗*返点比例)",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 5,
+      "term": "IAP",
+      "table": "",
+      "description": "统计周期内端内所有付费收入（包含会员（连续订阅，非连续会员），充值）+端外三方支付",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 6,
+      "term": "会员收入",
+      "table": "",
+      "description": "连续会员+非连续会员+端外三方支付",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 7,
+      "term": "充值收入",
+      "table": "",
+      "description": "直接充值的非会员收入+端外三方支付",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 8,
+      "term": "端内IAA（广告）",
+      "table": "",
+      "description": "端内统计周期内广告收入",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 9,
+      "term": "订阅收入",
+      "table": "",
+      "description": "开通订阅订单的收入（连续包周，月，年）",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 10,
+      "term": "历史金币会员收入",
+      "table": "",
+      "description": "历史金币会员的收入",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 11,
+      "term": "单购会员收入（目前没有）",
+      "table": "",
+      "description": "单订普通包（周，月，年）收入",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 13,
+      "term": "新客ARPU",
+      "table": "",
+      "description": "拉新用户当日的内购收入/拉新用户数",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 14,
+      "term": "ARPPU",
+      "table": "",
+      "description": "统计周日内付费收入（包含订阅）/统计周期内活跃付费用户总数",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 15,
+      "term": "支付率",
+      "table": "",
+      "description": "付费总人数/统计周期内活跃用户数量",
+      "scene": "管理驾驶舱",
+      "module": "营收相关"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 16,
+      "term": "自然用户",
+      "table": "",
+      "description": "没有归因campaign信息标签的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 17,
+      "term": "归因用户",
+      "table": "",
+      "description": "被广告归因或者广告拉活的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 18,
+      "term": "每日新增的uid用户即为新用户",
+      "table": "",
+      "description": "新增游客id，新增社媒绑定id（合并）",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 19,
+      "term": "纯粹新增用户数量",
+      "table": "",
+      "description": "统计周期内生成新的UID即算一个新增（包含自然用户和归因用户）",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 20,
+      "term": "卸载重装用户数",
+      "table": "",
+      "description": "统计周期内再次卸载重装的用户（按照7天染色期）",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 21,
+      "term": "V3拉新",
+      "table": "",
+      "description": "纯粹新客+卸载重装用户数",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 22,
+      "term": "保活用户数量",
+      "table": "",
+      "description": "统计周期内仍旧未卸载APP保持交互可能的用户数量",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 23,
+      "term": "交互用户数量",
+      "table": "",
+      "description": "统计周期内存在交互行为包含push交互的用户数量",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 24,
+      "term": "活跃用户数量",
+      "table": "",
+      "description": "统计周期实际活跃过（登录+交互）过APP的用户数量",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 25,
+      "term": "付费用户数量",
+      "table": "",
+      "description": "统计周期内产生过付费行为的用户数量（包含订阅用户）",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 26,
+      "term": "订阅用户数量（在期会员）",
+      "table": "",
+      "description": "统计周期内仍在订阅状态的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 27,
+      "term": "连续订阅状态用户（连续订阅在期会员）",
+      "table": "",
+      "description": "统计周期内仍在连续订阅状态的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 28,
+      "term": "广告用户数量",
+      "table": "",
+      "description": "统计周期内产生过广告价值的用户数量（没有内购行为，包含系统赠币）",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 29,
+      "term": "混合用户数量",
+      "table": "",
+      "description": "统计周期内有付费行为且有产生广告价值的用户数量",
+      "scene": "管理驾驶舱",
+      "module": "用户规模"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 30,
+      "term": "广告投放消耗",
+      "table": "",
+      "description": "当日买入新客消耗的成本求和",
+      "scene": "管理驾驶舱",
+      "module": "市场概览"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 56,
+      "term": "用户的注册时间到活跃时间或者支付时间的时间差",
+      "table": "",
+      "description": "用户从注册时间到活跃或者支付时间的时间差",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 57,
+      "term": "单购用户",
+      "table": "",
+      "description": "单购纯付费(只有单购，没有连续订阅，订阅行为，广告行为的用户)",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 58,
+      "term": "付费变现用户",
+      "table": "",
+      "description": "混合付费用户（单订+连续订阅+订阅，且非广告用户）",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 59,
+      "term": "连续订阅用户",
+      "table": "",
+      "description": "购买且状态为连续订阅的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 60,
+      "term": "订阅用户",
+      "table": "",
+      "description": "购买且状态为订阅的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 61,
+      "term": "广告用户",
+      "table": "",
+      "description": "只有广告变现行为，没有单购，没有订阅，没有连续订阅的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 62,
+      "term": "混合变现用户",
+      "table": "",
+      "description": "既有支付行为（单购，订阅，连续订阅）+广告变现",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 63,
+      "term": "无商业化行为用户",
+      "table": "",
+      "description": "没有支付行为，也没有广告变现的用户",
+      "scene": "管理驾驶舱",
+      "module": "用户构成"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 64,
+      "term": "在周期内用户所能产生的价值",
+      "table": "",
+      "description": "周期内用户变现总价值（订阅+连续订阅+广告+单购）/拉活用户数",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 65,
+      "term": "在周期内用户所能产生的净价值（去掉税率，渠道费）",
+      "table": "",
+      "description": "周期内用户变现总价值（订阅+连续订阅+广告+单购）*税率*渠道费/拉活用户数",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 66,
+      "term": "每次用户被激活后的周期标识下对应的后续的窗口期内的收入",
+      "table": "",
+      "description": "",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 67,
+      "term": "ROI = LTV/UAC",
+      "table": "",
+      "description": "当前ROI速度",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 68,
+      "term": "净ROI = 净ltv/净UAC",
+      "table": "",
+      "description": "当前ROI速度",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 69,
+      "term": "以注册用户为维度的ROI变化",
+      "table": "",
+      "description": "以纯粹新客为起始维度的ROI周期变化",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 70,
+      "term": "以v3拉新为为维度的ROI变化",
+      "table": "",
+      "description": "以v3拉新为起始维度的ROI周期变化",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 71,
+      "term": "为每日消耗/不同口径下拉新的人数",
+      "table": "",
+      "description": "比如V3口径下的UAC为当日对应消耗/V3拉新总人数",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "基础总指标-通用",
+      "row": 72,
+      "term": "为不同版本口径下周期的LTV/UAC",
+      "table": "",
+      "description": "比如V5口径下的UAC为每次拉新周期的起始日期对应的每日的累计收入/最初的UAC为不同日期下的ROI",
+      "scene": "管理驾驶舱",
+      "module": "商业化增长"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 2,
+      "term": "内容剧收入",
+      "table": "",
+      "description": "每日每部剧的总收",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 3,
+      "term": "剧归因收入",
+      "table": "",
+      "description": "当该剧进入投放状态中，所有被这部剧归因来的收入的后续收入全部算入该剧",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 4,
+      "term": "剧集进度时长",
+      "table": "",
+      "description": "用户在该剧看的每一集的进度",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 5,
+      "term": "剧集净时长(剧集播放时长)",
+      "table": "",
+      "description": "用户在该剧看的每一集的驻留的时长",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 6,
+      "term": "剧集有效播放",
+      "table": "",
+      "description": "用户在某一部剧的某一集只要驻留时长超过5秒算为有效播放",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 7,
+      "term": "剧投放点击率",
+      "table": "",
+      "description": "剧的投放素材在外部投放的点击次数/剧的投放素材在外部投放的曝光次数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 8,
+      "term": "解锁集数",
+      "table": "",
+      "description": "当前累计解锁总集数（金币，奖券，广告，支付）",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 9,
+      "term": "解锁人数",
+      "table": "",
+      "description": "当前累计过该剧集的人数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 10,
+      "term": "人均解锁集数",
+      "table": "",
+      "description": "当前累计解锁总集数/当前累计解锁总人数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 11,
+      "term": "付费人数",
+      "table": "",
+      "description": "去重统在该剧上付费的用户数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 12,
+      "term": "广告人数",
+      "table": "",
+      "description": "去重统在该剧上开启广告解锁的用户数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 13,
+      "term": "订阅人数",
+      "table": "",
+      "description": "去重统在该剧上开启会员的用户数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 14,
+      "term": "广告收入",
+      "table": "",
+      "description": "在该剧上广告获得的收入",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 15,
+      "term": "订阅收入",
+      "table": "",
+      "description": "在该剧上广告获得的订阅收入",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 16,
+      "term": "曝光人数",
+      "table": "",
+      "description": "该剧的曝光人数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 17,
+      "term": "播放人数",
+      "table": "",
+      "description": "该剧的播放人数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 18,
+      "term": "有效进度播放人数",
+      "table": "",
+      "description": "该剧的单集播放进度>=30%或者时长>=5s",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 19,
+      "term": "完播人数",
+      "table": "",
+      "description": "播放过最后一集的人数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 20,
+      "term": "纯新客收入",
+      "table": "",
+      "description": "D0日即注册当日用户产生的收益，包括IAP（含订阅和内购）+IAA",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 21,
+      "term": "新客净收入",
+      "table": "",
+      "description": "由新客到来的用户所产生的所有收入（IAP，订阅，IAA）",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 22,
+      "term": "老客收入",
+      "table": "",
+      "description": "出去D0外，其他所有用户，包括IAP（含订阅和内购）+IAA",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 23,
+      "term": "回收金币总数",
+      "table": "",
+      "description": "统计当前周期内用户在该剧上消耗的金币总数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 24,
+      "term": "金币解锁人数",
+      "table": "",
+      "description": "统计当前周期内使用金币解锁的用户总数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 25,
+      "term": "广告解锁人数",
+      "table": "",
+      "description": "统计当前周期内通过广告解锁的用户总数量",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 26,
+      "term": "金币解锁次数",
+      "table": "",
+      "description": "统计当前周期内使用金币解锁的次数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 27,
+      "term": "广告解锁次数",
+      "table": "",
+      "description": "统计当前周期内通过广告解锁的次数",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 28,
+      "term": "收支比",
+      "table": "",
+      "description": "剧内收入/剧消耗",
+      "scene": "剧评估",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 29,
+      "term": "每周上新数量",
+      "table": "",
+      "description": "根据APP语言走，统计该语言区统计周期内上的不同类型的剧的数量",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "剧数量"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 30,
+      "term": "累计上新数量",
+      "table": "",
+      "description": "根据APP语言走，统计该语言区统计周期内上的不同类型的剧总数量",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "剧数量"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 31,
+      "term": "渗透率",
+      "table": "",
+      "description": "剧曝光人数/周期内登入DAU",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 32,
+      "term": "覆盖率",
+      "table": "",
+      "description": "播放人数/周期内DAU",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 33,
+      "term": "有效覆盖率",
+      "table": "",
+      "description": "有效播放人数/周期内DAU",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 37,
+      "term": "新用户人均看剧集数",
+      "table": "",
+      "description": "新用户每个人看剧的集数的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 38,
+      "term": "新用户人均看剧部数",
+      "table": "",
+      "description": "新用户每个人看剧的部数的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 39,
+      "term": "新用户人均看剧时长",
+      "table": "",
+      "description": "新用户每个人的看剧时长的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 40,
+      "term": "人均看剧集数",
+      "table": "",
+      "description": "每个人看剧的集数的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 41,
+      "term": "人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 42,
+      "term": "人均看剧时长",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 43,
+      "term": "订阅会员/非订阅会员 人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 44,
+      "term": "订阅会员/非订阅会员人均看剧集数",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 45,
+      "term": "订阅会员/非订阅会员 人均看剧时长",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "语言区评估 给内容供给及资源分配参考",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 60,
+      "term": "订阅会员人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 61,
+      "term": "订阅会员人均看剧时长",
+      "table": "",
+      "description": "",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 62,
+      "term": "订阅会员人均看剧集数",
+      "table": "",
+      "description": "",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 63,
+      "term": "非订阅会员人均看剧时长",
+      "table": "",
+      "description": "",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 64,
+      "term": "非订阅会员人均看剧部数",
+      "table": "",
+      "description": "",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 65,
+      "term": "首集留存率",
+      "table": "",
+      "description": "第二集观看人数/第一集观看人数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 66,
+      "term": "单集播放次数",
+      "table": "",
+      "description": "单集播放的事件次数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 67,
+      "term": "单集播放人数",
+      "table": "",
+      "description": "单集播放时间的人数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 68,
+      "term": "单集播放次数环比",
+      "table": "",
+      "description": "下一集的播放次数/上一集的播放次数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 69,
+      "term": "单集播放人数环比",
+      "table": "",
+      "description": "下一集的播放人数/上一集的播放人数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 70,
+      "term": "每秒播放人数趋势",
+      "table": "",
+      "description": "单集的每秒进度播放人数的统计",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 71,
+      "term": "播放进度人数趋势",
+      "table": "",
+      "description": "单集每1%的播放进度的人数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门",
+      "row": 72,
+      "term": "非订阅会员人均看剧集数",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "国家分区 主要英语前3，美国，澳大利亚，加南大",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 2,
+      "term": "内容剧收入_内容商务结算用",
+      "table": "",
+      "description": "每日每部剧的总收",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 3,
+      "term": "剧归因收入",
+      "table": "",
+      "description": "当该剧进入投放状态中，所有被这部剧归因来的收入的后续收入全部算入该剧",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 4,
+      "term": "剧集进度时长",
+      "table": "",
+      "description": "用户在该剧看的每一集的进度",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 5,
+      "term": "剧集净时长(剧集播放时长)",
+      "table": "",
+      "description": "用户在该剧看的每一集的驻留的时长",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 6,
+      "term": "剧集有效播放",
+      "table": "",
+      "description": "用户在某一部剧的某一集只要驻留时长超过5秒算为有效播放",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 7,
+      "term": "解锁集数",
+      "table": "",
+      "description": "当前累计解锁总集数（金币，奖券，广告，支付）",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 8,
+      "term": "解锁人数",
+      "table": "",
+      "description": "当前累计过该剧集的人数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 9,
+      "term": "人均解锁集数",
+      "table": "",
+      "description": "当前累计解锁总集数/当前累计解锁总人数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 10,
+      "term": "付费人数",
+      "table": "",
+      "description": "去重统在该剧上付费的用户数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 11,
+      "term": "广告人数",
+      "table": "",
+      "description": "去重统在该剧上开启广告解锁的用户数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 12,
+      "term": "订阅人数",
+      "table": "",
+      "description": "去重统在该剧上开启会员的用户数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 13,
+      "term": "广告收入",
+      "table": "",
+      "description": "在该剧上广告获得的收入",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 14,
+      "term": "订阅收入",
+      "table": "",
+      "description": "在该剧上广告获得的订阅收入",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 15,
+      "term": "曝光人数",
+      "table": "",
+      "description": "该剧的曝光人数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 16,
+      "term": "播放人数",
+      "table": "",
+      "description": "该剧的播放人数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 17,
+      "term": "有效进度播放人数",
+      "table": "",
+      "description": "该剧的单集播放进度>=30%或者时长>=5s",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 18,
+      "term": "完播人数",
+      "table": "",
+      "description": "播放过最后一集的人数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 19,
+      "term": "纯新客收入",
+      "table": "",
+      "description": "D0日即注册当日用户产生的收益，包括IAP（含订阅和内购）+IAA",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 20,
+      "term": "新客净收入",
+      "table": "",
+      "description": "由新客到来的用户所产生的所有收入（IAP，订阅，IAA）",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 21,
+      "term": "老客收入",
+      "table": "",
+      "description": "出去D0外，其他所有用户，包括IAP（含订阅和内购）+IAA",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 22,
+      "term": "回收金币总数",
+      "table": "",
+      "description": "统计当前周期内用户在该剧上消耗的金币总数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 23,
+      "term": "金币解锁人数",
+      "table": "",
+      "description": "统计当前周期内使用金币解锁的用户总数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 24,
+      "term": "广告解锁人数",
+      "table": "",
+      "description": "统计当前周期内通过广告解锁的用户总数量",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 25,
+      "term": "金币解锁次数",
+      "table": "",
+      "description": "统计当前周期内使用金币解锁的次数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 26,
+      "term": "广告解锁次数",
+      "table": "",
+      "description": "统计当前周期内通过广告解锁的次数",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 27,
+      "term": "收支比",
+      "table": "",
+      "description": "剧内收入/剧消耗",
+      "scene": "",
+      "module": "剧内容"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 28,
+      "term": "每周上新数量",
+      "table": "",
+      "description": "根据APP语言走，统计该语言区统计周期内上的不同类型的剧的数量",
+      "scene": "",
+      "module": "剧数量"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 29,
+      "term": "累计上新数量",
+      "table": "",
+      "description": "根据APP语言走，统计该语言区统计周期内上的不同类型的剧总数量",
+      "scene": "",
+      "module": "剧数量"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 30,
+      "term": "渗透率",
+      "table": "",
+      "description": "剧曝光人数/周期内登入DAU",
+      "scene": "",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 31,
+      "term": "覆盖率",
+      "table": "",
+      "description": "播放人数/周期内DAU",
+      "scene": "",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 32,
+      "term": "有效覆盖率",
+      "table": "",
+      "description": "有效播放人数/周期内DAU",
+      "scene": "",
+      "module": "剧维度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 36,
+      "term": "新用户人均看剧集数",
+      "table": "",
+      "description": "新用户每个人看剧的集数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 37,
+      "term": "新用户人均看剧部数",
+      "table": "",
+      "description": "新用户每个人看剧的部数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 38,
+      "term": "新用户人均看剧时长",
+      "table": "",
+      "description": "新用户每个人的看剧时长的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 39,
+      "term": "人均看剧集数",
+      "table": "",
+      "description": "每个人看剧的集数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 40,
+      "term": "人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 41,
+      "term": "人均看剧时长",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 42,
+      "term": "订阅会员/非订阅会员 人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 43,
+      "term": "订阅会员/非订阅会员人均看剧集数",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 44,
+      "term": "订阅会员/非订阅会员 人均看剧时长",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 59,
+      "term": "订阅会员人均看剧部数",
+      "table": "",
+      "description": "每个人看剧的部数的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 60,
+      "term": "订阅会员人均看剧时长",
+      "table": "",
+      "description": "",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 61,
+      "term": "订阅会员人均看剧集数",
+      "table": "",
+      "description": "",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 62,
+      "term": "非订阅会员人均看剧时长",
+      "table": "",
+      "description": "",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 63,
+      "term": "非订阅会员人均看剧部数",
+      "table": "",
+      "description": "",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 64,
+      "term": "首集留存率",
+      "table": "",
+      "description": "第二集观看人数/第一集观看人数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 65,
+      "term": "单集播放次数",
+      "table": "",
+      "description": "单集播放的事件次数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 66,
+      "term": "单集播放人数",
+      "table": "",
+      "description": "单集播放时间的人数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 67,
+      "term": "单集播放次数环比",
+      "table": "",
+      "description": "下一集的播放次数/上一集的播放次数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 68,
+      "term": "单集播放人数环比",
+      "table": "",
+      "description": "下一集的播放人数/上一集的播放人数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 69,
+      "term": "每秒播放人数趋势",
+      "table": "",
+      "description": "单集的每秒进度播放人数的统计",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 70,
+      "term": "播放进度人数趋势",
+      "table": "",
+      "description": "单集每1%的播放进度的人数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "内容部门_c",
+      "row": 71,
+      "term": "非订阅会员人均看剧集数",
+      "table": "",
+      "description": "每个人的看剧时长的平均数",
+      "scene": "",
+      "module": "用户活跃度"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 2,
+      "term": "当日订阅人数",
+      "table": "",
+      "description": "指定日期内完成首次或续订的用户数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 3,
+      "term": "首次订阅人数",
+      "table": "",
+      "description": "用户首次购买订阅服务的数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 4,
+      "term": "再次订阅人数",
+      "table": "",
+      "description": "用户中断订阅后，再次购买订阅服务的数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 5,
+      "term": "续订人数",
+      "table": "",
+      "description": "已有订阅用户继续订阅的数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 6,
+      "term": "订阅收入",
+      "table": "",
+      "description": "指定日期内订阅服务产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 7,
+      "term": "首次订阅收入",
+      "table": "",
+      "description": "用户首次订阅产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 8,
+      "term": "再次订阅收入",
+      "table": "",
+      "description": "用户中断订阅后，再次订阅产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 9,
+      "term": "续订收入",
+      "table": "",
+      "description": "用户续订产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 10,
+      "term": "周卡订阅人数",
+      "table": "",
+      "description": "购买周卡订阅的用户数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 11,
+      "term": "月卡订阅人数",
+      "table": "",
+      "description": "购买月卡订阅的用户数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 12,
+      "term": "年卡订阅人数",
+      "table": "",
+      "description": "购买年卡订阅的用户数量",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 13,
+      "term": "周卡订阅收入",
+      "table": "",
+      "description": "周卡订阅产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 14,
+      "term": "月卡订阅收入",
+      "table": "",
+      "description": "月卡订阅产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 15,
+      "term": "年卡订阅收入",
+      "table": "",
+      "description": "年卡订阅产生的收入",
+      "scene": "订阅分析",
+      "module": "订阅基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 16,
+      "term": "续订率",
+      "table": "",
+      "description": "订阅用户中续订的比例",
+      "scene": "续订分析",
+      "module": "续订率"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 17,
+      "term": "首次续订率",
+      "table": "",
+      "description": "首次订阅用户的续订比例",
+      "scene": "续订分析",
+      "module": "续订率"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 18,
+      "term": "内购人数",
+      "table": "",
+      "description": "指定日期内完成内购的用户数量",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 19,
+      "term": "首次内购人数",
+      "table": "",
+      "description": "用户首次购买内购商品的数量",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 20,
+      "term": "再次内购人数",
+      "table": "",
+      "description": "已有内购用户继续购买的数量",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 21,
+      "term": "内购收入",
+      "table": "",
+      "description": "指定日期内内购产生的收入",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 22,
+      "term": "首次内购收入",
+      "table": "",
+      "description": "用户首次内购产生的收入",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 23,
+      "term": "再次内购收入",
+      "table": "",
+      "description": "用户再次内购产生的收入",
+      "scene": "内购分析",
+      "module": "内购基础"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 24,
+      "term": "订阅流失人数",
+      "table": "",
+      "description": "订阅到期后未续订的用户数量",
+      "scene": "流失分析",
+      "module": "订阅流失"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 25,
+      "term": "订阅流失率",
+      "table": "",
+      "description": "订阅用户的流失比例",
+      "scene": "流失分析",
+      "module": "订阅流失"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 26,
+      "term": "订阅回流人数",
+      "table": "",
+      "description": "流失后重新订阅的用户数量",
+      "scene": "流失分析",
+      "module": "订阅流失"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 27,
+      "term": "订阅回流率",
+      "table": "",
+      "description": "流失用户中重新订阅的比例",
+      "scene": "流失分析",
+      "module": "订阅流失"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 28,
+      "term": "LTV0",
+      "table": "",
+      "description": "用户注册当日的累计价值",
+      "scene": "LTV分析",
+      "module": "基础LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 29,
+      "term": "LTV1",
+      "table": "",
+      "description": "用户注册后1天内的累计价值",
+      "scene": "LTV分析",
+      "module": "基础LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 30,
+      "term": "LTV7",
+      "table": "",
+      "description": "用户注册后7天内的累计价值",
+      "scene": "LTV分析",
+      "module": "基础LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 31,
+      "term": "LTV15",
+      "table": "",
+      "description": "用户注册后15天内的累计价值",
+      "scene": "LTV分析",
+      "module": "基础LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 32,
+      "term": "LTV30",
+      "table": "",
+      "description": "用户注册后30天内的累计价值",
+      "scene": "LTV分析",
+      "module": "基础LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 33,
+      "term": "订阅LTV0",
+      "table": "",
+      "description": "订阅用户注册当日的累计价值",
+      "scene": "LTV分析",
+      "module": "订阅LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 34,
+      "term": "订阅LTV7",
+      "table": "",
+      "description": "订阅用户注册后7天内的累计价值",
+      "scene": "LTV分析",
+      "module": "订阅LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 35,
+      "term": "订阅LTV30",
+      "table": "",
+      "description": "订阅用户注册后30天内的累计价值",
+      "scene": "LTV分析",
+      "module": "订阅LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 36,
+      "term": "内购LTV0",
+      "table": "",
+      "description": "内购用户注册当日的累计价值",
+      "scene": "LTV分析",
+      "module": "内购LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 37,
+      "term": "内购LTV7",
+      "table": "",
+      "description": "内购用户注册后7天内的累计价值",
+      "scene": "LTV分析",
+      "module": "内购LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 38,
+      "term": "内购LTV30",
+      "table": "",
+      "description": "内购用户注册后30天内的累计价值",
+      "scene": "LTV分析",
+      "module": "内购LTV"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 39,
+      "term": "总ARPU",
+      "table": "",
+      "description": "所有用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "基础ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 40,
+      "term": "付费ARPU",
+      "table": "",
+      "description": "付费用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "基础ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 41,
+      "term": "订阅ARPU",
+      "table": "",
+      "description": "订阅用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "基础ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 42,
+      "term": "内购ARPU",
+      "table": "",
+      "description": "内购用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "基础ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 43,
+      "term": "策略ARPU",
+      "table": "",
+      "description": "策略用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "策略ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 44,
+      "term": "受众ARPU",
+      "table": "",
+      "description": "受众用户的平均收入",
+      "scene": "ARPU分析",
+      "module": "受众ARPU"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 45,
+      "term": "ROI1",
+      "table": "",
+      "description": "投放后第1天的投资回报率",
+      "scene": "ROI分析",
+      "module": "投放ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 46,
+      "term": "ROI7",
+      "table": "",
+      "description": "投放后第7天的投资回报率",
+      "scene": "ROI分析",
+      "module": "投放ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 47,
+      "term": "ROI15",
+      "table": "",
+      "description": "投放后第15天的投资回报率",
+      "scene": "ROI分析",
+      "module": "投放ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 48,
+      "term": "ROI30",
+      "table": "",
+      "description": "投放后第30天的投资回报率",
+      "scene": "ROI分析",
+      "module": "投放ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 49,
+      "term": "策略ROI1",
+      "table": "",
+      "description": "策略投放后第1天的投资回报率",
+      "scene": "ROI分析",
+      "module": "策略ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 50,
+      "term": "策略ROI7",
+      "table": "",
+      "description": "策略投放后第7天的投资回报率",
+      "scene": "ROI分析",
+      "module": "策略ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 51,
+      "term": "策略ROI30",
+      "table": "",
+      "description": "策略投放后第30天的投资回报率",
+      "scene": "ROI分析",
+      "module": "策略ROI"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 52,
+      "term": "预估LTV7",
+      "table": "",
+      "description": "基于历史数据预测的7天LTV",
+      "scene": "预估分析",
+      "module": "LTV预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 53,
+      "term": "预估LTV30",
+      "table": "",
+      "description": "基于历史数据预测的30天LTV",
+      "scene": "预估分析",
+      "module": "LTV预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 54,
+      "term": "预估ROI7",
+      "table": "",
+      "description": "基于历史数据预测的7天ROI",
+      "scene": "预估分析",
+      "module": "ROI预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 55,
+      "term": "预估ROI30",
+      "table": "",
+      "description": "基于历史数据预测的30天ROI",
+      "scene": "预估分析",
+      "module": "ROI预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 56,
+      "term": "预估付费转化率",
+      "table": "",
+      "description": "基于用户行为预测的付费转化率",
+      "scene": "预估分析",
+      "module": "付费预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 57,
+      "term": "预估付费金额",
+      "table": "",
+      "description": "基于用户特征预测的付费金额",
+      "scene": "预估分析",
+      "module": "付费预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 58,
+      "term": "策略效果预估",
+      "table": "",
+      "description": "基于历史数据预测的策略效果",
+      "scene": "预估分析",
+      "module": "策略预估"
+    },
+    {
+      "sheet": "付费运营",
+      "row": 59,
+      "term": "策略ROI预估",
+      "table": "",
+      "description": "基于历史数据预测的策略ROI",
+      "scene": "预估分析",
+      "module": "策略预估"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+CREATE VIEW `dim`.`dim_short_play_trailer_info_view`
+(
+  `trailer_id` COMMENT "预告片剧id,(埋点事件预告片上报时候的reel_id,与正片上报的reel_id不一样）",
+  `short_play_id` COMMENT "短剧id",
+  `cover_id` COMMENT "封面图",
+  `play_num` COMMENT "播放量",
+  `un_lock_num` COMMENT "解锁人数",
+  `video_duration` COMMENT "视频时长单位s",
+  `create_by` COMMENT "创建者",
+  `create_time` COMMENT "创建时间",
+  `update_by` COMMENT "更新者",
+  `update_time` COMMENT "更新时间",
+  `remark` COMMENT "备注",
+  `recommend_content` COMMENT "推荐语",
+  `summary` COMMENT "简介",
+  `release_time` COMMENT "上架时间",
+  `release_status` COMMENT "上架状态'0 未上架 1已上架 2已下架',",
+  `video_type` COMMENT "1剧集 2剧集所属花絮3高能4.预告",
+  `video_url_old` COMMENT "视频地址",
+  `tt_uuid` COMMENT "视频映射uuid",
+  `tt_file_key` COMMENT "视频上传的文件key(ttUplader.add后生成的)",
+  `tt_video_status` COMMENT "视频的文件状态",
+  `tt_file_suffix` COMMENT "视频的文件后缀(带.的)",
+  `video_url` COMMENT "视频地址",
+  `tt_source_file_name` COMMENT "视频的源文件名",
+  `tt_video_status_480` COMMENT "视频的480状态",
+  `tt_video_status_720` COMMENT "视频的720状态",
+  `tt_video_status_1080` COMMENT "视频的1080状态",
+  `frame_extraction_cover` COMMENT "抽帧封面图",
+  `bitrate` COMMENT "码率，单位为 bps",
+  `codec` COMMENT "编码类型(例：H265)",
+  `show_scene` COMMENT "展示场景(1.Feed流、2.合并剧)：多个使用','号分割",
+  `aspect_ratio` COMMENT "视频的宽高比",
+  `encrypted_video_url` COMMENT "视频地址(加密)"
+) AS
+SELECT `ods`.`ods_mg_drama_trailer`.`id` AS `short_play_code`, `ods`.`ods_mg_drama_trailer`.`short_play_id`, `ods`.`ods_mg_drama_trailer`.`cover_id`, `ods`.`ods_mg_drama_trailer`.`play_num`, `ods`.`ods_mg_drama_trailer`.`un_lock_num`, `ods`.`ods_mg_drama_trailer`.`video_duration`, `ods`.`ods_mg_drama_trailer`.`create_by`, hours_add(`ods`.`ods_mg_drama_trailer`.`create_time`, 8) AS `hours_add(create_time, 8)`, `ods`.`ods_mg_drama_trailer`.`update_by`, hours_add(`ods`.`ods_mg_drama_trailer`.`update_time`, 8) AS `hours_add(update_time, 8)`, `ods`.`ods_mg_drama_trailer`.`remark`, `ods`.`ods_mg_drama_trailer`.`recommend_content`, `ods`.`ods_mg_drama_trailer`.`summary`, hours_add(`ods`.`ods_mg_drama_trailer`.`release_time`, 8) AS `release_time`, `ods`.`ods_mg_drama_trailer`.`release_status`, `ods`.`ods_mg_drama_trailer`.`video_type`, `ods`.`ods_mg_drama_trailer`.`video_url_old`, `ods`.`ods_mg_drama_trailer`.`tt_uuid`, `ods`.`ods_mg_drama_trailer`.`tt_file_key`, `ods`.`ods_mg_drama_trailer`.`tt_video_status`, `ods`.`ods_mg_drama_trailer`.`tt_file_suffix`, `ods`.`ods_mg_drama_trailer`.`video_url`, `ods`.`ods_mg_drama_trailer`.`tt_source_file_name`, `ods`.`ods_mg_drama_trailer`.`tt_video_status_480`, `ods`.`ods_mg_drama_trailer`.`tt_video_status_720`, `ods`.`ods_mg_drama_trailer`.`tt_video_status_1080`, `ods`.`ods_mg_drama_trailer`.`frame_extraction_cover`, `ods`.`ods_mg_drama_trailer`.`bitrate`, `ods`.`ods_mg_drama_trailer`.`codec`, `ods`.`ods_mg_drama_trailer`.`show_scene`, `ods`.`ods_mg_drama_trailer`.`aspect_ratio`, `ods`.`ods_mg_drama_trailer`.`encrypted_video_url`
+FROM `ods`.`ods_mg_drama_trailer`;

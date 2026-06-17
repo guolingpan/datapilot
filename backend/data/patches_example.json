@@ -1,0 +1,67 @@
+{
+  "_comment": "手动血缘补丁示例文件 — 用于 POST /api/lineage/patches",
+  "_usage": [
+    "单条提交：curl -X POST http://localhost:8000/api/lineage/patches -H 'Content-Type: application/json' -d '{...}'",
+    "批量提交脚本：",
+    "  python3 -c \"",
+    "  import json, subprocess",
+    "  data = json.load(open('backend/data/patches_example.json'))",
+    "  for p in data['patches']:",
+    "      r = subprocess.run(['curl','-s','-X','POST','http://localhost:8000/api/lineage/patches',",
+    "                          '-H','Content-Type: application/json','-d',json.dumps(p)],",
+    "                         capture_output=True, text=True)",
+    "      print(r.stdout)",
+    "  \""
+  ],
+  "_note": [
+    "1. source_table 和 target_table 格式为 schema.table_name，务必与 StarRocks 中一致",
+    "2. tool 可填：datax / python / flink / spark / shell / manual",
+    "3. 补丁在血缘图中以虚线边显示，区别于 SQL 解析得到的实线边",
+    "4. 补丁写入 SQLite（sessions.db 的 lineage_patches 表），不写入 ChromaDB",
+    "5. 可通过 PATCH /api/lineage/patches/{id}?active=false 禁用单条补丁"
+  ],
+  "patches": [
+    {
+      "source_table": "ods.ods_user_behavior_raw",
+      "target_table": "dwd.dwd_user_behavior_clean",
+      "description": "DataX 全量同步：每日凌晨 02:00 从 MySQL 业务库抽取用户行为日志至 StarRocks ODS，再由 DataX 清洗写入 DWD。",
+      "tool": "datax",
+      "created_by": "admin"
+    },
+    {
+      "source_table": "ods.ods_order_info_raw",
+      "target_table": "dwd.dwd_order_detail",
+      "description": "DataX 增量同步：每小时从 MySQL 订单库同步最近 2 小时数据至 StarRocks，按 create_time 分区。",
+      "tool": "datax",
+      "created_by": "admin"
+    },
+    {
+      "source_table": "dwd.dwd_user_behavior_clean",
+      "target_table": "dws.dws_user_active_agg",
+      "description": "Flink 实时聚合：消费 Kafka topic user_behavior，实时计算用户活跃指标并写入 DWS 层。Flink Job 名称：user_active_realtime_agg。",
+      "tool": "flink",
+      "created_by": "admin"
+    },
+    {
+      "source_table": "dwd.dwd_order_detail",
+      "target_table": "dws.dws_order_summary",
+      "description": "Python 脚本：每日 03:00 执行 order_summary.py，按用户维度汇总订单金额、订单数、客单价，写入 DWS 汇总层。",
+      "tool": "python",
+      "created_by": "admin"
+    },
+    {
+      "source_table": "dws.dws_user_active_agg",
+      "target_table": "ads.ads_user_active_daily",
+      "description": "Shell 脚本：每日 04:00 执行，将 DWS 层用户活跃聚合数据写入 ADS 层日活宽表，供报表查询。",
+      "tool": "shell",
+      "created_by": "admin"
+    },
+    {
+      "source_table": "dws.dws_order_summary",
+      "target_table": "ads.ads_order_daily",
+      "description": "Python 脚本：每日 04:30 执行，聚合 DWS 订单汇总生成 ADS 订单日报，包含 GMV、订单数、客单价。",
+      "tool": "python",
+      "created_by": "admin"
+    }
+  ]
+}

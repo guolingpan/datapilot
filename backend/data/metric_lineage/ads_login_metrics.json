@@ -1,0 +1,86 @@
+{
+  "file": "ads/ads_login_metrics.sql",
+  "target_table": "ads.ads_login_metrics",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'account_login_result'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "hours",
+        "expression": "HOUR(server_time) AS hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_type",
+        "expression": "CASE WHEN GET_JSON_OBJECT(event_extra, '$.type') = 'google' THEN 10 WHEN GET_JSON_OBJECT(event_extra, '$.type') = 'facebook' THEN 20 WHEN GET_JSON_OBJECT(event_extra, '$.type') = 'apple' THEN 80 ELSE ",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_fail_count",
+        "expression": "COUNT(CASE WHEN GET_JSON_OBJECT(event_extra, '$.is_success') = 0 AND STR_POSITION(LOWER(GET_JSON_OBJECT(event_extra, '$.reason')), 'cancel') < 1 THEN user_id ELSE NULL END) AS login_fail_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "start_login_count",
+        "expression": "COUNT(user_id) AS start_login_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计APP账号登录结果指标，用于监控登录转化与失败异常情况。",
+    "use_case": "产品经理和研发团队使用，用于监控登录流程健康度，排查非用户主动取消的登录失败异常，优化登录体验。",
+    "metric_meanings": {
+      "login_fail_count": "登录失败次数（排除用户主动取消的失败情况）",
+      "start_login_count": "发起登录的总次数（按触发登录结果事件统计）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'account_login_result'",
+        "meaning": "筛选“账号登录结果”事件的数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端所有行为事件的底层明细数据"
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "file": "ads/ads_bi_short_play_retention_td.sql",
+  "target_table": "ads.ads_bi_short_play_retention_td",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "complete",
+      "sources": [
+        {
+          "table": "dws.dws_watch_user_short_play_new_episode_td",
+          "alias": "newe",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND newe.max_episode >= total_episodes",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "user_id",
+            "max_episode",
+            "total_episodes"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "sp",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND newe.max_episode >= total_episodes",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "user_id",
+            "dt",
+            "total_episodes"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT newe.dt, newe.short_play_code, BITMAP_UNION(TO_BITMAP(user_id)) AS complete_unt FROM dws.dws_watch_user_short_play_new_episode_td AS newe INNER JOIN dim.dim_short_play_id_info AS sp ON newe.short_play_code = sp.short_play_code WHERE dt = '${date_var}' AND newe.max_episode >= total_episodes GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "result",
+      "sources": [
+        {
+          "table": "complete",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "complete_unt",
+            "dt",
+            "short_play_code",
+            "fst_episode_watch_unt",
+            "watch_unt",
+            "fst_eff_episode_watch_unt",
+            "episode_2_watch_unt",
+            "episode_10_watch_unt",
+            "episode_20_watch_unt",
+            "episode_30_watch_unt",
+            "episode_40_watch_unt",
+            "episode_50_watch_unt",
+            "episode_60_watch_unt",
+            "episode_70_watch_unt",
+            "episode_80_watch_unt",
+            "episode_90_watch_unt",
+            "episode_more100_watch_unt"
+          ]
+        },
+        {
+          "table": "dws.dws_watch_short_play_td",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "watch_unt",
+            "fst_episode_watch_unt",
+            "fst_eff_episode_watch_unt",
+            "episode_2_watch_unt",
+            "episode_10_watch_unt",
+            "episode_20_watch_unt",
+            "episode_30_watch_unt",
+            "episode_40_watch_unt",
+            "episode_50_watch_unt",
+            "episode_60_watch_unt",
+            "episode_70_watch_unt",
+            "episode_80_watch_unt",
+            "episode_90_watch_unt",
+            "episode_more100_watch_unt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT b.dt, b.short_play_code, BITMAP_COUNT(b.watch_unt) AS watch_unt, BITMAP_COUNT(complete.complete_unt) AS complete_unt, ROUND(BITMAP_COUNT(complete.complete_unt) / NULLIF(BITMAP_COUNT(b.watch_unt), 0), 4) AS complete_rate, BITMAP_COUNT(b.fst_eff_episode_watch_unt) AS fst_eff_episode_watch_unt, ROUND(BITMAP_COUNT(b.fst_eff_episode_watch_unt) / NULLIF(BITMAP_COUNT(b.watch_unt), 0), 4) AS fst_eff_episode_watch_rate, ROUND(BITMAP_COUNT(BITMAP_AND(b.episode_2_watch_unt, fst_episode_watch_unt)) / NULLIF(BITMAP_COUNT(b.fst_episode_watch_unt), 0), 4) AS episode_2_watch_rate, ROUND(BITMAP_COUNT(BITMAP_AND(b.episode_10_watch_unt, fst_episode_watch_unt)) / NULLIF(BITMAP_COUNT(b.fst_episode_watch_unt), 0), 4) AS episode_10_watch_rate, ROUND(BITMAP_COUNT(BITMAP_AND(b.episode_20_watch_unt, fst_epis"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "result",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = result.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_code",
+        "short_play_name",
+        "language_name",
+        "short_play_type",
+        "total_episodes",
+        "pub_time"
+      ],
+      "result": [
+        "short_play_code"
+      ],
+      "newe": [
+        "dt",
+        "short_play_code",
+        "max_episode"
+      ],
+      "b": [
+        "dt",
+        "short_play_code",
+        "watch_unt",
+        "fst_eff_episode_watch_unt",
+        "fst_episode_watch_unt",
+        "episode_2_watch_unt",
+        "episode_10_watch_unt",
+        "episode_20_watch_unt",
+        "episode_30_watch_unt",
+        "episode_40_watch_unt",
+        "episode_50_watch_unt",
+        "episode_60_watch_unt",
+        "episode_70_watch_unt",
+        "episode_80_watch_unt",
+        "episode_90_watch_unt",
+        "episode_more100_watch_unt"
+      ],
+      "sp": [
+        "short_play_code"
+      ],
+      "complete": [
+        "complete_unt",
+        "dt",
+        "short_play_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_code",
+        "expression": "t1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_name",
+        "expression": "t1.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.language_name",
+        "expression": "t1.language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_type",
+        "expression": "t1.short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.total_episodes",
+        "expression": "t1.total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.pub_time",
+        "expression": "t1.pub_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_unt",
+        "expression": "watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "complete_unt",
+        "expression": "complete_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "complete_rate",
+        "expression": "complete_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_eff_episode_watch_unt",
+        "expression": "fst_eff_episode_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_eff_episode_watch_rate",
+        "expression": "fst_eff_episode_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_2_watch_rate",
+        "expression": "episode_2_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_10_watch_rate",
+        "expression": "episode_10_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_20_watch_rate",
+        "expression": "episode_20_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_30_watch_rate",
+        "expression": "episode_30_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_40_watch_rate",
+        "expression": "episode_40_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_50_watch_rate",
+        "expression": "episode_50_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_60_watch_rate",
+        "expression": "episode_60_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_70_watch_rate",
+        "expression": "episode_70_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_80_watch_rate",
+        "expression": "episode_80_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_90_watch_rate",
+        "expression": "episode_90_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode_more100_watch_rate",
+        "expression": "episode_more100_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dws.dws_watch_user_short_play_new_episode_td",
+    "dim.dim_short_play_id_info",
+    "complete",
+    "dws.dws_watch_short_play_td",
+    "result"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各短剧的各集观看人数及完播人数，用于短剧留存与漏斗分析。",
+    "use_case": "内容运营和产品团队使用，用于评估短剧吸引力、定位用户流失节点，优化内容与投放策略。",
+    "metric_meanings": {
+      "complete_unt": "短剧完播人数（观看最大集数≥总集数）",
+      "watch_unt": "短剧总观看人数",
+      "fst_episode_watch_unt": "短剧首集观看人数",
+      "fst_eff_episode_watch_unt": "短剧首集有效观看人数",
+      "episode_2_watch_unt": "短剧第2集观看人数",
+      "episode_10_watch_unt": "短剧第10集观看人数",
+      "episode_20_watch_unt": "短剧第20集观看人数",
+      "episode_30_watch_unt": "短剧第30集观看人数",
+      "episode_40_watch_unt": "短剧第40集观看人数",
+      "episode_50_watch_unt": "短剧第50集观看人数",
+      "episode_60_watch_unt": "短剧第60集观看人数",
+      "episode_70_watch_unt": "短剧第70集观看人数",
+      "episode_80_watch_unt": "短剧第80集观看人数",
+      "episode_90_watch_unt": "短剧第90集观看人数",
+      "episode_more100_watch_unt": "短剧100集以上观看人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dws.dws_watch_user_short_play_new_episode_td",
+        "condition": "newe.max_episode >= total_episodes",
+        "meaning": "筛选出观看至最终集的完播用户"
+      }
+    ],
+    "source_roles": {
+      "dws.dws_watch_user_short_play_new_episode_td": "提供用户观看最大集数，用于计算完播人数",
+      "dim.dim_short_play_id_info": "提供短剧名称、语言、总集数等基础属性",
+      "dws.dws_watch_short_play_td": "提供短剧各特定集数的观看人数汇总数据"
+    }
+  }
+}

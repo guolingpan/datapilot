@@ -1,0 +1,144 @@
+{
+  "file": "ads/ads_bi_user_event_data.sql",
+  "target_table": "ads.ads_bi_user_event_data",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE a.dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id AND a.dt = b.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "b.user_id = c.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, cp_channel FROM dwd.dwd_ad_bs_ad_match_view WHERE is_stat_report = 1 GROUP BY 1, 2"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "event_name",
+        "app_version",
+        "user_id"
+      ],
+      "b": [
+        "platform",
+        "country_code",
+        "user_id",
+        "dt"
+      ],
+      "c": [
+        "cp_channel",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_name",
+        "expression": "a.event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.platform",
+        "expression": "b.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.country_code",
+        "expression": "b.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "channel",
+        "expression": "c.cp_channel AS channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_new_user",
+        "expression": "CASE WHEN NOT b.user_id IS NULL THEN 1 ELSE 0 END AS is_new_user /* 1：新用户 用来筛选 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_unt",
+        "expression": "COUNT(DISTINCT a.user_id) AS active_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "active_new_unt",
+        "expression": "COUNT(DISTINCT b.user_id) AS active_new_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "7": "1：新用户 用来筛选"
+  },
+  "business_enrichment": {
+    "summary": "统计每日App各事件的活跃与新增用户数，支撑BI多维报表分析。",
+    "use_case": "产品运营和分析师用于监控App各版本、地区的用户活跃度及拉新转化效果，指导运营策略。",
+    "metric_meanings": {
+      "active_unt": "触发App事件的去重活跃用户数",
+      "active_new_unt": "触发App事件的去重新增（当日注册）用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_stat_report = 1",
+        "meaning": "仅统计有效（需上报）的广告匹配数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端用户行为事件明细及活跃判定",
+      "dim.dim_user_account_view": "提供用户国家平台等属性及新增判定",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告匹配相关维度信息"
+    }
+  }
+}

@@ -1,0 +1,494 @@
+{
+  "file": "ads/ads_bi_pay_inapp_data_1d.sql",
+  "target_table": "ads.ads_bi_pay_inapp_data_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "dim_user",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "reg_tm",
+            "country_code",
+            "platform",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "short_play_code",
+            "short_play_name",
+            "channel",
+            "invest",
+            "optimizer",
+            "optimizer_group_id",
+            "optimizer_group_name",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt AS dt, user_id, DATE(reg_tm) AS reg_tm, CASE WHEN a.country_code IS NULL OR TRIM(a.country_code) = '' THEN 'other' ELSE a.country_code END AS country_code, COALESCE(a.platform, 0) AS platform, CASE WHEN a.platform = 1 AND NOT SPLIT(a.os_version, '\\.')[1] IS NULL THEN CONCAT('Android', ' ', SPLIT(a.os_version, '\\.')[1]) WHEN a.platform = 2 AND NOT SPLIT(a.os_version, '\\.')[1] IS NULL THEN CONCAT('iOS', ' ', SPLIT(a.os_version, '\\.')[1]) ELSE 'other' END AS os_version, CASE WHEN a.app_language IS NULL OR TRIM(a.app_language) = '' THEN 'other' ELSE a.app_language END AS app_language, CASE WHEN a.app_version IS NULL OR TRIM(a.app_version) = '' THEN 'other' ELSE a.app_version END AS app_version, CASE WHEN a.channel IS NULL OR TRIM(a.channel) = '' THEN 'other' ELSE a.channel END AS c"
+    },
+    {
+      "cte_name": "recharge",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "pay_cnt",
+            "order_status",
+            "order_type",
+            "reg_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, COUNT(DISTINCT CASE WHEN dt = DATE(reg_tm) THEN user_id ELSE NULL END) AS new_pay_unt /* 当日新增内购人数 */, SUM(pay_amt) AS pay_amt, SUM(pay_cnt) AS pay_cnt, SUM(CASE WHEN order_status = 5 THEN pay_cnt ELSE 0 END) AS refund_cnt /* 退款数量 */, SUM(CASE WHEN order_status = 5 THEN pay_amt ELSE 0 END) AS refund_pay_amt /* 退款金额 */, SUM(CASE WHEN NOT order_type IN (1, 2) THEN pay_amt ELSE 0 END) AS third_pay_amt /*  三方支付的----- */, SUM(CASE WHEN NOT order_type IN (1, 2) THEN pay_cnt ELSE 0 END) AS third_pay_cnt, SUM(CASE WHEN order_status = 5 AND NOT order_type IN (1, 2) THEN pay_cnt ELSE 0 END) AS third_refund_cnt /* 退款数量 */, SUM(CASE WHEN order_status = 5 AND NOT order_type IN (1, 2) THEN pay_amt ELSE 0 END) AS third_refund_pay_amt /* 退款金额 */ FROM dwm.dwm_trade_user_order_1d WHERE dt"
+    },
+    {
+      "cte_name": "re_pay",
+      "sources": [
+        {
+          "table": "recharge",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "new_pay_unt",
+            "pay_amt",
+            "pay_cnt",
+            "refund_cnt",
+            "refund_pay_amt",
+            "third_pay_amt",
+            "third_pay_cnt",
+            "third_refund_cnt",
+            "third_refund_pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= DATE_ADD('${date_var}', 30, 'DAY') AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* ---------------内购+三方支付数据+复购计算 ------------------ */ SELECT a.dt, a.user_id, SUM(CASE WHEN a.dt = b.dt THEN a.new_pay_unt ELSE 0 END) AS new_pay_unt /* -- 当日新增内购人数 */, SUM(CASE WHEN a.dt = b.dt THEN a.pay_amt ELSE 0 END) AS pay_amt /*  内购收入 */, SUM(CASE WHEN a.dt = b.dt THEN a.pay_cnt ELSE 0 END) AS pay_cnt /*  内购订单数量 */, SUM(CASE WHEN a.dt = b.dt THEN a.refund_cnt ELSE 0 END) AS refund_cnt /* */, SUM(CASE WHEN a.dt = b.dt THEN a.refund_pay_amt ELSE 0 END) AS refund_pay_amt, SUM(CASE WHEN a.dt = b.dt THEN a.third_pay_amt ELSE 0 END) AS third_pay_amt /*  三方支付金额 */, SUM(CASE WHEN a.dt = b.dt THEN a.third_pay_cnt ELSE 0 END) AS third_pay_cnt /* 三方订单数 */, SUM(CASE WHEN a.dt = b.dt THEN a.third_refund_cnt ELSE 0 END) AS third_refund_cnt /* 三方退款订单数 */, SUM(CASE WHEN a.dt = b.dt THEN a.third_re"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:`)",
+        "alias": "`",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND order_create_cancel_cnt > 0 AND sort = 'inapp'",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(pay.dt, w.dt) AS dt, COALESCE(pay.user_id, w.user_id) AS user_id, MAX(pay.user_id) AS pay_unt /* 计算内购人数 */, SUM(pay.new_pay_unt) AS new_pay_unt, SUM(pay.pay_amt) AS pay_amt, SUM(pay.pay_cnt) AS pay_cnt, SUM(pay.refund_cnt) AS refund_cnt, SUM(pay.refund_pay_amt) AS refund_pay_amt, SUM(pay.third_pay_amt) AS third_pay_amt, SUM(pay.third_pay_cnt) AS third_pay_cnt, SUM(pay.third_refund_cnt) AS third_refund_cnt, SUM(pay.third_refund_pay_amt) AS third_refund_pay_amt, SUM(pay.d0_repay_un"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "new_pay_unt",
+        "pay_amt",
+        "pay_cnt",
+        "refund_cnt",
+        "refund_pay_amt",
+        "third_pay_amt",
+        "third_pay_cnt",
+        "third_refund_cnt",
+        "third_refund_pay_amt",
+        "d0_repay_unt",
+        "d1_repay_unt",
+        "d7_repay_unt",
+        "d30_repay_unt",
+        "reg_unt",
+        "recharge_show_cnt",
+        "active_unt",
+        "od_create_unt",
+        "od_fial_unt",
+        "od_cancel_unt",
+        "third_od_cnt",
+        "pay_unt"
+      ],
+      "b": [
+        "country_code",
+        "platform",
+        "os_version",
+        "app_language",
+        "app_version",
+        "channel",
+        "short_play_code",
+        "short_play_name",
+        "campaign_id",
+        "campaign_name",
+        "optimizer_set_id",
+        "optimizer_group_name",
+        "optimizer",
+        "invest",
+        "reg_tm"
+      ],
+      "pay": [
+        "dt",
+        "user_id",
+        "new_pay_unt",
+        "pay_amt",
+        "pay_cnt",
+        "refund_cnt",
+        "refund_pay_amt",
+        "third_pay_amt",
+        "third_pay_cnt",
+        "third_refund_cnt",
+        "third_refund_pay_amt",
+        "d0_repay_unt",
+        "d1_repay_unt",
+        "d7_repay_unt",
+        "d30_repay_unt"
+      ],
+      "w": [
+        "dt",
+        "user_id",
+        "reg_unt",
+        "recharge_show_cnt",
+        "active_unt",
+        "od_create_unt",
+        "od_fial_unt",
+        "od_cancel_unt",
+        "third_od_cnt"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.country_code",
+        "expression": "b.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.platform",
+        "expression": "b.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.os_version",
+        "expression": "b.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.app_language",
+        "expression": "b.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.app_version",
+        "expression": "b.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.channel",
+        "expression": "b.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "CASE WHEN (DATEDIFF(a.dt, DATE(b.reg_tm)) = 0) THEN 'D0' WHEN (DATEDIFF(a.dt, DATE(b.reg_tm)) >= 1 AND DATEDIFF(a.dt, DATE(b.reg_tm)) <= 7) THEN 'D1-D7' ELSE 'D8+' END AS user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_code",
+        "expression": "b.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_name",
+        "expression": "b.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_id",
+        "expression": "b.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer_set_id",
+        "expression": "b.optimizer_set_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer_group_name",
+        "expression": "b.optimizer_group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer",
+        "expression": "b.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.invest",
+        "expression": "b.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "COUNT(DISTINCT a.pay_unt) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_pay_unt",
+        "expression": "SUM(a.new_pay_unt) AS new_pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(a.pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "SUM(a.pay_cnt) AS pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_cnt",
+        "expression": "SUM(a.refund_cnt) AS refund_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_pay_amt",
+        "expression": "SUM(a.refund_pay_amt) AS refund_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "third_pay_amt",
+        "expression": "SUM(a.third_pay_amt) AS third_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "third_pay_cnt",
+        "expression": "SUM(a.third_pay_cnt) AS third_pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "third_refund_cnt",
+        "expression": "SUM(a.third_refund_cnt) AS third_refund_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "third_refund_pay_amt",
+        "expression": "SUM(a.third_refund_pay_amt) AS third_refund_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "d0_repay_unt",
+        "expression": "SUM(a.d0_repay_unt) AS d0_repay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "d1_repay_unt",
+        "expression": "SUM(a.d1_repay_unt) AS d1_repay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "d7_repay_unt",
+        "expression": "SUM(a.d7_repay_unt) AS d7_repay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "d30_repay_unt",
+        "expression": "SUM(a.d30_repay_unt) AS d30_repay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "reg_unt",
+        "expression": "SUM(a.reg_unt) AS reg_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "recharge_show_cnt",
+        "expression": "SUM(a.recharge_show_cnt) AS recharge_show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "active_unt",
+        "expression": "SUM(a.active_unt) AS active_unt /*  交互活跃 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "od_create_unt",
+        "expression": "SUM(a.od_create_unt) AS od_create_unt /*  创建订单人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "od_fial_unt",
+        "expression": "SUM(a.od_fial_unt) AS od_fial_unt /*  创建订单失败人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "od_cancel_unt",
+        "expression": "SUM(a.od_cancel_unt) AS od_cancel_unt /*  创建订单取消人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "third_od_cnt",
+        "expression": "SUM(a.third_od_cnt) AS third_od_cnt /* 三方支付创建订单数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_create_v3_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "recharge"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "15": "case when (a.reg_days = 0) then 'D0' when (a.reg_days >= 1 and a.reg_days <= 7) then 'D1-D7' else 'D8+' end as user_type,",
+    "35": "-------------内购+三方支付数据 ---------",
+    "38": "当日新增内购人数",
+    "41": "退款数量",
+    "42": "退款金额",
+    "43": "三方支付的-----",
+    "46": "退款数量",
+    "47": "退款金额",
+    "55": "充值数据验证",
+    "56": "select count(user_id),count(distinct user_id),sum(new_pay_unt),sum(pay_amt),sum(pay_cnt),sum(refund_cnt) from (",
+    "59": "---------------内购+三方支付数据+复购计算 ------------------",
+    "62": "-- 当日新增内购人数",
+    "63": "内购收入",
+    "64": "内购订单数量",
+    "65": "",
+    "67": "三方支付金额",
+    "68": "三方订单数",
+    "69": "三方退款订单数",
+    "70": "三方退款金额",
+    "71": "当日复购",
+    "72": "",
+    "87": "a where dt='${date_var}'",
+    "88": "验证数据",
+    "107": "交互活跃",
+    "108": "创建订单人数",
+    "109": "创建订单失败人数",
+    "110": "创建订单取消人数",
+    "111": "三方支付创建订单数",
+    "134": "交互活跃",
+    "135": "创建订单人数",
+    "136": "创建订单失败人数",
+    "137": "创建订单取消人数",
+    "138": "三方支付创建订单数",
+    "144": "计算内购人数",
+    "160": "交互活跃",
+    "161": "创建订单人数",
+    "162": "创建订单失败人数",
+    "163": "创建订单取消人数",
+    "164": "三方支付创建订单数",
+    "176": "当日复购",
+    "177": "",
+    "187": "交互活跃",
+    "188": "创建订单人数",
+    "189": "创建订单失败人数",
+    "190": "创建订单取消人数",
+    "191": "三方支付创建订单数",
+    "193": "进入付款次数",
+    "198": "交互日活",
+    "199": "交互日活",
+    "204": "创建订单user ----------",
+    "205": "创建订单人数",
+    "208": "and user_id=12372852",
+    "211": "订单创建失败user ----------",
+    "212": "创建订单失败人数",
+    "217": "订单创建取消user ----------",
+    "218": "创建订单取消人数",
+    "223": "三方支付 创建订单数量 ----------",
+    "224": "三方支付创建订单数",
+    "227": "and user_id=12372852",
+    "230": "注册时间用户",
+    "255": "and user_id in (10343077)",
+    "260": "--------验证当日复购的 ------",
+    "266": "and user_id in (10343069)",
+    "281": "and user_id in (10343069)",
+    "286": "进入付款次数",
+    "293": "交互日活",
+    "299": "创建订单人数",
+    "305": "创建订单失败人数",
+    "310": "18号开始才有数据",
+    "311": "创建订单取消人数"
+  },
+  "business_enrichment": {
+    "summary": "统计每日应用内充值与退款指标，用于监控营收与退款健康度。",
+    "use_case": "运营与财务使用。用于分析营收趋势、新客付费转化、监控退款异常及评估第三方支付表现，优化商业化策略。",
+    "metric_meanings": {
+      "pay_unt": "付费用户数（去重统计）",
+      "new_pay_unt": "新增付费用户数",
+      "pay_amt": "总付费金额",
+      "pay_cnt": "总付费笔数",
+      "refund_cnt": "总退款笔数",
+      "refund_pay_amt": "总退款金额",
+      "third_pay_amt": "第三方渠道支付总金额",
+      "third_pay_cnt": "第三方渠道支付总笔数",
+      "third_refund_cnt": "第三方渠道退款总笔数",
+      "third_refund_pay_amt": "第三方渠道退款总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND order_status IN (2, 5)",
+        "meaning": "筛选近30天内支付成功或已退款的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= DATE_ADD('${date_var}', 30, 'DAY') AND order_status IN (2, 5)",
+        "meaning": "筛选前后30天内的成功或退款有效订单"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_create_v3_1d": "提供用户基础属性及归因维度信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户订单交易明细及状态数据"
+    }
+  }
+}

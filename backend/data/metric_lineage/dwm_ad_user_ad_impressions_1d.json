@@ -1,0 +1,294 @@
+{
+  "file": "dwm/dwm_ad_user_ad_impressions_1d.sql",
+  "target_table": "dwm.dwm_ad_user_ad_impressions_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "a",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'ad_impressions' AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'ad_impressions' AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(event_extra, '$.type') AS type, GET_JSON_OBJECT(event_extra, '$.ad_placement') AS ad_placement, GET_JSON_OBJECT(event_extra, '$.ad_unit_id') AS ad_unit_id, GET_JSON_OBJECT(event_extra, '$.ad_unit_name') AS ad_unit_name, GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(event_extra, '$.episode') AS episode, GET_JSON_OBJECT(event_extra, '$.ad_"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "server_time"
+      ],
+      "adm": [
+        "campaign_id",
+        "id",
+        "ad_id",
+        "create_time2",
+        "user_id",
+        "create_time"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, type, ad_placement, ad_unit_id, ad_unit_name, short_play_code, episode, ad_platform, ad_mediation_name, ",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "type",
+        "expression": "type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_placement",
+        "expression": "ad_placement",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_unit_id",
+        "expression": "ad_unit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_unit_name",
+        "expression": "ad_unit_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_platform",
+        "expression": "ad_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_mediation_name",
+        "expression": "ad_mediation_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "currencyCode",
+        "expression": "currencyCode",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_match_id",
+        "expression": "ad_match_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_id",
+        "expression": "ad_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "impressions_cnt",
+        "expression": "impressions_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ecpm",
+        "expression": "ecpm",
+        "is_aggregate": false
+      },
+      {
+        "name": "impressions_duration",
+        "expression": "impressions_duration",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /*  清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "要先去重",
+    "27": "清洗时间",
+    "53": "展示次数",
+    "56": "当天首次展示时间",
+    "57": "当天末次展示时间",
+    "60": "具体匹配"
+  },
+  "business_enrichment": {
+    "summary": "每日用户维度的广告曝光汇总表，用于分析用户广告展示情况。",
+    "use_case": "商业化团队使用，用于评估广告触达情况、分析用户广告疲劳度，以优化广告展示策略和提升变现效率。",
+    "metric_meanings": {
+      "impression_cnt": "统计单用户每日的广告曝光总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name = 'ad_impressions' AND NOT user_id IS NULL",
+        "meaning": "筛选明确用户的广告曝光事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端行为事件的底层明细数据"
+    }
+  }
+}

@@ -1,0 +1,570 @@
+{
+  "file": "ads/ads_bi_campaign_report_1d.sql",
+  "target_table": "ads.ads_bi_campaign_report_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay_info",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_order_subscrible_ad_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "app_version",
+            "platform",
+            "campaign_id",
+            "ad_match_id",
+            "order_amt",
+            "order_net_amt",
+            "subscription_amt",
+            "subscription_net_amt",
+            "ad_amt_fix",
+            "new_user_order_amt",
+            "new_user_order_net_amt",
+            "new_user_subscription_amt",
+            "new_user_subscription_net_amt",
+            "user_id",
+            "dt",
+            "new_user_ad_amt_fix",
+            "ad_amt",
+            "new_user_ad_amt",
+            "refund_subscription_amt",
+            "new_user_refund_subscription_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.app_version, 'other') AS app_version, COALESCE(a.platform, 'other') AS platform, CASE WHEN a.dt = b.dt THEN '新用户' ELSE '老用户' END AS user_type, COALESCE(a.campaign_id, 'other') AS campaign_id, COALESCE(a.ad_match_id, 'other') AS ad_match_id, SUM(COALESCE(a.order_amt, 0)) + SUM(COALESCE(a.subscription_amt, 0)) + SUM(COALESCE(a.ad_amt_fix, 0)) AS all_income_fix, SUM(a.order_amt) AS order_amt, SUM(a.order_net_amt) AS order_net_amt, SUM(a.subscription_amt) AS subscription_amt, SUM(a.subscription_net_amt) AS subscription_net_amt, SUM(a.ad_amt_fix) AS ad_amt_fix, SUM(a.new_user_order_amt) AS new_user_order_amt, SUM(a.new_user_order_net_amt) AS new_user_order_net_amt, SUM(a.new_u"
+    },
+    {
+      "cte_name": "active_user",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "app_version",
+            "platform",
+            "user_id",
+            "dt",
+            "reg_days",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.app_version, 'other') AS app_version, COALESCE(a.platform, 'other') AS platform, CASE WHEN reg_days = 0 THEN '新用户' ELSE '老用户' END AS user_type, 'other' AS campaign_id, 'other' AS ad_match_id, BITMAP_AGG(user_id) AS active_dau, BITMAP_AGG(CASE WHEN event_name IN ('app_launch', 'app_start', 'interactive') THEN user_id ELSE NULL END) AS dau FROM dwm.dwm_user_wide_active_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "reel_play",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_reel_play_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND user_id IN (SELECT DISTINCT user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}')",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "app_version",
+            "platform",
+            "user_id",
+            "reg_days",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.app_version, 'other') AS app_version, COALESCE(a.platform, 'other') AS platform, CASE WHEN reg_days = 0 THEN '新用户' ELSE '老用户' END AS user_type, 'other' AS campaign_id, 'other' AS ad_match_id, BITMAP_AGG(user_id) AS reel_play_unt FROM dwm.dwm_watch_user_reel_play_1d AS a WHERE dt = '${date_var}' AND user_id IN (SELECT DISTINCT user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}') GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "play_time_real",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "app_version",
+            "platform",
+            "watch_times",
+            "dt",
+            "reg_days",
+            "user_id",
+            "short_play_code",
+            "episode"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.app_version, 'other') AS app_version, COALESCE(a.platform, 'other') AS platform, CASE WHEN reg_days = 0 THEN '新用户' ELSE '老用户' END AS user_type, 'other' AS campaign_id, 'other' AS ad_match_id, SUM(watch_times) AS watch_times, COUNT(DISTINCT CONCAT_WS('-', user_id, short_play_code, episode)) AS episode_cnt, COUNT(DISTINCT CONCAT_WS('-', user_id, short_play_code)) AS short_cnt FROM dwm.dwm_watch_user_play_time_real_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "online_subscrible",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_online_subscribe_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_version",
+            "platform",
+            "campaign_id",
+            "ad_match_id",
+            "user_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, 'other') AS country_code, 'other' AS app_language, COALESCE(a.app_version, 'other') AS app_version, COALESCE(a.platform, 'other') AS platform, CASE WHEN a.dt = b.dt THEN '新用户' ELSE '老用户' END AS user_type, COALESCE(a.campaign_id, 'other') AS campaign_id, COALESCE(a.ad_match_id, 'other') AS ad_match_id, BITMAP_AGG(a.user_id) AS online_unt FROM dwm.dwm_trade_user_online_subscribe_1d AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.dt = '${date_var}' /* left join ( */ /*   select user_id,app_language,app_version */ /*   from  dwm.dwm_user_wide_active_1d */ /*   where dt =  '${date_var}' */ /*   qualify row_number() over( partition by user_id,app_version order by ) = 1 */ /* ) c on a.user_id = c.user_id and a.app_version = c.app_vers"
+    },
+    {
+      "cte_name": "click_ad_lp",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_click_ad_lp_1h",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "platform",
+            "campaign_id",
+            "pv_cnt",
+            "click_cnt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(t.country_code, 'other') AS country_code, 'other' AS app_language, 'other' AS app_version, COALESCE(platform, 'other') AS platform, 'other' AS user_type, COALESCE(t.campaign_id, 'other') AS campaign_id, 'other' AS ad_match_id, SUM(pv_cnt) AS pv, SUM(click_cnt) AS button_clicks FROM dwm.dwm_ad_click_ad_lp_1h AS t WHERE t.dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "cost_info",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "platform",
+            "campaign_id",
+            "cost_amt",
+            "cost_net_amt",
+            "click_cnt",
+            "gross_impress_cnt",
+            "impress_cnt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(country_code, 'other') AS country_code, COALESCE(app_language, 'other') AS app_language, 'other' AS app_version /* ,if(platform in (-1,1),1,2)      platform */, CASE WHEN platform IN (-1, 1) THEN 1 WHEN platform IN (-2, 2) THEN 2 WHEN platform IS NULL THEN 'other' ELSE platform END AS platform, 'other' AS user_type, COALESCE(campaign_id, 'other') AS campaign_id, 'other' AS ad_match_id, SUM(cost_amt) AS spend, SUM(cost_net_amt) AS spend_net, SUM(click_cnt) AS clicks, SUM(gross_impress_cnt) AS gross_impressions, SUM(impress_cnt) AS impressions FROM dwm.dwm_ad_advert_place_cost_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "new_user",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "app_version",
+            "platform",
+            "campaign_id",
+            "dt",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(country_code, 'other') AS country_code, COALESCE(app_language, 'other') AS app_language, COALESCE(app_version, 'other') AS app_version, COALESCE(platform, 'other') AS platform, '新用户' AS user_type, COALESCE(campaign_id, 'other') AS campaign_id, 'other' AS ad_match_id, BITMAP_AGG(COALESCE(user_id, match_id)) AS new_unt FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.country_code, t2.country_code, t3.country_code, t4.country_code, t5.country_code, t6.country_code, t7.country_code, t8.country_code, 'other') AS country_code, COALESCE(t1.app_language, t2.app_language, t3.app_language, t4.app_language, t5.app_language, t6.app_language, t7.app_language, t8.app_language, 'other') AS app_language, COALESCE(t1.app_version, t2.app_version, t3.app_version, t4.app_version, t5.app_version, t6.app_version, t7.app_version, t8.app_version, 'other') AS ap"
+      },
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "alias": "adm",
+        "join_type": "LEFT",
+        "on_condition": "t.ad_match_id = adm.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "s",
+        "join_type": "LEFT",
+        "on_condition": "adm.short_play_code = s.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t": [
+        "*",
+        "ad_match_id",
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "dt"
+      ],
+      "adm": [
+        "campaign_name",
+        "adset_id",
+        "ad_id",
+        "short_play_code",
+        "cp_optimizer_group_id",
+        "cp_optimizer",
+        "cp_channel",
+        "cp_invest",
+        "id"
+      ],
+      "s": [
+        "short_play_name",
+        "short_play_name_alias",
+        "language_name",
+        "short_play_type",
+        "short_play_code"
+      ],
+      "t1": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "all_income_fix",
+        "order_amt",
+        "order_net_amt",
+        "subscription_amt",
+        "subscription_net_amt",
+        "ad_amt_fix",
+        "new_user_order_amt",
+        "new_user_order_net_amt",
+        "new_user_subscription_amt",
+        "new_user_subscription_net_amt",
+        "new_user_income_fix",
+        "pay_unt",
+        "order_unt",
+        "sub_unt",
+        "ad_unt",
+        "new_order_unt",
+        "new_sub_unt",
+        "new_ad_unt",
+        "refund_unt",
+        "new_refund_unt"
+      ],
+      "t2": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "active_dau",
+        "dau"
+      ],
+      "t3": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "reel_play_unt"
+      ],
+      "t4": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "watch_times",
+        "episode_cnt",
+        "short_cnt"
+      ],
+      "t5": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "online_unt"
+      ],
+      "t6": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "pv",
+        "button_clicks"
+      ],
+      "t7": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "clicks",
+        "impressions",
+        "gross_impressions",
+        "spend",
+        "spend_net"
+      ],
+      "t8": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "user_type",
+        "campaign_id",
+        "ad_match_id",
+        "new_unt"
+      ],
+      "a": [
+        "country_code",
+        "app_language",
+        "app_version",
+        "platform",
+        "campaign_id",
+        "ad_match_id",
+        "order_amt",
+        "order_net_amt",
+        "subscription_amt",
+        "subscription_net_amt",
+        "ad_amt_fix",
+        "new_user_order_amt",
+        "new_user_order_net_amt",
+        "new_user_subscription_amt",
+        "new_user_subscription_net_amt",
+        "user_id",
+        "dt",
+        "new_user_ad_amt_fix",
+        "ad_amt",
+        "new_user_ad_amt",
+        "refund_subscription_amt",
+        "new_user_refund_subscription_amt"
+      ],
+      "b": [
+        "user_id",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', t.\"country_code\", t.\"app_language\", t.\"app_version\", t.\"platform\", t.\"user_type\", t.\"campaign_id\", t.\"ad_match_id\")) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "t.*",
+        "expression": "t.*",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.campaign_name",
+        "expression": "adm.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.adset_id",
+        "expression": "adm.adset_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.ad_id",
+        "expression": "adm.ad_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer_group_id",
+        "expression": "adm.cp_optimizer_group_id AS optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer",
+        "expression": "adm.cp_optimizer AS optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "channel",
+        "expression": "adm.cp_channel AS channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "invest",
+        "expression": "adm.cp_invest AS invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.short_play_code",
+        "expression": "adm.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.short_play_name",
+        "expression": "s.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.short_play_name_alias",
+        "expression": "s.short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.language_name",
+        "expression": "s.language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.short_play_type",
+        "expression": "s.short_play_type",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_order_subscrible_ad_1d",
+    "dim.dim_user_account_view",
+    "dwm.dwm_user_wide_active_1d",
+    "dwm.dwm_watch_user_reel_play_1d",
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "dwm.dwm_trade_user_online_subscribe_1d",
+    "dwm.dwm_ad_click_ad_lp_1h",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "ads.ads_wide_user_create_v3_1d",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "171": "left join (",
+    "172": "select user_id,app_language,app_version",
+    "173": "from  dwm.dwm_user_wide_active_1d",
+    "174": "where dt =  '${date_var}'",
+    "175": "qualify row_number() over( partition by user_id,app_version order by ) = 1",
+    "176": ") c on a.user_id = c.user_id and a.app_version = c.app_version",
+    "200": ",if(platform in (-1,1),1,2)      platform"
+  },
+  "business_enrichment": {
+    "summary": "统计每日广告计划维度的活跃、播放及变现数据，用于投放效果评估。",
+    "use_case": "市场投放与运营人员使用，用于评估各广告计划的拉新质量、ROI及用户留存，从而优化投放策略和预算分配。",
+    "metric_meanings": {
+      "order_amt": "总订单金额，统计该广告计划带来的总收入",
+      "subscription_amt": "总订阅金额，统计该广告计划带来的订阅收入",
+      "ad_amt": "广告变现收入，统计该计划带来的广告收益",
+      "new_user_order_amt": "新用户订单金额，用于评估拉新用户的付费能力",
+      "watch_times": "观看次数或时长，统计用户观看短剧的活跃度"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_reel_play_1d",
+        "condition": "user_id IN (SELECT DISTINCT user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}')",
+        "meaning": "仅统计当日活跃用户的短剧播放数据"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_order_subscrible_ad_1d": "提供订单、订阅及广告变现收入数据",
+      "dwm.dwm_user_wide_active_1d": "提供用户活跃及注册天数等留存信息",
+      "dwm.dwm_watch_user_reel_play_1d": "提供用户短剧播放行为数据",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户实际观看短剧时长数据",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告归因与匹配基础信息",
+      "dim.dim_short_play_id_info": "提供短剧基础属性维度信息"
+    }
+  }
+}

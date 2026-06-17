@@ -1,0 +1,127 @@
+{
+  "file": "ads/ads_bi_user_login_device_1d.sql",
+  "target_table": "ads.ads_bi_user_login_device_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "user_login",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'app_start'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "platform",
+            "device_id",
+            "device_model",
+            "server_time",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, platform, device_id, device_model, server_time AS login_time FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'app_start'"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "user_login",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_id",
+        "expression": "device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_model",
+        "expression": "device_model",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_time",
+        "expression": "login_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "user_login"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_user_login_device_1d (",
+    "2": "`dt` date NOT NULL COMMENT '日期，分区字段',",
+    "3": "`user_id` bigint NOT NULL COMMENT '用户id',",
+    "4": "platform int COMMENT '平台 1-安卓 2-ios',",
+    "5": "`device_id` string NULL COMMENT '设备id',",
+    "6": "`device_model` string NULL COMMENT '设备型号',",
+    "7": "login_time datetime COMMENT 'login事件的server_time字段',",
+    "8": "`etl_tm` datetime COMMENT '清洗时间'",
+    "9": ") ENGINE=OLAP",
+    "10": "duplicate KEY(`dt`, `user_id`, platform, device_id)",
+    "11": "COMMENT \"用户登录设备信息表\"",
+    "12": "PARTITION BY date_trunc('day', dt)",
+    "13": "DISTRIBUTED BY HASH(`dt`, `user_id`) BUCKETS 1",
+    "14": "PROPERTIES (",
+    "15": "\"compression\" = \"ZSTD\",",
+    "16": "\"enable_persistent_index\" = \"false\",",
+    "17": "\"fast_schema_evolution\" = \"true\",",
+    "18": "\"replicated_storage\" = \"true\"",
+    "19": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各平台机型的用户与设备活跃数，用于日活分析。",
+    "use_case": "供产品和运营团队使用，监控APP日活趋势与主流机型分布，辅助产品兼容性优化及促活策略制定。",
+    "metric_meanings": {
+      "login_user_cnt": "每日启动APP的去重用户数",
+      "login_device_cnt": "每日启动APP的去重设备数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name = 'app_start'",
+        "meaning": "筛选APP启动事件，代表用户活跃"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为事件明细",
+      "user_login": "提取每日APP启动事件的中间数据集"
+    }
+  }
+}

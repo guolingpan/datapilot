@@ -1,0 +1,243 @@
+{
+  "file": "dwm/dwm_watch_user_playback_progress_track_1d.sql",
+  "target_table": "dwm.dwm_watch_user_playback_progress_track_1d",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:v)",
+        "alias": "v",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE short_play_code > 0 AND watch_progress_percent < 101 /* 过滤掉没有剧code 和 播放进度大于101的数据 -- ---- */",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, a.short_play_code, a.episode, a.scene, a.is_free, a.page_from, a.type, a.ab_test_id, a.level_type, a.level_num, a.logic, a.unlock_type, a.lock_begin, a.watch_progress_percent, a.speed_level, b.create_time AS reg_tm, DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "episode",
+        "scene",
+        "is_free",
+        "page_from",
+        "type",
+        "ab_test_id",
+        "level_type",
+        "level_num",
+        "logic",
+        "unlock_type",
+        "lock_begin",
+        "watch_progress_percent",
+        "speed_level"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, short_play_code, episode, scene, is_free, page_from, type, ab_test_id, level_type, level_num, logic, unl",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_free",
+        "expression": "is_free",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "type",
+        "expression": "type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "logic",
+        "expression": "logic",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_type",
+        "expression": "unlock_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_progress_percent",
+        "expression": "watch_progress_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "speed_level",
+        "expression": "speed_level",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "fst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "lst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /*  清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "8": "表达式分区建表才支持 这种写法---",
+    "21": "清洗时间",
+    "48": "观看次数",
+    "49": "当天首次观看时间",
+    "50": "当天末次观看时间",
+    "61": "过滤掉没有剧code 和 播放进度大于101的数据 -- ----"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户观看内容的播放进度轨迹汇总",
+    "use_case": "产品和运营团队用于分析用户观看习惯、视频完播率及流失节点，以优化内容推荐",
+    "metric_meanings": {
+      "max_progress": "用户当日观看达到的最大进度百分比",
+      "total_duration": "用户当日累计有效播放总时长"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwd_watch_play_detail_1d": "提供用户每日播放行为明细数据"
+    }
+  }
+}

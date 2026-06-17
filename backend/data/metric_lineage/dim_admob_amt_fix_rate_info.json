@@ -1,0 +1,128 @@
+{
+  "file": "dim/dim_admob_amt_fix_rate_info.sql",
+  "target_table": "dim.dim_admob_amt_fix_rate_info",
+  "layer": "dim",
+  "ctes": [
+    {
+      "cte_name": "ad_revenue",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= '${date_var}' AND a.dt <= '${date_var}' AND a.event_name IN ('ad_revenue')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_extra",
+            "app_version",
+            "event_name",
+            "event_id",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_extra, a.app_version FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt >= '${date_var}' AND a.dt <= '${date_var}' AND a.event_name IN ('ad_revenue') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/*  业务库 admob广告收益 --- */ SELECT dt, country AS country_code, ad_unit, SUM(estimated_earnings) AS admob_real_amt FROM dwd.dwd_ad_mg_admob_income_view WHERE dt >= '${date_var}' AND dt <= '${date_var}' GROUP BY 1, 2, 3"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.dt = b.dt AND a.country_code = b.country_code AND a.ad_unit = b.ad_unit",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, COALESCE(b.country_code, '') AS country_code, COALESCE(GET_JSON_OBJECT(a.event_extra, '$.ad_unit_id'), '') AS ad_unit, SUM(CASE WHEN app_version IN ('1.0.9', '1.1.0') THEN GET_JSON_OBJECT(a.event_extra, '$.ecpm') / NULLIF(1000000, 0) ELSE GET_JSON_OBJECT(a.event_extra, '$.ecpm') END) AS ad_amt FROM ad_revenue AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id /*  where a.dt  =  '${date_var}'  */ GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "ad_unit",
+        "user_id",
+        "event_extra",
+        "app_version",
+        "event_name",
+        "event_id",
+        "server_time"
+      ],
+      "b": [
+        "ad_unit",
+        "dt",
+        "country_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_unit",
+        "expression": "COALESCE(a.ad_unit, '') AS ad_unit",
+        "is_aggregate": false
+      },
+      {
+        "name": "rate",
+        "expression": "COALESCE(admob_real_amt / NULLIF(ad_amt, 0), 1) AS rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "7": "要先去重",
+    "15": "数据去重的排序",
+    "29": "业务库 admob广告收益 ---",
+    "45": "where a.dt  =  '${date_var}'",
+    "60": "要先去重",
+    "67": "事件id相同的数据保留当天上报的最后一条 数据去重的排序",
+    "82": "业务库 admob广告收益 ---"
+  },
+  "business_enrichment": {
+    "summary": "统计Admob广告收入修正比例，用于校准打点与结算收入差异。",
+    "use_case": "商业化分析师使用，用于在下游ROI和LTV报表中，将客户端预估广告收入校准为真实结算收入。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('ad_revenue')",
+        "meaning": "仅筛选客户端上报的广告收入事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供客户端打点的预估广告收入数据",
+      "dwd.dwd_ad_mg_admob_income_view": "提供Admob平台实际结算的广告收入数据"
+    }
+  }
+}

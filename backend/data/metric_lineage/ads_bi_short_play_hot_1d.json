@@ -1,0 +1,110 @@
+{
+  "file": "ads/ads_bi_short_play_hot_1d.sql",
+  "target_table": "ads.ads_bi_short_play_hot_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE NOT b.short_play_id IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------------播放 ------------ */ SELECT '${date_var}' AS dt, short_play_code, SUM(CASE WHEN dt = '${date_var}' THEN watch_cnt ELSE NULL END) AS play_cnt, ABS(SUM(CASE WHEN dt = '${date_var}' THEN watch_cnt ELSE NULL END) - SUM(CASE WHEN dt = DATE_ADD('${date_var}', -1, 'DAY') THEN watch_cnt ELSE NULL END)) AS play_cnt_diff /* 今天减昨天的数据-- */, 0 AS vip_income FROM dwm.dwm_watch_user_reel_play_1d AS a WHERE a.dt >= DATE_ADD('${date_var}', -1, 'DAY') AND a.dt <= '${date_var}' GROUP BY 1, 2 UNION A"
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "short_play_code"
+      ],
+      "b": [
+        "short_play_id",
+        "fst_language_code",
+        "short_play_code"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id",
+        "expression": "b.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "b.fst_language_code AS language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(play_cnt)",
+        "expression": "SUM(play_cnt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(play_cnt_diff)",
+        "expression": "SUM(play_cnt_diff)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(vip_income)",
+        "expression": "SUM(vip_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "14": "--------------播放 ------------",
+    "17": "今天减昨天的数据--",
+    "23": "----------会员分摊收入 ------------"
+  },
+  "business_enrichment": {
+    "summary": "统计每日短剧播放热度及收入表现，用于短剧热度榜单与趋势分析。",
+    "use_case": "内容与运营团队使用。用于监控短剧每日播放热度及收入表现，辅助制定内容推荐、投流策略及评估变现能力。",
+    "metric_meanings": {
+      "SUM(play_cnt)": "短剧在统计周期内的总播放次数。",
+      "SUM(play_cnt_diff)": "短剧播放量较前一天的增长量。",
+      "SUM(vip_income)": "短剧在统计周期内带来的VIP会员收入总和。"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_reel_play_1d",
+        "condition": "a.dt >= DATE_ADD('${date_var}', -1, 'DAY') AND a.dt <= '${date_var}'",
+        "meaning": "获取当日及前一日数据用于计算增量。"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_reel_play_1d": "提供短剧每日播放量及收入等事实明细。",
+      "dim.dim_short_play_id_info": "关联短剧ID、语言等基础属性维度。"
+    }
+  }
+}

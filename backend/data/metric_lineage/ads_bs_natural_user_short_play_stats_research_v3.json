@@ -1,0 +1,592 @@
+{
+  "file": "ads/ads_bs_natural_user_short_play_stats_research_v3.sql",
+  "target_table": "ads.ads_bs_natural_user_short_play_stats_research_v3",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "ad_fix",
+      "sources": [
+        {
+          "table": "ads.ads_bs_day_report_v3",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "new_ad_income_fix",
+            "all_ad_income_fix",
+            "dt",
+            "new_unt",
+            "dau"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT 1 + COALESCE(target_ad_income_fix * rate / NULLIF(new_ad_income_fix, 0), 0) AS new_rate, 1 + COALESCE(target_ad_income_fix * (1 - rate) / NULLIF((all_ad_income_fix - new_ad_income_fix), 0), 0) AS normal_rate FROM (SELECT SUM(new_ad_income_fix) AS new_ad_income_fix, SUM(all_ad_income_fix) * 0.02 AS target_ad_income_fix, SUM(all_ad_income_fix) AS all_ad_income_fix, BITMAP_UNION_COUNT(new_unt) / NULLIF(BITMAP_UNION_COUNT(dau), 0) AS rate FROM ads.ads_bs_day_report_v3 WHERE dt = '${date_var}') AS t"
+    },
+    {
+      "cte_name": "natural_ad_fix",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "ad_unit_id",
+            "ecpm",
+            "campaign_id",
+            "country_code",
+            "platform",
+            "short_play_code",
+            "reg_tm",
+            "match_id"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "fix",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "campaign_id",
+            "country_code",
+            "platform",
+            "short_play_code",
+            "ad_unit",
+            "reg_tm",
+            "match_id",
+            "rate"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "s",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "campaign_id",
+            "country_code",
+            "platform",
+            "reg_tm",
+            "match_id"
+          ]
+        },
+        {
+          "table": "ad_fix",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "new_rate",
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "campaign_id",
+            "country_code",
+            "platform",
+            "short_play_code",
+            "normal_rate",
+            "reg_tm",
+            "match_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND ecpm > 0 AND (campaign_id IS NULL OR campaign_id = '') /* campaign_id 为空的 */",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "campaign_id",
+            "country_code",
+            "platform",
+            "short_play_code",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* -------------------- 获取自然用户的广告收入 ----------------------- */ SELECT ad.dt, adm.country_code /*  维度选取与 ads_bs_day_report_v3 保持一致 */, s.short_play_id, ad.platform /*  维度选取与 ads_bs_day_report_v3 保持一致 */, SUM(CASE WHEN ad.reg_tm = ad.dt OR adm.dt = ad.dt THEN ad.ecpm ELSE 0 END * ad_fix.new_rate) AS new_ad_income, SUM(CASE WHEN ad.reg_tm = ad.dt OR adm.dt = ad.dt THEN COALESCE(ad.ecpm * fix.rate, ad.ecpm) ELSE 0 END * ad_fix.new_rate) AS new_ad_income_fix, SUM(CASE WHEN ad.reg_tm = ad.dt OR adm.dt = ad.dt THEN ecpm * ad_fix.new_rate ELSE ecpm * ad_fix.normal_rate END) AS all_ad_income, SUM(CASE WHEN ad.reg_tm = ad.dt OR adm.dt = ad.dt THEN ecpm * COALESCE(fix.rate, 1) * ad_fix.new_rate ELSE ecpm * COALESCE(fix.rate, 1) * ad_fix.normal_rate END) AS all_ad_income_fix FROM (SELECT dt, user_id, "
+    },
+    {
+      "cte_name": "nature",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE acc.create_time >= '${date_var}' AND acc.create_time < DATE_ADD('${date_var}', '1', 'DAY') AND adm.campaign_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "short_play_id",
+            "platform",
+            "user_id",
+            "create_time"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "adm",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE acc.create_time >= '${date_var}' AND acc.create_time < DATE_ADD('${date_var}', '1', 'DAY') AND adm.campaign_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "campaign_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT acc.dt, COALESCE(acc.country_code, 0) AS country_code, COALESCE(acc.short_play_id, 0) AS short_play_id, COALESCE(acc.platform, 0) AS platform, COUNT(DISTINCT acc.user_id) AS new_user_count, BITMAP_AGG(acc.user_id) AS new_unt FROM dim.dim_user_account_view AS acc LEFT JOIN dwd.dwd_ad_bs_ad_match_view AS adm ON adm.user_id = acc.user_id AND adm.dt <= acc.dt WHERE acc.create_time >= '${date_var}' AND acc.create_time < DATE_ADD('${date_var}', '1', 'DAY') AND adm.campaign_id IS NULL GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "t1",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "adm",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE pay.campaign_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "platform",
+            "rf_subscription_user_id",
+            "dt",
+            "user_id",
+            "short_play_id",
+            "ad_match_id",
+            "order_status",
+            "status",
+            "match_id",
+            "pay_amt",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_research_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= '${date_var}' AND dt < DATE_ADD('${date_var}', '1', 'DAY') AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "short_play_id",
+            "ad_match_id",
+            "order_status",
+            "pay_amt",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= '${date_var}' AND dt < DATE_ADD('${date_var}', '1', 'DAY') AND status IN (1, 2, 4, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "short_play_id",
+            "ad_match_id",
+            "status",
+            "campaign_id",
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT pay.dt, COALESCE(adm.country_code, 0) AS country_code, COALESCE(pay.short_play_id, 0) AS short_play_id, COALESCE(adm.platform, 0) AS platform, SUM(pay.dollar) AS all_pay, SUM(pay.order_dollar) AS all_order, SUM(pay.subscription_dollar) AS all_subscription, SUM(CASE WHEN NOT adm.dt IS NULL THEN pay.dollar ELSE 0 END) AS new_user_pay, SUM(CASE WHEN NOT adm.dt IS NULL THEN pay.order_dollar ELSE 0 END) AS new_user_order, SUM(CASE WHEN NOT adm.dt IS NULL THEN pay.subscription_dollar ELSE 0 END) AS new_user_subscription, COUNT(DISTINCT pay.user_id) AS pay_user_count, COUNT(DISTINCT pay.order_user_id) AS order_user_count, COUNT(DISTINCT pay.subscription_user_id) AS subscription_user_count, COUNT(DISTINCT CASE WHEN NOT adm.dt IS NULL THEN pay.user_id ELSE NULL END) AS new_user_pay_count, CO"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t2)",
+        "alias": "t2",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.dt, nature.dt, natural_ad_fix.dt) AS dt, COALESCE(COALESCE(t1.country_code, nature.country_code, natural_ad_fix.country_code), 0) AS country_code, COALESCE(COALESCE(t1.short_play_id, nature.short_play_id, natural_ad_fix.short_play_id), 0) AS short_play_id, (COALESCE(all_pay, 0) + COALESCE(all_ad_income, 0)) AS all_income, COALESCE(all_pay, 0) AS all_pay, COALESCE(all_ad_income, 0) AS all_ad_income, (COALESCE(new_user_pay, 0) + COALESCE(new_ad_income, 0)) AS new_user_income, CO"
+      }
+    ],
+    "fields_used": {
+      "ad": [
+        "dt",
+        "platform",
+        "user_id",
+        "short_play_code",
+        "ecpm",
+        "ad_unit_id",
+        "reg_tm",
+        "country_code"
+      ],
+      "adm": [
+        "country_code",
+        "user_id",
+        "platform",
+        "dt",
+        "campaign_id",
+        "match_id"
+      ],
+      "s": [
+        "short_play_id",
+        "short_play_code"
+      ],
+      "acc": [
+        "dt",
+        "user_id",
+        "country_code",
+        "short_play_id",
+        "platform",
+        "create_time"
+      ],
+      "pay": [
+        "dt",
+        "short_play_id",
+        "dollar",
+        "order_dollar",
+        "subscription_dollar",
+        "user_id",
+        "order_user_id",
+        "subscription_user_id",
+        "campaign_id"
+      ],
+      "t1": [
+        "dt",
+        "country_code",
+        "short_play_id",
+        "platform"
+      ],
+      "nature": [
+        "dt",
+        "country_code",
+        "short_play_id",
+        "platform"
+      ],
+      "natural_ad_fix": [
+        "dt",
+        "country_code",
+        "short_play_id",
+        "platform"
+      ],
+      "ad_fix": [
+        "new_rate",
+        "normal_rate"
+      ],
+      "fix": [
+        "dt",
+        "ad_unit",
+        "rate",
+        "country_code"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_income)",
+        "expression": "SUM(all_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_pay)",
+        "expression": "SUM(all_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income)",
+        "expression": "SUM(all_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_income)",
+        "expression": "SUM(new_user_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay)",
+        "expression": "SUM(new_user_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income)",
+        "expression": "SUM(new_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_count)",
+        "expression": "SUM(new_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay_count)",
+        "expression": "SUM(new_user_pay_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(pay_user_count)",
+        "expression": "SUM(pay_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_order)",
+        "expression": "SUM(all_order)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_subscription)",
+        "expression": "SUM(all_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order)",
+        "expression": "SUM(new_user_order)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription)",
+        "expression": "SUM(new_user_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(order_user_count)",
+        "expression": "SUM(order_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_user_count)",
+        "expression": "SUM(subscription_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order_count)",
+        "expression": "SUM(new_user_order_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_count)",
+        "expression": "SUM(new_user_subscription_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_income_fix)",
+        "expression": "SUM(all_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income_fix)",
+        "expression": "SUM(all_ad_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_income_fix)",
+        "expression": "SUM(new_user_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income_fix)",
+        "expression": "SUM(new_ad_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_refund_count)",
+        "expression": "SUM(subscription_refund_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_refund_count)",
+        "expression": "SUM(new_user_subscription_refund_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(new_unt)",
+        "expression": "BITMAP_UNION(new_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(pay_unt)",
+        "expression": "BITMAP_UNION(pay_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(order_unt)",
+        "expression": "BITMAP_UNION(order_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(subscription_unt)",
+        "expression": "BITMAP_UNION(subscription_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(new_pay_unt)",
+        "expression": "BITMAP_UNION(new_pay_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(new_order_unt)",
+        "expression": "BITMAP_UNION(new_order_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(new_subscription_unt)",
+        "expression": "BITMAP_UNION(new_subscription_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(refund_unt)",
+        "expression": "BITMAP_UNION(refund_unt)",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_UNION(new_refund_unt)",
+        "expression": "BITMAP_UNION(new_refund_unt)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_bs_day_report_v3",
+    "dim.dim_user_account_view",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dim.dim_short_play_id_info",
+    "ad_fix",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "ads.ads_wide_user_create_v3_1d",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwm.dwm_trade_user_order_research_view",
+    "dwm.dwm_trade_user_subscribe_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "21": "-------------------- 获取自然用户的广告收入 -----------------------",
+    "23": "维度选取与 ads_bs_day_report_v3 保持一致",
+    "25": "维度选取与 ads_bs_day_report_v3 保持一致",
+    "41": "campaign_id 为空的",
+    "46": "------归因表去重处理,仅用来判断当天是否是归因用户  -------",
+    "105": "总",
+    "106": "order",
+    "107": "subscription",
+    "108": "re_subscription"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧自然量用户的充值与广告变现情况，用于自然流量价值分析。",
+    "use_case": "运营和管理层使用，用于评估短剧自然流量的变现能力（内购+广告），指导内容运营与增长策略。",
+    "metric_meanings": {
+      "SUM(all_income)": "自然量用户产生的总收入（含充值与广告）",
+      "SUM(all_pay)": "自然量用户产生的总充值金额",
+      "SUM(all_ad_income)": "自然量用户产生的总广告变现收入",
+      "SUM(new_user_income)": "当日新增自然量用户的总收入",
+      "SUM(new_user_pay)": "当日新增自然量用户的充值金额",
+      "SUM(new_ad_income)": "当日新增自然量用户的广告变现收入",
+      "SUM(new_user_count)": "当日新增自然量用户总数",
+      "SUM(new_user_pay_count)": "当日新增自然量用户中发生付费的人数",
+      "SUM(pay_user_count)": "产生付费行为的自然量用户总数",
+      "SUM(all_order)": "自然量用户产生的总订单笔数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "ecpm > 0 AND (campaign_id IS NULL OR campaign_id = '')",
+        "meaning": "筛选产生实际价值的自然量广告收入"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "acc.create_time >= '${date_var}' AND acc.create_time < DATE_ADD(...)",
+        "meaning": "筛选注册时间为当天的首日新增用户"
+      },
+      {
+        "table": "ads.ads_wide_user_create_v3_1d",
+        "condition": "pay.campaign_id IS NULL",
+        "meaning": "筛选无广告归因的自然量用户"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_bs_day_report_v3": "提供大盘广告收入修正比例参考",
+      "dim.dim_user_account_view": "提供用户账号基础信息与注册时间",
+      "dim.dim_admob_amt_fix_rate_info": "提供广告收入的修正汇率或比例",
+      "dim.dim_short_play_id_info": "提供短剧ID与基本属性映射",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户维度的广告变现收入明细",
+      "ads.ads_wide_user_create_v3_1d": "提供用户新增与归因宽表信息",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告归因匹配明细",
+      "dwm.dwm_trade_user_order_research_view": "提供用户单次购买订单明细",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅扣费明细"
+    }
+  }
+}

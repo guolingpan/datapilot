@@ -1,0 +1,272 @@
+{
+  "file": "ads/ads_bi_audiences_user_ltv.sql",
+  "target_table": "ads.ads_bi_audiences_user_ltv",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5) AND dt >= '2025-07-02'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5) AND dt >= '2025-07-02'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, a1.user_id, SUM(a1.pay_amt) AS pay_amt FROM (SELECT dt, user_id, pay_amt FROM dwm.dwm_trade_user_order_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5) AND dt >= '2025-07-02' UNION ALL SELECT dt, user_id, pay_amt FROM dwm.dwm_trade_user_subscribe_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5) AND dt >= '2025-07-02' UNION ALL SELECT dt, user_id, ecpm FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}') AS a1 GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "sc",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_audiences_event_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}' AND a.dt >= '2025-07-02'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "user_id",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}' AND a.dt >= '2025-07-02'",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "user_id",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, CASE WHEN DATEDIFF(a.dt, acc.create_time, DAY) = 0 THEN 0 ELSE 1 END AS user_type, acc.platform, GET_JSON_OBJECT(a.event_extra, '$.countryCode') AS country_code, a.monetization_id, a.user_id FROM dwd.dwd_flow_app_audiences_event_view AS a LEFT JOIN dim.dim_user_account_view AS acc ON a.user_id = acc.user_id WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}' AND a.dt >= '2025-07-02' GROUP BY 1, 2, 3, 4, 5, 6"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "sc",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "pay",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "sc.user_id = pay.user_id AND pay.dt >= sc.dt AND sc.dt <= DATE_ADD(sc.dt, '30', 'DAY')",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "sc": [
+        "dt",
+        "user_type",
+        "platform",
+        "country_code",
+        "monetization_id",
+        "user_id"
+      ],
+      "pay": [
+        "pay_amt",
+        "user_id",
+        "dt"
+      ],
+      "a1": [
+        "dt",
+        "user_id",
+        "pay_amt"
+      ],
+      "a": [
+        "dt",
+        "monetization_id",
+        "user_id",
+        "event_extra"
+      ],
+      "acc": [
+        "platform",
+        "user_id",
+        "create_time"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "output_metrics": [
+      {
+        "name": "sc.dt",
+        "expression": "sc.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', sc.user_type, sc.platform, sc.country_code, sc.monetization_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "sc.user_type",
+        "expression": "sc.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "sc.platform",
+        "expression": "sc.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "sc.country_code",
+        "expression": "sc.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "sc.monetization_id",
+        "expression": "sc.monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "unt",
+        "expression": "BITMAP_AGG(sc.user_id) AS unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "l0",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 0 THEN pay.pay_amt ELSE 0 END) AS l0",
+        "is_aggregate": true
+      },
+      {
+        "name": "l1",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 1 THEN pay.pay_amt ELSE 0 END) AS l1",
+        "is_aggregate": true
+      },
+      {
+        "name": "l2",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 2 THEN pay.pay_amt ELSE 0 END) AS l2",
+        "is_aggregate": true
+      },
+      {
+        "name": "l3",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 3 THEN pay.pay_amt ELSE 0 END) AS l3",
+        "is_aggregate": true
+      },
+      {
+        "name": "l5",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 5 THEN pay.pay_amt ELSE 0 END) AS l5",
+        "is_aggregate": true
+      },
+      {
+        "name": "l7",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 7 THEN pay.pay_amt ELSE 0 END) AS l7",
+        "is_aggregate": true
+      },
+      {
+        "name": "l15",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 15 THEN pay.pay_amt ELSE 0 END) AS l15",
+        "is_aggregate": true
+      },
+      {
+        "name": "l30",
+        "expression": "SUM(CASE WHEN DATEDIFF(pay.dt, sc.dt, DAY) <= 30 THEN pay.pay_amt ELSE 0 END) AS l30",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwd.dwd_flow_app_audiences_event_view",
+    "dim.dim_user_account_view",
+    "sc",
+    "pay"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计受众用户的0-30天生命周期价值(LTV)，用于评估用户变现能力。",
+    "use_case": "商业化和增长团队使用，用于评估不同受众群体的ROI及长期变现潜力，指导广告投放与运营策略。",
+    "metric_meanings": {
+      "unt": "触发受众事件的去重用户数",
+      "l0": "用户触发事件当天的累计贡献收入",
+      "l1": "用户触发事件后1天内的累计贡献收入",
+      "l2": "用户触发事件后2天内的累计贡献收入",
+      "l3": "用户触发事件后3天内的累计贡献收入",
+      "l5": "用户触发事件后5天内的累计贡献收入",
+      "l7": "用户触发事件后7天内的累计贡献收入",
+      "l15": "用户触发事件后15天内的累计贡献收入",
+      "l30": "用户触发事件后30天内的累计贡献收入"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "仅统计已支付或成功的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "仅统计生效中或已支付的有效订阅"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户每日广告变现收入",
+      "dwm.dwm_trade_user_order_1d": "提供用户每日内购订单收入",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户每日订阅收入",
+      "dwd.dwd_flow_app_audiences_event_view": "提供受众事件明细及LTV计算起点",
+      "dim.dim_user_account_view": "提供用户基础属性用于维度分析"
+    }
+  }
+}

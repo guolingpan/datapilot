@@ -1,0 +1,268 @@
+{
+  "file": "ads/ads_cms_material_designer_info_v5.sql",
+  "target_table": "ads.ads_cms_material_designer_info_v5",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "match_pay",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_time",
+            "dollar",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5) AND first_subscription = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "create_time",
+            "real_dollar",
+            "first_subscription",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v5 = 1 AND TRIM(campaign_id) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "id",
+            "user_id",
+            "ad_id",
+            "create_time",
+            "is_valid_report_v5",
+            "campaign_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT adm.dt, adm.ad_id, COUNT(DISTINCT adm.user_id) AS pay_unt, COUNT(1) AS pay_cnt FROM (/* 具体匹配 */ SELECT dt, id, user_id, ad_id, create_time, create_time2 FROM (SELECT dt, id, user_id, ad_id, create_time, LEAD(create_time, 1, '9999-12-31 23:59:59') OVER (PARTITION BY user_id ORDER BY create_time) AS create_time2 FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v5 = 1 AND TRIM(campaign_id) <> '') AS t) AS adm JOIN (SELECT dt, 1 AS type, user_id, dollar AS pay_amt, pay_time FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT dt, 2 AS type, user_id, real_dollar AS pay_amt, create_time FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 2, 5) AND first_subscription = 1) AS pay O"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_ad_mg_material_daily_report_view",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE start_time_day = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_material_view",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.material_id = c.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_optimizer_view",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "d.del_flag = 0 AND c.producer = d.optimizer_short_name AND optimizer_short_name <> '' AND NOT optimizer_short_name IS NULL",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "match_pay",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "a.start_time_day = match_pay.dt AND a.ad_id = match_pay.ad_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "id",
+        "material_id",
+        "spend",
+        "impressions",
+        "clicks",
+        "conversion",
+        "start_time_day",
+        "ad_id",
+        "ad_channel"
+      ],
+      "c": [
+        "producer",
+        "short_play_id",
+        "id"
+      ],
+      "d": [
+        "des_group_id",
+        "del_flag",
+        "optimizer_short_name"
+      ],
+      "match_pay": [
+        "pay_cnt",
+        "pay_unt",
+        "dt",
+        "ad_id"
+      ],
+      "adm": [
+        "dt",
+        "ad_id",
+        "user_id",
+        "create_time2",
+        "create_time"
+      ],
+      "pay": [
+        "pay_time",
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "a.start_time_day AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.id",
+        "expression": "a.id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_channel",
+        "expression": "CASE WHEN a.ad_channel = 1 THEN 'tt' WHEN a.ad_channel = 2 THEN 'fb' ELSE 'other' END AS ad_channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.material_id",
+        "expression": "a.material_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.producer",
+        "expression": "c.producer",
+        "is_aggregate": false
+      },
+      {
+        "name": "d.des_group_id",
+        "expression": "d.des_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.short_play_id",
+        "expression": "c.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.spend",
+        "expression": "a.spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.impressions",
+        "expression": "a.impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.clicks",
+        "expression": "a.clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.conversion",
+        "expression": "a.conversion",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "match_pay.pay_cnt AS pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "match_pay.pay_unt AS pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwd.dwd_ad_mg_material_daily_report_view",
+    "dim.dim_mg_material_view",
+    "dim.dim_mg_optimizer_view",
+    "match_pay"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "具体匹配"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各素材及设计师的广告投放与归因支付数据，用于评估素材ROI。",
+    "use_case": "优化师和管理层使用，分析各设计师素材的投放花费、转化及带来的实际支付收益，以指导素材制作和投放策略。",
+    "metric_meanings": {
+      "spend": "广告投放总花费金额",
+      "impressions": "广告在媒体端的总展现次数",
+      "clicks": "广告在媒体端的总点击次数",
+      "conversion": "媒体端回传的广告转化数量",
+      "pay_cnt": "广告归因带来的有效支付订单数（含单买和首订）",
+      "pay_unt": "广告归因带来的有效支付总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付成功的单买订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2, 5) AND first_subscription = 1",
+        "meaning": "筛选有效的首次订阅订单"
+      },
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v5 = 1 AND TRIM(campaign_id) <> ''",
+        "meaning": "筛选有效的广告归因匹配记录"
+      },
+      {
+        "table": "dim.dim_mg_optimizer_view",
+        "condition": "del_flag = 0 AND optimizer_short_name <> ''",
+        "meaning": "筛选状态正常且名称有效的设计师"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_mg_material_daily_report_view": "提供每日素材维度的基础广告投放数据",
+      "dim.dim_mg_material_view": "提供素材的制作人及关联短剧信息",
+      "dim.dim_mg_optimizer_view": "提供制作人所属的设计师分组信息",
+      "dwd.dwd_trade_bs_order_view": "提供单买订单的支付金额用于归因计算",
+      "dwd.dwd_trade_subscription_user_view": "提供首次订阅订单的金额用于归因计算",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告点击与用户订单的归因匹配关系"
+    }
+  }
+}

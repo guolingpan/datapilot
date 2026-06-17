@@ -1,0 +1,145 @@
+{
+  "file": "ads/ads_user_event_active_retention_1d.sql",
+  "target_table": "ads.ads_user_event_active_retention_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_user_event_active_retention_1d_mid",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "reg_dt AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention_day",
+        "expression": "retention_day",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "channel",
+        "expression": "channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_name",
+        "expression": "campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer",
+        "expression": "optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer_set_id",
+        "expression": "optimizer_set_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "invest",
+        "expression": "invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscription",
+        "expression": "subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp",
+        "expression": "inapp",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_cnt",
+        "expression": "new_user_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention_user_cnt",
+        "expression": "retention_user_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_user_event_active_retention_1d_mid"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计用户次日活跃留存数据，面向用户粘性与活跃度监控场景。",
+    "use_case": "产品和运营人员使用，用于评估日常运营、产品改版对用户短期（次日）留存的实际效果。",
+    "metric_meanings": {
+      "retention_rate": "次日留存率，当日活跃用户在次日再次活跃的比例",
+      "retention_users": "次日留存人数，当日活跃且次日仍活跃的用户数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_user_event_active_retention_1d_mid": "提供计算次日留存的中间汇总数据"
+    }
+  }
+}

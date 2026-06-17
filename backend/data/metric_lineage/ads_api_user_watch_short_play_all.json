@@ -1,0 +1,70 @@
+{
+  "file": "ads/ads_api_user_watch_short_play_all.sql",
+  "target_table": "ads.ads_api_user_watch_short_play_all",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, COALESCE(user_id, 0) AS user_id, COALESCE(short_play_code, 0) AS short_play_code, MAX(CASE WHEN eff15_watch_cnt > 0 THEN 2 WHEN eff_watch_cnt > 0 THEN 1 ELSE 0 END) AS flag FROM dwm.dwm_watch_user_play_time_real_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "flag",
+        "expression": "flag",
+        "is_aggregate": false
+      },
+      {
+        "name": "id",
+        "expression": "ABS(MURMUR_HASH3_32(CONCAT_WS('-', user_id, short_play_code))) AS id",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_tm",
+        "expression": "dt AS watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计全量用户短剧每日整体播放情况，面向大盘监控场景。",
+    "use_case": "供运营与管理层使用，用于评估短剧业务的整体用户活跃度及内容消费粘性，辅助制定业务目标。",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户粒度的日累计实际播放时长基础数据"
+    }
+  }
+}

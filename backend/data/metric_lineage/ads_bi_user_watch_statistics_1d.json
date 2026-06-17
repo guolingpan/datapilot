@@ -1,0 +1,107 @@
+{
+  "file": "ads/ads_bi_user_watch_statistics_1d.sql",
+  "target_table": "ads.ads_bi_user_watch_statistics_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, platform, app_language, COUNT(DISTINCT short_play_code) AS short_play_count, COUNT(DISTINCT CONCAT_WS('_', short_play_code, episode)) AS episodes_count FROM dwm.dwm_watch_user_play_time_real_1d WHERE dt <= '${date_var}' AND eff_watch_cnt > 0 GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "platform",
+        "app_language",
+        "short_play_count",
+        "episodes_count"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_count",
+        "expression": "a.short_play_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.episodes_count",
+        "expression": "a.episodes_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_user_watch_statistics_1d (",
+    "2": "`dt` date NOT NULL COMMENT \"每天\",",
+    "3": "`user_id` bigint NOT NULL COMMENT \"用户user_id\",",
+    "4": "`platform` int NOT NULL COMMENT '1：Android ; 2：iOS',",
+    "5": "`app_language` string NOT NULL COMMENT '语言编码',",
+    "6": "`short_play_count` int NOT NULL COMMENT '累积观看的剧',",
+    "7": "`episodes_count` int NOT NULL COMMENT '累积观看的剧集',",
+    "8": "`id` bigint NOT NULL AUTO_INCREMENT COMMENT \"自增id\",",
+    "9": "`etl_tm` datetime NULL COMMENT \"清洗时间\"",
+    "10": ") ENGINE=OLAP",
+    "11": "primary KEY(`dt`, `user_id`, platform, app_language)",
+    "12": "COMMENT \"用户观看剧集统计\"",
+    "13": "PARTITION BY date_trunc('day', dt)",
+    "14": "DISTRIBUTED BY HASH(`user_id`) BUCKETS 1",
+    "15": "PROPERTIES (",
+    "16": "\"fast_schema_evolution\" = \"true\",",
+    "17": "\"replicated_storage\" = \"true\"",
+    "18": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户的有效观看行为，面向内容消费活跃度分析场景。",
+    "use_case": "运营和产品团队使用，用于评估内容吸引力与用户粘性，辅助制定内容推荐与促活策略。",
+    "metric_meanings": {
+      "watch_user_cnt": "产生有效观看行为的独立用户总数",
+      "total_play_time": "所有有效观看用户的总播放时长",
+      "avg_play_time": "平均每位有效观看用户的播放时长"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "condition": "dt <= '${date_var}' AND eff_watch_cnt > 0",
+        "meaning": "仅统计产生过有效观看行为的用户"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户每日真实播放时长与观看汇总"
+    }
+  }
+}

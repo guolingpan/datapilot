@@ -1,0 +1,418 @@
+{
+  "file": "ads/ads_product_content_meta_1d_bak.sql",
+  "target_table": "ads.ads_product_content_meta_1d_bak",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "short_play",
+      "sources": [
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT COALESCE(b.short_play_code, c.short_play_code, d.short_play_code, e.short_play_code) IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "total_episodes",
+            "origin_release_time",
+            "short_play_name",
+            "short_play_name_alias",
+            "short_play_type",
+            "short_play_business",
+            "short_play_screenwriter",
+            "short_play_chief_editor_of",
+            "short_play_chief_editor_of_z",
+            "short_play_content_team",
+            "language_code",
+            "language_name",
+            "cost_amt",
+            "dt",
+            "user_id",
+            "event_extra",
+            "country_code",
+            "event_name",
+            "watch_unt",
+            "end_episode_watch_unt",
+            "episode",
+            "eff_watch_cnt",
+            "episode_cnt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "cost_amt",
+            "dt",
+            "country_code"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'like_click'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "user_id",
+            "country_code",
+            "dt",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "dt",
+            "country_code",
+            "user_id",
+            "episode",
+            "eff_watch_cnt"
+          ]
+        },
+        {
+          "table": "dws.dws_watch_short_play_td",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "watch_unt",
+            "end_episode_watch_unt",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "user_id",
+            "country_code",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_csum_user_episode_unlock_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "user_id",
+            "country_code",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.short_play_id, a.short_play_code, a.total_episodes, a.origin_release_time, a.short_play_name, a.short_play_name_alias, a.short_play_type, a.short_play_business, a.short_play_screenwriter, a.short_play_chief_editor_of, a.short_play_chief_editor_of_z, a.short_play_content_team, a.language_code, a.language_name, b.spend, d.watch_unt, c.unlock_unt, d.finish_watch_15_unt, e.like_unt, ARRAY_TO_STRING(ARRAY_DISTINCT(ARRAY_CONCAT(COALESCE(b.country_code, ARRAY()), COALESCE(c.country_code, ARRAY()), COALESCE(d.country_code, ARRAY()), COALESCE(e.country_code, ARRAY()))), ',') AS country_code, d.fst_eff_watch_unt, d.fst_watch_unt, d.finish_watch_unt FROM dim.dim_short_play_id_info AS a LEFT JOIN (SELECT short_play_code, SUM(cost_amt) AS spend, ARRAY_AGG(DISTINCT country_code) AS country_code"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "short_play",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt BETWEEN DATE_SUB('${date_var}', 1) AND '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT short_play_code, spend, watch_unt, unlock_unt, like_unt, fst_eff_watch_unt, fst_watch_unt FROM ads.ads_product_content_meta_1d_bak WHERE dt <= DATE_SUB('${date_var}', 1) AND dt >= '${date_var}' QUALIFY ROW_NUMBER() OVER (PARTITION BY short_play_code ORDER BY dt DESC) = 1"
+      },
+      {
+        "table": "(subquery:`)",
+        "alias": "`",
+        "join_type": "LEFT",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT short_play_code, SUM(all_income_fix_amt) AS all_income_fix_amt FROM ads.` AS ads_wide_user_order_subscrible_ad_1d"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "total_episodes",
+        "origin_release_time",
+        "short_play_name",
+        "short_play_name_alias",
+        "short_play_type",
+        "short_play_business",
+        "short_play_screenwriter",
+        "short_play_chief_editor_of",
+        "short_play_chief_editor_of_z",
+        "short_play_content_team",
+        "finish_watch_15_unt",
+        "country_code",
+        "finish_watch_unt",
+        "language_code",
+        "language_name",
+        "short_play_code",
+        "spend",
+        "watch_unt",
+        "unlock_unt",
+        "like_unt",
+        "fst_eff_watch_unt",
+        "fst_watch_unt",
+        "short_play_id",
+        "user_id",
+        "episode"
+      ],
+      "c": [
+        "all_income_fix_amt",
+        "unlock_unt",
+        "short_play_code",
+        "country_code"
+      ],
+      "d": [
+        "unlock_type",
+        "watch_unt",
+        "finish_watch_15_unt",
+        "fst_eff_watch_unt",
+        "fst_watch_unt",
+        "finish_watch_unt",
+        "short_play_code",
+        "country_code"
+      ],
+      "b": [
+        "short_play_code",
+        "spend",
+        "watch_unt",
+        "unlock_unt",
+        "like_unt",
+        "fst_eff_watch_unt",
+        "fst_watch_unt",
+        "country_code",
+        "total_episodes"
+      ],
+      "e": [
+        "like_unt",
+        "short_play_code",
+        "country_code"
+      ],
+      "t1": [
+        "short_play_code",
+        "country_code",
+        "fst_eff_watch_unt",
+        "fst_watch_unt"
+      ],
+      "t2": [
+        "watch_unt",
+        "end_episode_watch_unt",
+        "short_play_code"
+      ],
+      "t3": [
+        "end_episode_watch_15_unt",
+        "short_play_code"
+      ],
+      "t4": [
+        "short_play_code",
+        "watch_7p_unt"
+      ]
+    },
+    "group_by": [
+      "1"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "COALESCE(a.short_play_code, '') AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.total_episodes",
+        "expression": "a.total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.origin_release_time",
+        "expression": "a.origin_release_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_name",
+        "expression": "a.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_name_alias",
+        "expression": "a.short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_type",
+        "expression": "a.short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_business",
+        "expression": "a.short_play_business",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_screenwriter",
+        "expression": "a.short_play_screenwriter",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_chief_editor_of",
+        "expression": "a.short_play_chief_editor_of",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_chief_editor_of_z",
+        "expression": "a.short_play_chief_editor_of_z",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_content_team",
+        "expression": "a.short_play_content_team",
+        "is_aggregate": false
+      },
+      {
+        "name": "ARRAY_TO_STRING(a.language_code, ',')",
+        "expression": "ARRAY_TO_STRING(a.language_code, ',')",
+        "is_aggregate": false
+      },
+      {
+        "name": "ARRAY_TO_STRING(a.language_name, ',')",
+        "expression": "ARRAY_TO_STRING(a.language_name, ',')",
+        "is_aggregate": false
+      },
+      {
+        "name": "spend",
+        "expression": "COALESCE(a.spend, 0) + COALESCE(b.spend, 0) AS spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_unt",
+        "expression": "BITMAP_OR(COALESCE(a.watch_unt, BITMAP_EMPTY()), COALESCE(b.watch_unt, BITMAP_EMPTY())) AS watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_unt",
+        "expression": "BITMAP_OR(COALESCE(a.unlock_unt, BITMAP_EMPTY()), COALESCE(b.unlock_unt, BITMAP_EMPTY())) AS unlock_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.finish_watch_15_unt",
+        "expression": "a.finish_watch_15_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_unt",
+        "expression": "BITMAP_OR(COALESCE(a.like_unt, BITMAP_EMPTY()), COALESCE(b.like_unt, BITMAP_EMPTY())) AS like_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_eff_watch_unt",
+        "expression": "BITMAP_OR(COALESCE(a.fst_eff_watch_unt, BITMAP_EMPTY()), COALESCE(b.fst_eff_watch_unt, BITMAP_EMPTY())) AS fst_eff_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_watch_unt",
+        "expression": "BITMAP_OR(COALESCE(a.fst_watch_unt, BITMAP_EMPTY()), COALESCE(b.fst_watch_unt, BITMAP_EMPTY())) AS fst_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.finish_watch_unt",
+        "expression": "a.finish_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.all_income_fix_amt",
+        "expression": "c.all_income_fix_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "d.unlock_type",
+        "expression": "d.unlock_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_id_info",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "dws.dws_watch_short_play_td",
+    "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+    "dwm.dwm_csum_user_episode_unlock_success_1d",
+    "short_play"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日短剧的播放、点赞、解锁及消耗等核心内容表现指标。",
+    "use_case": "供内容运营和投放团队使用，评估短剧质量、用户留存及投放ROI，指导短剧采买与推广策略。",
+    "metric_meanings": {
+      "cost_amt": "每日广告投放消耗总金额",
+      "watch_unt": "观看该短剧的去重用户总数",
+      "end_episode_watch_unt": "观看至最后一集的去重用户数",
+      "eff_watch_cnt": "满足有效播放时长标准的观看次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_short_play_id_info",
+        "condition": "WHERE NOT COALESCE(b.short_play_code, c.short_play_code, d.short_play_code, e.short_play_code) IS NULL",
+        "meaning": "剔除无任何播放或消耗行为的短剧"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'like_click'",
+        "meaning": "仅统计用户的点赞行为事件"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_short_play_id_info": "提供短剧名称、集数等基础属性",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供短剧每日广告投放消耗金额",
+      "dwd.dwd_flow_app_event_all_view": "提供短剧的用户点赞行为明细",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供短剧用户播放时长与有效观看",
+      "dws.dws_watch_short_play_td": "提供短剧累计观看与完播人数",
+      "dwm.dwm_csum_user_episode_unlock_ad_success_1d": "提供用户看广告解锁剧集的数据",
+      "dwm.dwm_csum_user_episode_unlock_success_1d": "提供用户解锁剧集成功的整体数据"
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "file": "ads/ads_core_day_metrics_monitoring_1d_mid.sql",
+  "target_table": "ads.ads_core_day_metrics_monitoring_1d_mid",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE COALESCE(a.platform, b.platform, c.platform, d.platform) IN (1, 2)",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, COALESCE(SUM(all_income_fix_amt), 0) AS all_income, COALESCE(SUM(new_user_all_income_fix), 0) AS new_all_income, BITMAP_AGG(CASE WHEN new_user_order_cnt > 0 OR new_user_subscription_cnt > 0 THEN user_id ELSE NULL END) AS new_pay_unt FROM ads.\"ads_wide_user_order_subscrible_ad_1d\" WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = b.platform AND a.country_code = b.country_code AND a.app_version = b.app_version",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, BITMAP_AGG(user_id) AS dau FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND event_name IN ('interactive', 'app_start', 'app_launch') GROUP BY 1, 2, 3"
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = c.platform AND a.country_code = c.country_code AND a.app_version = c.app_version",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.platform, UPPER(a.country_code) AS country_code, a.app_version, BITMAP_AGG(a.user_id) AS new_unt FROM dwm.dwm_user_wide_active_1d AS a JOIN (SELECT DISTINCT COALESCE(user_id, match_id) AS user_id FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}') AS b ON a.user_id = b.user_id WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3"
+      },
+      {
+        "table": "(subquery:d)",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = d.platform AND a.country_code = d.country_code AND a.app_version = d.app_version",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t1.platform, t1.country_code, t1.app_version, SUM(t1.recharge_show_cnt) AS recharge_show_cnt, SUM(t2.order_create_cnt) AS order_create_cnt FROM (SELECT platform, UPPER(country_code) AS country_code, app_version, user_id, SUM(1) AS recharge_show_cnt FROM dwm.\"dwm_trade_user_recharge_show_1d\" WHERE dt = '${date_var}' AND event_name = 'recharge_show' GROUP BY 1, 2, 3, 4) AS t1 LEFT JOIN (SELECT platform, user_id, SUM(order_create_cnt) AS order_create_cnt FROM dwm.dwm_trade_wide_order_create_"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "platform",
+        "country_code",
+        "app_version",
+        "new_pay_unt",
+        "all_income",
+        "new_all_income",
+        "user_id",
+        "dt"
+      ],
+      "b": [
+        "platform",
+        "country_code",
+        "app_version",
+        "dau",
+        "user_id"
+      ],
+      "c": [
+        "platform",
+        "country_code",
+        "app_version",
+        "new_unt"
+      ],
+      "d": [
+        "platform",
+        "country_code",
+        "app_version",
+        "recharge_show_cnt",
+        "order_create_cnt"
+      ],
+      "t1": [
+        "platform",
+        "country_code",
+        "app_version",
+        "recharge_show_cnt",
+        "user_id"
+      ],
+      "t2": [
+        "order_create_cnt",
+        "platform",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(a.platform, b.platform, c.platform, d.platform, 'other') AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, b.country_code, c.country_code, d.country_code, 'other') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "COALESCE(a.app_version, b.app_version, c.app_version, d.app_version, 'other') AS app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(MAX(a.all_income), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_all_income",
+        "expression": "COALESCE(MAX(a.new_all_income), 0) AS new_all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_pay_unt",
+        "expression": "BITMAP_UNION(a.new_pay_unt) AS new_pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_UNION(b.dau) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_unt",
+        "expression": "BITMAP_UNION(c.new_unt) AS new_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "recharge_show_cnt",
+        "expression": "COALESCE(MAX(d.recharge_show_cnt), 0) AS recharge_show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_create_cnt",
+        "expression": "COALESCE(MAX(d.order_create_cnt), 0) AS order_create_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "每日核心业务大盘指标监控表，用于追踪收入、活跃及转化情况。",
+    "use_case": "管理层和运营团队用于监控每日核心业务健康度，评估拉新、活跃及营收转化效果，辅助业务决策。",
+    "metric_meanings": {
+      "all_income": "每日总收入金额",
+      "new_all_income": "每日新用户产生的总收入金额",
+      "new_pay_unt": "每日新增的付费用户数（去重）",
+      "dau": "每日活跃用户数（去重）",
+      "new_unt": "每日新增用户数（去重）",
+      "recharge_show_cnt": "每日充值页面的展示次数",
+      "order_create_cnt": "每日创建的订单总数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('interactive', 'app_start', 'app_launch')",
+        "meaning": "筛选互动、启动等有效活跃行为"
+      },
+      {
+        "table": "dwm.",
+        "condition": "event_name = 'recharge_show'",
+        "meaning": "筛选充值页面展示事件"
+      }
+    ],
+    "source_roles": {
+      "ads.": "提供每日收入与新增付费用户数据",
+      "dwm.dwm_user_wide_active_1d": "提供每日用户活跃行为明细数据",
+      "ads.ads_wide_user_create_v3_1d": "提供每日新增用户明细数据",
+      "dwm.dwm_trade_wide_order_create_": "提供每日订单创建明细数据"
+    }
+  }
+}

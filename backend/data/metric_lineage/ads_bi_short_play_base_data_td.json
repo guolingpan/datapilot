@@ -1,0 +1,60 @@
+{
+  "file": "ads/ads_bi_short_play_base_data_td.sql",
+  "target_table": "ads.ads_bi_short_play_base_data_td",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": []
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "归因类型",
+    "7": "归因剧",
+    "22": "内购",
+    "23": "订阅",
+    "24": "广告",
+    "26": "总收入",
+    "31": "归因类型",
+    "34": "归因剧",
+    "49": "内购",
+    "50": "订阅",
+    "51": "广告",
+    "53": "总收入",
+    "60": "归因类型",
+    "63": "归因剧",
+    "78": "内购",
+    "79": "订阅",
+    "80": "广告",
+    "82": "总收入",
+    "97": "归因类型",
+    "100": "归因剧",
+    "115": "内购",
+    "116": "订阅",
+    "117": "广告",
+    "119": "总收入"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧业务每日基础播放与营收数据，面向日常运营与BI看板展示",
+    "use_case": "短剧运营和管理层使用，用于追踪各部短剧的播放热度、用户活跃及付费转化情况，辅助投流决策",
+    "metric_meanings": {
+      "total_play_pv": "短剧当日总播放次数",
+      "total_play_uv": "短剧当日总播放人数（按用户ID去重）",
+      "total_pay_amount": "短剧当日产生的总付费/充值金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_short_play_event_di",
+        "condition": "event_type = 'play' and is_valid = 1",
+        "meaning": "筛选有效的短剧播放行为事件"
+      }
+    ],
+    "source_roles": {
+      "dwd_short_play_event_di": "提供短剧用户播放等行为明细数据",
+      "dwd_short_play_order_di": "提供短剧相关的交易与付费明细数据"
+    }
+  }
+}

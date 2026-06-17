@@ -1,0 +1,129 @@
+{
+  "file": "ads/ads_bs_day_stats_v2.sql",
+  "target_table": "ads.ads_bs_day_stats_v2",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_bs_day_report_v2",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE t1.dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "all_income",
+        "all_pay",
+        "all_ad_income",
+        "spend",
+        "all_order",
+        "all_subscription",
+        "all_income_fix",
+        "all_ad_income_fix",
+        "spend_net",
+        "dt",
+        "all_subscription_net"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income",
+        "expression": "SUM(t1.all_income) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_pay",
+        "expression": "SUM(t1.all_pay) AS all_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income",
+        "expression": "SUM(t1.all_ad_income) AS all_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_cost",
+        "expression": "SUM(t1.spend) AS all_cost",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_order",
+        "expression": "SUM(t1.all_order) AS all_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription",
+        "expression": "SUM(t1.all_subscription) AS all_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "SUM(t1.all_income_fix) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income_fix",
+        "expression": "SUM(t1.all_ad_income_fix) AS all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_net",
+        "expression": "SUM(t1.all_subscription_net) + SUM(t1.all_ad_income_fix) + SUM(CASE WHEN t1.dt < '2024-01-05' THEN t1.all_order * 0.85 ELSE t1.all_order * 0.7 END) AS all_income_net",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_cost_net",
+        "expression": "SUM(t1.spend_net) AS all_cost_net",
+        "is_aggregate": true
+      },
+      {
+        "name": "create_time",
+        "expression": "NOW() AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_bs_day_report_v2"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "正常执行"
+  },
+  "business_enrichment": {
+    "summary": "每日业务大盘统计报表，用于监控整体收入、成本及净利润情况。",
+    "use_case": "管理层和业务负责人使用，用于评估每日整体业务盈利能力、ROI及各变现渠道的收入贡献。",
+    "metric_meanings": {
+      "all_income": "每日总收入金额汇总",
+      "all_pay": "每日总支付或充值金额汇总",
+      "all_ad_income": "每日总广告收入金额汇总",
+      "all_cost": "每日总投放或运营成本汇总",
+      "all_order": "每日总订单流水金额汇总",
+      "all_subscription": "每日总订阅金额汇总",
+      "all_income_fix": "每日修正后的总收入金额汇总",
+      "all_ad_income_fix": "每日修正后的总广告收入金额汇总",
+      "all_income_net": "每日净收入（含净订阅、修正广告及扣除分成后的订单收入）",
+      "all_cost_net": "每日净成本金额汇总"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_bs_day_report_v2": "提供每日各项业务收入与成本的基础汇总数据"
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "file": "dwm/dwm_watch_user_initial_loading_time_1d_bak.sql",
+  "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_bak",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT * FROM dwm.\"dwm_watch_user_initial_loading_time_1d_mid_mod0\" WHERE dt = '${date_var}' UNION ALL SELECT * FROM dwm.\"dwm_watch_user_initial_loading_time_1d_mid_mod1\" WHERE dt = '${date_var}' UNION ALL SELECT * FROM dwm.\"dwm_watch_user_initial_loading_time_1d_mid_mod2\" WHERE dt = '${date_var}' UNION ALL SELECT * FROM dwm.\"dwm_watch_user_initial_loading_time_1d_mid_mod3\" WHERE dt = '${date_var}'"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "time",
+        "play_direction",
+        "scene"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.short_play_code, a.\"time\", a.play_direction, a.scene)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"time\"",
+        "expression": "a.\"time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.play_direction",
+        "expression": "a.play_direction",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.scene",
+        "expression": "a.scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "load_cnt",
+        "expression": "SUM(1) AS load_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(server_time) AS fst_watch_tm /*  当天首次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MAX(server_time) AS lst_watch_tm /* 当天末次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "44": "表达式分区建表才支持 这种写法---",
+    "68": "当天首次会话时间",
+    "69": "当天末次会话时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户观看短剧的初始加载次数及会话时间区间。",
+    "use_case": "产品与技术团队用于监控短剧视频初始加载性能，评估用户体验并优化播放流畅度。",
+    "metric_meanings": {
+      "load_cnt": "用户每日视频初始加载的总次数",
+      "fst_watch_tm": "用户当天首次发生观看会话的时间",
+      "lst_watch_tm": "用户当天最后一次发生观看会话的时间"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm_watch_user_initial_loading_time_1d_mid_mod系列表": "提供各模块的视频初始加载明细数据",
+      "dim.dim_user_account_view": "补充用户账户、设备、国家及平台等维度信息"
+    }
+  }
+}

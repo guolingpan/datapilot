@@ -1,0 +1,10 @@
+{
+  "file": "ads/ads_bs_platform_day_report_v3.sql",
+  "target_table": "",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {},
+  "all_source_tables": [],
+  "parse_error": "SQL parse failed",
+  "inline_comments": {}
+}

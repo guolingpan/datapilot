@@ -1,0 +1,211 @@
+{
+  "file": "ads/ads_bs_financial_stast_daily_rep_v2.sql",
+  "target_table": "ads.ads_bs_financial_stast_daily_rep_v2",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.dt, t2.dt) AS dt, charge, CASE WHEN source IN (3, 5) AND goldtype = 1 AND isadd = 1 THEN sumbonus END AS charge_coins, CASE WHEN source = 12 AND goldtype = 1 AND isadd = 1 THEN sumbonus END AS wallet_coins, CASE WHEN source IN (3, 5) AND goldtype = 2 AND isadd = 1 THEN sumbonus END AS charge_bonus, CASE WHEN source IN (1, 2, 4, 7, 8, 9, 10, 13) AND goldtype = 2 AND isadd = 1 THEN sumbonus END AS task_bonus, CASE WHEN source = 12 AND goldtype = 2 AND isadd = 1 THEN sumbonus END"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "platform",
+        "utm_source",
+        "country_code"
+      ],
+      "t2": [
+        "dt",
+        "platform",
+        "utm_source",
+        "country_code"
+      ],
+      "hbr": [
+        "gold_type",
+        "is_add",
+        "source",
+        "bonus",
+        "user_id",
+        "create_time"
+      ],
+      "hu": [
+        "platform",
+        "country_code",
+        "user_id"
+      ],
+      "vam": [
+        "utm_source",
+        "user_id"
+      ],
+      "dim_user_account_view": [
+        "country_code",
+        "platform",
+        "user_id",
+        "device_code"
+      ],
+      "dwd_ad_bs_ad_match_view": [
+        "utm_source",
+        "user_id",
+        "is_stat_report"
+      ],
+      "t": [
+        "user_id"
+      ],
+      "dim_white_device_view": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "dt",
+      "platform",
+      "utm_source",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "MAX(COALESCE(charge, 0.00000))",
+        "expression": "MAX(COALESCE(charge, 0.00000))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(charge_coins, 0))",
+        "expression": "SUM(COALESCE(charge_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(wallet_coins, 0))",
+        "expression": "SUM(COALESCE(wallet_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(charge_bonus, 0))",
+        "expression": "SUM(COALESCE(charge_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(task_bonus, 0))",
+        "expression": "SUM(COALESCE(task_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(wallet_bonus, 0))",
+        "expression": "SUM(COALESCE(wallet_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(unlock_cost_coins, 0))",
+        "expression": "SUM(COALESCE(unlock_cost_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(wallet_cost_coins, 0))",
+        "expression": "SUM(COALESCE(wallet_cost_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(unlock_cost_bonus, 0))",
+        "expression": "SUM(COALESCE(unlock_cost_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(auto_expired_cost_bonus, 0))",
+        "expression": "SUM(COALESCE(auto_expired_cost_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(wallet_cost_bonus, 0))",
+        "expression": "SUM(COALESCE(wallet_cost_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "utm_source",
+        "expression": "utm_source",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(COALESCE(other_gain_coins, 0))",
+        "expression": "SUM(COALESCE(other_gain_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(other_gain_bonus, 0))",
+        "expression": "SUM(COALESCE(other_gain_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(other_cost_coins, 0))",
+        "expression": "SUM(COALESCE(other_cost_coins, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(COALESCE(other_cost_bonus, 0))",
+        "expression": "SUM(COALESCE(other_cost_bonus, 0))",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "62": "充值和订阅总金额"
+  },
+  "business_enrichment": {
+    "summary": "按日期、平台、渠道和国家统计的每日财务与虚拟资产收支日报。",
+    "use_case": "财务和运营团队使用。用于监控各维度的充值收入、虚拟币发放与消耗情况，评估平台营收健康度及活动成本。",
+    "metric_meanings": {
+      "MAX(COALESCE(charge, 0.00000))": "每日充值金额（底层已汇总，取最大值去重）",
+      "SUM(COALESCE(charge_coins, 0))": "每日用户通过充值获取的金币总数",
+      "SUM(COALESCE(wallet_coins, 0))": "每日用户钱包金币总余额",
+      "SUM(COALESCE(charge_bonus, 0))": "每日用户充值附赠的赠币总数",
+      "SUM(COALESCE(task_bonus, 0))": "每日用户通过完成任务获取的赠币总数",
+      "SUM(COALESCE(wallet_bonus, 0))": "每日用户钱包赠币总余额",
+      "SUM(COALESCE(unlock_cost_coins, 0))": "每日用户解锁内容消耗的金币总数",
+      "SUM(COALESCE(wallet_cost_coins, 0))": "每日用户钱包扣除或消耗的金币总数",
+      "SUM(COALESCE(unlock_cost_bonus, 0))": "每日用户解锁内容消耗的赠币总数",
+      "SUM(COALESCE(auto_expired_cost_bonus, 0))": "每日因到期自动作废的赠币总数",
+      "SUM(COALESCE(wallet_cost_bonus, 0))": "每日用户钱包扣除或消耗的赠币总数",
+      "SUM(COALESCE(other_gain_coins, 0))": "每日通过其他途径获取的金币总数",
+      "SUM(COALESCE(other_gain_bonus, 0))": "每日通过其他途径获取的赠币总数",
+      "SUM(COALESCE(other_cost_coins, 0))": "每日通过其他途径消耗的金币总数",
+      "SUM(COALESCE(other_cost_bonus, 0))": "每日通过其他途径消耗的赠币总数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "t1": "提供基础的财务充值与虚拟资产收支流水明细数据"
+    }
+  }
+}

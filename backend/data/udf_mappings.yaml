@@ -1,0 +1,55 @@
+# UDF 依赖列映射表
+# 当 lineage_service 遇到 exp.Anonymous（未知函数）时，
+# 根据此文件确定该 UDF 的真实来源列，从而正确追踪列级血缘。
+#
+# function_name: 精确匹配（小写），不区分大小写
+# depends_columns: 依赖的参数位置索引（0-based），用于提取来源列引用
+# description: 说明（仅用于文档，不影响逻辑）
+
+mappings:
+  # ── StarRocks BITMAP 系列 ────────────────────────────────────────
+  - function_name: "bitmap_count"
+    depends_columns: [0]
+    description: "将 BITMAP 类型转为实际人数，第 1 个参数是来源列"
+
+  - function_name: "bitmap_union"
+    depends_columns: [0]
+    description: "合并多个 BITMAP，第 1 个参数是来源列"
+
+  - function_name: "bitmap_union_count"
+    depends_columns: [0]
+    description: "合并 BITMAP 并统计人数，第 1 个参数是来源列"
+
+  - function_name: "to_bitmap"
+    depends_columns: [0]
+    description: "将整数/字符串转为 BITMAP，第 1 个参数是来源列"
+
+  - function_name: "bitmap_from_string"
+    depends_columns: [0]
+    description: "从字符串构建 BITMAP，第 1 个参数是来源列"
+
+  # ── StarRocks HLL 系列 ───────────────────────────────────────────
+  - function_name: "hll_union_agg"
+    depends_columns: [0]
+    description: "HLL 聚合，第 1 个参数是来源列"
+
+  - function_name: "hll_raw_agg"
+    depends_columns: [0]
+    description: "HLL 原始聚合，第 1 个参数是来源列"
+
+  - function_name: "ndv"
+    depends_columns: [0]
+    description: "近似去重计数，第 1 个参数是来源列"
+
+  - function_name: "approx_count_distinct"
+    depends_columns: [0]
+    description: "近似去重计数，第 1 个参数是来源列"
+
+  # ── 自定义业务 UDF（按实际情况填写）───────────────────────────────
+  # - function_name: "my_hash_user"
+  #   depends_columns: [0]
+  #   description: "用户 ID 哈希脱敏，第 1 个参数是 user_id 列"
+  #
+  # - function_name: "calc_ltv"
+  #   depends_columns: [0, 1, 2]
+  #   description: "计算 LTV，前 3 个参数均为来源列"

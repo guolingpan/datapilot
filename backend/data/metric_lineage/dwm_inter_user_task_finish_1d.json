@@ -1,0 +1,223 @@
+{
+  "file": "dwm/dwm_inter_user_task_finish_1d.sql",
+  "target_table": "dwm.dwm_inter_user_task_finish_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "a",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('task_finish') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('task_finish') AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.from') AS TEXT) AS page_from, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.scene') AS TEXT) AS scene, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.completion_progress') AS TEXT) AS completion_progress, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.type') AS TEXT) AS type, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.task_name') AS TEXT)"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, page_from, scene, completion_progress, type, task_name, reg_tm, reg_days, reg_device_id, reg_country_cod",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "completion_progress",
+        "expression": "completion_progress",
+        "is_aggregate": false
+      },
+      {
+        "name": "type",
+        "expression": "type",
+        "is_aggregate": false
+      },
+      {
+        "name": "task_name",
+        "expression": "task_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "task_finish_cnt",
+        "expression": "task_finish_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bonus_amt",
+        "expression": "bonus_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "要先去重",
+    "60": "点击次数",
+    "62": "当天首次展示时间",
+    "63": "当天末次展示时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户的任务完成情况，用于分析用户任务参与度。",
+    "use_case": "产品和运营团队使用，用于评估任务系统的健康度，分析不同平台或地区用户的任务偏好，以优化任务设计。",
+    "metric_meanings": {
+      "task_finish_cnt": "用户单日完成任务的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name IN ('task_finish') AND NOT user_id IS NULL",
+        "meaning": "筛选单日内已登录用户的任务完成事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为埋点明细数据"
+    }
+  }
+}

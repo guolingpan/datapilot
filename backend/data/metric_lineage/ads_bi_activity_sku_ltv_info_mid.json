@@ -1,0 +1,134 @@
+{
+  "file": "ads/ads_bi_activity_sku_ltv_info_mid.sql",
+  "target_table": "ads.ads_bi_activity_sku_ltv_info_mid",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a1.dt, COALESCE(a2.activity_id, '') AS activity_id, COALESCE(a2.activity_name, '') AS activity_name, COALESCE(a2.country_code, '') AS country_code, COALESCE(a2.app_language, '') AS app_language, COALESCE(a2.platform, '') AS platform, CASE a1.type WHEN 1 THEN b1.gp_sku_id WHEN 2 THEN b2.sku_id ELSE '' END AS sku_id /* ifnull(a2.sku_id,'') as sku_id, */, CASE a1.type WHEN 1 THEN a1.product_id WHEN 2 THEN b2.subscription_id ELSE '' END AS product_id, CASE a1.type WHEN 1 THEN b1.product_name "
+      }
+    ],
+    "fields_used": {
+      "a1": [
+        "dt",
+        "user_id",
+        "type",
+        "order_no",
+        "product_id"
+      ],
+      "a2": [
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "order_no"
+      ],
+      "b1": [
+        "gp_sku_id",
+        "product_name",
+        "product_id"
+      ],
+      "b2": [
+        "sku_id",
+        "subscription_id",
+        "name",
+        "product_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', activity_id, activity_name, country_code, app_language, platform, sku_id, product_id, product_name, user_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "12": "ifnull(a2.sku_id,'') as sku_id,"
+  },
+  "business_enrichment": {
+    "summary": "统计各营销活动下具体商品(SKU)的用户生命周期价值(LTV)中间表",
+    "use_case": "运营和商品团队使用，用于评估不同营销活动及SKU的长期拉新变现能力，优化投放ROI",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "t1": "提供活动、SKU及用户维度的基础聚合数据"
+    }
+  }
+}

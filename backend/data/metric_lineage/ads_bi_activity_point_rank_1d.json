@@ -1,0 +1,487 @@
+{
+  "file": "ads/ads_bi_activity_point_rank_1d.sql",
+  "target_table": "ads.ads_bi_activity_point_rank_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "points_base",
+      "sources": [
+        {
+          "table": "dwd.dwd_bs_marketing_points_record_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(update_time AS DATE) = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "update_time",
+            "activity_id",
+            "user_id",
+            "nick_name",
+            "leaderboard_id",
+            "point_type",
+            "sub_point_type",
+            "point_variable",
+            "points_value",
+            "act_ml_link_title",
+            "act_ml_page_title",
+            "user_country_code",
+            "user_platform",
+            "sub_real_dollar",
+            "lb_points_start_time",
+            "lb_points_end_time",
+            "lb_business_type",
+            "user_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT update_time, activity_id, act_ml_link_title AS link_title, act_ml_page_title AS page_title, user_id, nick_name, user_country_code AS country_code, user_platform AS platform, CASE WHEN user_type = 1 THEN '机器人' ELSE '非机器人' END AS user_type_name, leaderboard_id, point_type, sub_point_type, point_variable, points_value, sub_real_dollar AS real_dollar, lb_points_start_time AS activity_start_time, lb_points_end_time AS activity_end_time, CASE lb_business_type WHEN 1 THEN '营销活动' WHEN 2 THEN '全球榜' ELSE NULL END AS business_type_name FROM dwd.\"dwd_bs_marketing_points_record_view\" WHERE CAST(update_time AS DATE) = '${date_var}'"
+    },
+    {
+      "cte_name": "points_valid",
+      "sources": [
+        {
+          "table": "points_base",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE update_time >= activity_start_time AND update_time <= activity_end_time",
+          "on_condition": "",
+          "fields_used": [
+            "update_time",
+            "activity_start_time",
+            "activity_end_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT * FROM points_base WHERE update_time >= activity_start_time AND update_time <= activity_end_time"
+    },
+    {
+      "cte_name": "points_agg",
+      "sources": [
+        {
+          "table": "points_valid",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "nick_name",
+            "country_code",
+            "platform",
+            "user_type_name",
+            "activity_id",
+            "link_title",
+            "page_title",
+            "leaderboard_id",
+            "business_type_name",
+            "activity_start_time",
+            "activity_end_time",
+            "real_dollar",
+            "points_value",
+            "sub_point_type",
+            "point_variable",
+            "point_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, nick_name, country_code, platform, user_type_name, activity_id, link_title, page_title, leaderboard_id, business_type_name, activity_start_time, activity_end_time, SUM(CASE WHEN sub_point_type = 101 THEN 1 ELSE 0 END) AS sign_cnt, SUM(CASE WHEN sub_point_type = 102 THEN 1 ELSE 0 END) AS click_fav_cnt, SUM(CASE WHEN sub_point_type = 201 THEN 1 ELSE 0 END) AS newbie_task_cnt, SUM(CASE WHEN sub_point_type = 202 THEN 1 ELSE 0 END) AS daily_task_cnt, SUM(CASE WHEN sub_point_type = 302 THEN 1 ELSE 0 END) AS watch_episode_cnt, SUM(CASE WHEN sub_point_type = 303 THEN 1 ELSE 0 END) AS watch_drama_cnt, CASE WHEN SUM(CASE WHEN point_variable = '40101' THEN 1 ELSE 0 END) > 0 THEN 1 ELSE 0 END AS is_vip_renew, SUM(CASE WHEN point_variable = '40102' THEN real_dollar ELSE 0 END) AS vip_pa"
+    },
+    {
+      "cte_name": "show_flag",
+      "sources": [
+        {
+          "table": "dwd.dwd_bs_marketing_points_ranking_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "leaderboard_id",
+            "is_show"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, leaderboard_id, MAX(is_show) AS is_show_user FROM dwd.dwd_bs_marketing_points_ranking_view /* 积分汇总表 */ GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "ranked_result",
+      "sources": [
+        {
+          "table": "points_agg",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "nick_name",
+            "country_code",
+            "platform",
+            "user_type_name",
+            "activity_id",
+            "link_title",
+            "page_title",
+            "leaderboard_id",
+            "business_type_name",
+            "activity_start_time",
+            "activity_end_time",
+            "sign_cnt",
+            "click_fav_cnt",
+            "newbie_task_cnt",
+            "daily_task_cnt",
+            "watch_episode_cnt",
+            "watch_drama_cnt",
+            "is_vip_renew",
+            "vip_pay_amount",
+            "is_iap_buy",
+            "iap_9_99_cnt",
+            "iap_49_99_cnt",
+            "iap_99_99_cnt",
+            "sign_points",
+            "click_fav_points",
+            "newbie_task_points",
+            "daily_task_points",
+            "watch_episode_points",
+            "watch_drama_points",
+            "vip_open_points",
+            "vip_pay_points",
+            "iap_buy_points",
+            "iap_9_99_points",
+            "iap_49_99_points",
+            "iap_99_99_points",
+            "total_points"
+          ]
+        },
+        {
+          "table": "show_flag",
+          "alias": "s",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "is_show_user",
+            "user_id",
+            "leaderboard_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.user_id, a.nick_name, a.country_code, a.platform, a.user_type_name, a.activity_id, a.link_title, a.page_title, a.leaderboard_id, a.business_type_name, a.activity_start_time, a.activity_end_time, a.sign_cnt, a.click_fav_cnt, a.newbie_task_cnt, a.daily_task_cnt, a.watch_episode_cnt, a.watch_drama_cnt, a.is_vip_renew, a.vip_pay_amount, a.is_iap_buy, a.iap_9_99_cnt, a.iap_49_99_cnt, a.iap_99_99_cnt, a.sign_points, a.click_fav_points, a.newbie_task_points, a.daily_task_points, a.watch_episode_points, a.watch_drama_points, a.vip_open_points, a.vip_pay_points, a.iap_buy_points, a.iap_9_99_points, a.iap_49_99_points, a.iap_99_99_points, a.total_points /* a.taday_total_points, */ /* a.yesterday_total_points, */, CASE WHEN COALESCE(s.is_show_user, 0) = 0 THEN '未进入活动用户' ELSE '进入活动用户' END AS "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ranked_result",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "nick_name",
+        "country_code",
+        "platform",
+        "user_type_name",
+        "activity_id",
+        "link_title",
+        "page_title",
+        "leaderboard_id",
+        "business_type_name",
+        "activity_start_time",
+        "activity_end_time",
+        "sign_cnt",
+        "click_fav_cnt",
+        "newbie_task_cnt",
+        "daily_task_cnt",
+        "watch_episode_cnt",
+        "watch_drama_cnt",
+        "is_vip_renew",
+        "vip_pay_amount",
+        "is_iap_buy",
+        "iap_9_99_cnt",
+        "iap_49_99_cnt",
+        "iap_99_99_cnt",
+        "sign_points",
+        "click_fav_points",
+        "newbie_task_points",
+        "daily_task_points",
+        "watch_episode_points",
+        "watch_drama_points",
+        "vip_open_points",
+        "vip_pay_points",
+        "iap_buy_points",
+        "iap_9_99_points",
+        "iap_49_99_points",
+        "iap_99_99_points",
+        "total_points"
+      ],
+      "s": [
+        "is_show_user",
+        "user_id",
+        "leaderboard_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', user_id, nick_name, country_code, platform, user_type_name, activity_id, link_title, page_title, leaderboard_id, business_type_name, activity_start_time, activity_end_time)) AS md5_",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "nick_name",
+        "expression": "nick_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type_name",
+        "expression": "user_type_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "link_title",
+        "expression": "link_title",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_title",
+        "expression": "page_title",
+        "is_aggregate": false
+      },
+      {
+        "name": "leaderboard_id",
+        "expression": "leaderboard_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "business_type_name",
+        "expression": "business_type_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_start_time",
+        "expression": "activity_start_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_end_time",
+        "expression": "activity_end_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "sign_cnt",
+        "expression": "sign_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "click_fav_cnt",
+        "expression": "click_fav_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "newbie_task_cnt",
+        "expression": "newbie_task_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "daily_task_cnt",
+        "expression": "daily_task_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_episode_cnt",
+        "expression": "watch_episode_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_drama_cnt",
+        "expression": "watch_drama_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_vip_renew",
+        "expression": "is_vip_renew",
+        "is_aggregate": false
+      },
+      {
+        "name": "vip_pay_amount",
+        "expression": "vip_pay_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_iap_buy",
+        "expression": "is_iap_buy",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_9_99_cnt",
+        "expression": "iap_9_99_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_49_99_cnt",
+        "expression": "iap_49_99_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_99_99_cnt",
+        "expression": "iap_99_99_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "sign_points",
+        "expression": "sign_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "click_fav_points",
+        "expression": "click_fav_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "newbie_task_points",
+        "expression": "newbie_task_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "daily_task_points",
+        "expression": "daily_task_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_episode_points",
+        "expression": "watch_episode_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_drama_points",
+        "expression": "watch_drama_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "vip_open_points",
+        "expression": "vip_open_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "vip_pay_points",
+        "expression": "vip_pay_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_buy_points",
+        "expression": "iap_buy_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_9_99_points",
+        "expression": "iap_9_99_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_49_99_points",
+        "expression": "iap_49_99_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_99_99_points",
+        "expression": "iap_99_99_points",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_points /* taday_total_points              , */ /* yest",
+        "expression": "total_points /* taday_total_points              , */ /* yesterday_total_points          , */",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_in_activity",
+        "expression": "is_in_activity",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_bs_marketing_points_record_view",
+    "points_base",
+    "points_valid",
+    "dwd.dwd_bs_marketing_points_ranking_view",
+    "points_agg",
+    "show_flag",
+    "ranked_result"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "81": "sum(If(point_type IN (1, 2, 3, 4, 5) AND  DATE(update_time) =now() ,points_value,0)) AS taday_total_points,",
+    "82": "sum(If(point_type IN (1, 2, 3, 4, 5) AND  DATE(update_time) =now() -1 ,points_value,0)) AS yesterday_total_points,",
+    "105": "积分汇总表",
+    "146": "a.taday_total_points,",
+    "147": "a.yesterday_total_points,",
+    "196": "taday_total_points              ,",
+    "197": "yesterday_total_points          ,"
+  },
+  "business_enrichment": {
+    "summary": "每日活动积分排行榜报表，用于统计用户在营销活动中的各项任务积分及排名。",
+    "use_case": "活动运营人员使用，用于监控活动参与度、任务完成情况以及作为排行榜发奖的依据。",
+    "metric_meanings": {
+      "sign_cnt": "用户参与签到任务的总次数",
+      "click_fav_cnt": "用户点击收藏任务的总次数",
+      "newbie_task_cnt": "用户完成新手任务的总次数",
+      "daily_task_cnt": "用户完成日常任务的总次数",
+      "watch_episode_cnt": "用户观看短剧的总集数",
+      "watch_drama_cnt": "用户观看短剧的总部数",
+      "is_vip_renew": "用户参与VIP续费的次数或状态",
+      "vip_pay_amount": "用户购买VIP的实际支付总金额",
+      "is_iap_buy": "用户参与应用内购买的次数或状态",
+      "iap_9": "用户特定应用内购买行为的统计值",
+      "points_value": "用户在活动中获得的积分总值",
+      "real_dollar": "用户在活动期间的实际消费总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "points_base",
+        "condition": "WHERE update_time >= activity_start_time AND update_time <= activity_end_time",
+        "meaning": "仅统计活动有效期内产生的积分记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_bs_marketing_points_record_view": "提供用户积分获取明细及各项任务行为数据",
+      "dwd.dwd_bs_marketing_points_ranking_view": "提供用户在排行榜的展示状态(是否上榜/展示)"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "file": "dws/dws_ad_advert_place_cost_td.sql",
+  "target_table": "dws.dws_ad_advert_place_cost_td",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": []
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "14": "昨天的数据 --",
+    "25": "前天累计好的历史数据 ---",
+    "39": "------------初始化数据脚本 ---------------------",
+    "43": "昨天的数据 --"
+  },
+  "business_enrichment": {
+    "summary": "统计各广告位截至当日的累计消耗成本，用于广告投放监控。",
+    "use_case": "广告优化师使用，用于评估各广告位的历史累计花费与投放效率，辅助调整预算分配和出价策略。",
+    "metric_meanings": {
+      "total_cost_amt": "广告位历史至今累计消耗总金额",
+      "total_show_cnt": "广告位历史至今累计曝光总次数",
+      "total_click_cnt": "广告位历史至今累计点击总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_ad_cost_detail_di",
+        "condition": "is_valid = 1",
+        "meaning": "仅统计有效的广告消耗记录"
+      }
+    ],
+    "source_roles": {
+      "dwd_ad_cost_detail_di": "提供广告位基础消耗金额明细"
+    }
+  }
+}

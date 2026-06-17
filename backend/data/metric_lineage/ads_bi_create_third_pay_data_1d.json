@@ -1,0 +1,214 @@
+{
+  "file": "ads/ads_bi_create_third_pay_data_1d.sql",
+  "target_table": "ads.ads_bi_create_third_pay_data_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "third_party_payment_pay_now_click",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_pay_now_click') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_pay_now_click') AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, country_code, app_language, platform, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.platform') AS TEXT) AS order_type, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.product_type') AS TEXT) AS product_type, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.product_id') AS TEXT) AS product_id, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.sku') AS TEXT) AS product_name, COUNT(1) AS create_pay_cnt FROM third_party_payment_pay_now_click WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = c.dt AND a.user_id = c.user_id AND a.product_type = c.product_type",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, NULL AS product_id, 'inapp' AS product_type, NULL AS product_name, SUM(pay_cnt) AS pay_cnt, SUM(pay_amt) AS pay_amt FROM dwm.dwm_trade_user_order_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5 /* --------内购数据 ---------- */ UNION ALL /*   获取订阅数据 */ SELECT a.dt, a.user_id, a.product_id, 'subscription' AS product_type, b.sku_id AS product_name, SUM(a.pay_cnt) AS pay_cnt, SUM(pay_amt) AS pay_amt FROM dwm.dwm_trade_user_subscribe_1d AS a LEFT JOIN dim.dim_sub_product_info_view"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "app_language",
+        "platform",
+        "order_type",
+        "product_type",
+        "product_id",
+        "product_name",
+        "user_id",
+        "pay_cnt"
+      ],
+      "c": [
+        "product_id",
+        "product_name",
+        "user_id",
+        "pay_cnt",
+        "pay_amt",
+        "product_type",
+        "dt"
+      ],
+      "b": [
+        "user_id",
+        "create_time",
+        "sku_id",
+        "product_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "CASE WHEN a.dt = TO_DATE(b.create_time) THEN 1 ELSE 2 END AS user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.order_type /*  订单类型 */",
+        "expression": "a.order_type /*  订单类型 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.product_type /* 支付类型,内购 or 订阅 */",
+        "expression": "a.product_type /* 支付类型,内购 or 订阅 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "CASE WHEN a.product_type = 'inapp' THEN a.product_id ELSE c.product_id END AS product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "CASE WHEN a.product_type = 'inapp' THEN a.product_name ELSE c.product_name END AS product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_pay_unt",
+        "expression": "COUNT(DISTINCT a.user_id) AS create_pay_unt /* 创建订单人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_unt",
+        "expression": "COUNT(DISTINCT c.user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "COALESCE(SUM(c.pay_cnt), 0) AS pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "COALESCE(SUM(c.pay_amt), 0) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "要先去重",
+    "20": "订单类型",
+    "21": "支付类型,内购 or 订阅",
+    "24": "创建订单人数",
+    "41": "--------内购数据 ----------",
+    "45": "获取订阅数据"
+  },
+  "business_enrichment": {
+    "summary": "每日第三方支付创建与转化数据，用于分析支付漏斗与营收情况。",
+    "use_case": "商业化产品和运营人员使用，用于监控第三方支付的点击转化率、订单量及营收金额，优化支付体验。",
+    "metric_meanings": {
+      "create_pay_unt": "点击第三方支付“立即支付”的去重用户数",
+      "pay_unt": "实际完成支付的去重用户数",
+      "pay_cnt": "实际完成支付的订单总笔数",
+      "pay_amt": "实际完成支付的订单总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_pay_now_click') AND NOT user_id IS NULL",
+        "meaning": "筛选第三方支付点击事件且用户ID非空"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供用户点击立即支付的埋点行为数据",
+      "dim.dim_user_account_view": "提供用户的账号及商品属性维度信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户每日实际订单交易汇总数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户每日实际订阅交易汇总数据"
+    }
+  }
+}

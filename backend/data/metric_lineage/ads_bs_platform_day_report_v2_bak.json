@@ -1,0 +1,51 @@
+{
+  "file": "ads/ads_bs_platform_day_report_v2_bak.sql",
+  "target_table": "ads.ads_bs_platform_day_report_v2_bak",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t5)",
+        "alias": "t5",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.dt, ''), COALESCE(t1.country_code, ''), COALESCE(t1.platform, 0), COALESCE(spend, 0.00000), COALESCE(clicks, 0), COALESCE(impressions, 0), COALESCE(gross_impressions, 0), COALESCE(pv, 0), COALESCE(button_clicks, 0), (COALESCE(all_pay, 0.00000) + COALESCE(all_ad_income, 0.00000)) AS all_income, COALESCE(all_pay, 0.00000), COALESCE(all_ad_income, 0.00000), (COALESCE(new_user_pay, 0.00000) + COALESCE(new_ad_income, 0.00000)) AS new_user_income, COALESCE(new_user_pay, 0.00000), CO"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "t2": [
+        "dt",
+        "platform",
+        "country_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "平台每日业务汇总报表的备份数据，用于历史数据核对。",
+    "use_case": "数据和运营团队在数据异常或版本迭代时，用于对比和恢复平台日级别核心指标。",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "t5": "提供平台每日汇总的基础指标数据"
+    }
+  }
+}

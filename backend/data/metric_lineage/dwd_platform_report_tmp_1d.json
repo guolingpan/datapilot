@@ -1,0 +1,258 @@
+{
+  "file": "dwd/dwd_platform_report_tmp_1d.sql",
+  "target_table": "dwd.dwd_platform_report_tmp_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT hu.platform AS platform, country_code, COUNT(DISTINCT t.user_code) AS active_user_count FROM (SELECT uid AS user_code FROM src.src_app_event_all WHERE event_name IN ('active_user', 'app_launch', 'app_start', 'interactive', 'interactive_by_push') AND day = '${date_var}' GROUP BY uid) AS t LEFT JOIN (SELECT user_id AS user_code, country_code, platform FROM ods.ods_bs_user) AS hu ON t.user_code = COALESCE(hu.user_code, 0) GROUP BY hu.platform, country_code"
+      },
+      {
+        "table": "(subquery:t2)",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.platform = t2.platform AND t1.country_code = t2.country_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT country_code, platform, SUM(pv) AS pv, SUM(button_clicks) AS button_clicks FROM (SELECT t.country_code AS country_code, CASE WHEN t.platform = 'iOS' THEN 2 ELSE 1 END AS platform, SUM(CASE WHEN event_type = 1 THEN 1 ELSE 0 END) AS pv, SUM(CASE WHEN event_type = 2 THEN 1 ELSE 0 END) AS button_clicks FROM ods.ods_mg_click_ad_lp AS t WHERE TO_DATE(HOURS_ADD(t.create_time, 8)) = '${date_var}' GROUP BY t.country_code, t.platform) AS t1 GROUP BY country_code, platform"
+      },
+      {
+        "table": "(subquery:t3)",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.platform = t3.platform AND t1.country_code = t3.country_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT CASE WHEN hi_campaign.\"system\" = 'ios' THEN 2 ELSE 1 END AS platform, report.country_code AS country_code, SUM(COALESCE(spend, 0)) AS spend, SUM(COALESCE(clicks, 0)) AS clicks, SUM(COALESCE(gross_impressions, 0)) AS gross_impressions, SUM(COALESCE(impressions, 0)) AS impressions FROM (SELECT campaign_id, country_code, spend, clicks, gross_impressions, impressions FROM ods.ods_mg_ad_daily_report WHERE stat_time_day = '${date_var}') AS report LEFT JOIN ods.ods_mg_campaign AS hi_campaign ON "
+      },
+      {
+        "table": "(subquery:t4)",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.platform = t4.platform AND t1.country_code = t4.country_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t.country_code AS country_code, COALESCE(t.platform, 0) AS platform, COUNT(t.user_id) AS new_user_count FROM ods.ods_bs_user AS t WHERE t.create_time >= '${date_var}' AND t.create_time < DATE_ADD('${date_var}', '1', 'DAY') GROUP BY 1, 2"
+      },
+      {
+        "table": "(subquery:t5)",
+        "alias": "t5",
+        "join_type": "LEFT",
+        "on_condition": "t1.platform = t5.platform AND t1.country_code = t5.country_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT hi_user.country_code AS country_code, COALESCE(hi_user.platform, 0) AS platform, SUM(dollar) AS all_pay, SUM(order_dollar) AS all_order, SUM(subscription_dollar) AS all_subscription, SUM(CASE WHEN CAST(CAST(hi_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' AS DATE) = CAST(t.pay_time AS DATE) THEN t.dollar ELSE 0 END) AS new_user_pay, SUM(CASE WHEN CAST(CAST(hi_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' AS DATE) = CAST(t.pay"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "platform",
+        "country_code"
+      ],
+      "t2": [
+        "platform",
+        "country_code"
+      ],
+      "t3": [
+        "platform",
+        "country_code"
+      ],
+      "t4": [
+        "platform",
+        "country_code"
+      ],
+      "t5": [
+        "platform",
+        "country_code"
+      ],
+      "hu": [
+        "platform",
+        "user_code"
+      ],
+      "report": [
+        "country_code",
+        "campaign_id"
+      ],
+      "t": [
+        "country_code",
+        "user_code",
+        "platform",
+        "user_id",
+        "create_time",
+        "order_user_id",
+        "subscription_user_id",
+        "dollar",
+        "order_dollar",
+        "subscription_dollar",
+        "pay_time"
+      ],
+      "hi_user": [
+        "country_code",
+        "platform",
+        "user_id",
+        "device_code",
+        "create_time"
+      ],
+      "hi_campaign": [
+        "campaign_id",
+        "system"
+      ],
+      "hi_white_device": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "platform",
+        "expression": "COALESCE(COALESCE(t1.platform, t2.platform, t3.platform, t4.platform, t5.platform), 0) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(COALESCE(t1.country_code, t2.country_code, t3.country_code, t4.country_code, t5.country_code), 0) AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_user_count",
+        "expression": "active_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "pv",
+        "expression": "pv",
+        "is_aggregate": false
+      },
+      {
+        "name": "button_clicks",
+        "expression": "button_clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "spend",
+        "expression": "spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "clicks",
+        "expression": "clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "gross_impressions",
+        "expression": "gross_impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "impressions",
+        "expression": "impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_count",
+        "expression": "new_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_pay",
+        "expression": "all_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_order",
+        "expression": "all_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_subscription",
+        "expression": "all_subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_pay",
+        "expression": "new_user_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_order",
+        "expression": "new_user_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_subscription",
+        "expression": "new_user_subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_user_count",
+        "expression": "pay_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_user_count",
+        "expression": "order_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscription_user_count",
+        "expression": "subscription_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_pay_count",
+        "expression": "new_user_pay_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_order_count",
+        "expression": "new_user_order_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_subscription_count",
+        "expression": "new_user_subscription_count",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "每日平台报表基础明细，整合用户活跃、新增与广告投放数据。",
+    "use_case": "数据分析师和运营团队使用，作为下游汇总报表的数据源，用于分析每日广告投放ROI与用户活跃转化。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "src.src_app_event_all",
+        "condition": "event_name IN ('active_user', 'app_launch', 'app_start', 'interactive', 'interactive_by_push')",
+        "meaning": "筛选App启动及核心活跃交互事件"
+      },
+      {
+        "table": "ods.ods_bs_user",
+        "condition": "t.create_time >= '${date_var}' AND t.create_time < DATE_ADD('${date_var}', '1', 'DAY')",
+        "meaning": "筛选当日新注册/创建的用户"
+      }
+    ],
+    "source_roles": {
+      "src.src_app_event_all": "提供App端用户活跃与启动行为明细",
+      "ods.ods_bs_user": "提供用户基础属性及注册时间信息",
+      "ods.ods_mg_click_ad_lp": "提供广告落地页的点击行为明细",
+      "ods.ods_mg_ad_daily_report": "提供广告平台的每日投放表现数据",
+      "ods.ods_mg_campaign": "提供广告计划的维度属性信息"
+    }
+  }
+}

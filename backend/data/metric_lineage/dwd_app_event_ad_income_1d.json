@@ -1,0 +1,312 @@
+{
+  "file": "dwd/dwd_app_event_ad_income_1d.sql",
+  "target_table": "dwd.dwd_app_event_ad_income_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT * FROM src.src_app_event_all WHERE event_name = 'ad_impressions' AND \"day\" = TO_DATE('${date_var}')"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.uid = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT id, CASE WHEN user_id IS NULL OR TRIM(user_id) = '' THEN '0' ELSE TRIM(user_id) END AS user_id FROM ods.ods_bs_user"
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "b.user_id = c.uid AND a.server_time >= c.create_time AND a.server_time < c.create_time2",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT id, user_id, uid, campaign_id, short_play_id, create_time, create_time2 FROM (SELECT *, LEAD(create_time, 1, '9999-12-31 23:59:59') OVER (PARTITION BY user_id ORDER BY create_time) AS create_time2 FROM ods.ods_bs_ad_match WHERE is_valid_report_v3 = 1 AND TRIM(campaign_id) <> '') AS t"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "event_id",
+        "event_name",
+        "event_extra",
+        "event_time",
+        "uid",
+        "system_name",
+        "language",
+        "os_version",
+        "device_id",
+        "app_version",
+        "app_language",
+        "ip_address",
+        "country_code",
+        "model",
+        "server_time",
+        "localtime",
+        "checktime",
+        "session_id",
+        "day"
+      ],
+      "c": [
+        "campaign_id",
+        "id",
+        "create_time2",
+        "uid",
+        "create_time"
+      ],
+      "b": [
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "a.\"day\" AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_id\"",
+        "expression": "a.\"event_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_name\"",
+        "expression": "a.\"event_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_extra\"",
+        "expression": "a.\"event_extra\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_time\"",
+        "expression": "a.\"event_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"uid\"",
+        "expression": "a.\"uid\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "c.campaign_id",
+        "expression": "c.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_match_id",
+        "expression": "c.id AS ad_match_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"system_name\"",
+        "expression": "a.\"system_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"language\"",
+        "expression": "a.\"language\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"os_version\"",
+        "expression": "a.\"os_version\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"device_id\"",
+        "expression": "a.\"device_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"app_version\"",
+        "expression": "a.\"app_version\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"app_language\"",
+        "expression": "a.\"app_language\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"ip_address\"",
+        "expression": "a.\"ip_address\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"country_code\"",
+        "expression": "a.\"country_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"model\"",
+        "expression": "a.\"model\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"server_time\"",
+        "expression": "a.\"server_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"localtime\"",
+        "expression": "a.\"localtime\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"checktime\"",
+        "expression": "a.\"checktime\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"session_id\"",
+        "expression": "a.\"session_id\"",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "drop table dwd.`dwd_app_event_ad_income_1d`;",
+    "4": "CREATE TABLE dwd.`dwd_app_event_ad_income_1d` (",
+    "5": "`dt` date NOT NULL COMMENT \"日期\",",
+    "6": "`event_id` varchar(65533) NOT NULL COMMENT \"事件id\",",
+    "7": "`event_name` varchar(65533) NOT NULL COMMENT \"事件名称\",",
+    "8": "`event_extra` varchar(65533) NULL COMMENT \"扩展属性\",",
+    "9": "`event_time` datetime NULL COMMENT \"客户端事件时间\",",
+    "10": "`uid` bigint(20) NULL COMMENT \"用户user_id\",",
+    "11": "`campaign_id` varchar(65533) NULL COMMENT \"\",",
+    "12": "`ad_match_id` bigint   NULL COMMENT \"\",",
+    "13": "`system_name` varchar(65533) NULL COMMENT \"系统名称\",",
+    "14": "`language` varchar(65533) NULL COMMENT \"语言\",",
+    "15": "`os_version` varchar(65533) NULL COMMENT \"操作系统版本\",",
+    "16": "`device_id` varchar(65533) NULL COMMENT \"设备id\",",
+    "17": "`app_version` varchar(65533) NULL COMMENT \"app版本\",",
+    "18": "`app_language` varchar(65533) NULL COMMENT \"app语言\",",
+    "19": "`ip_address` varchar(65533) NULL COMMENT \"ip地址\",",
+    "20": "`country_code` varchar(65533) NULL COMMENT \"国家\",",
+    "21": "`model` varchar(65533) NULL COMMENT \"model\",",
+    "22": "`server_time` datetime NULL COMMENT \"服务器接收时间\",",
+    "23": "`localtime` datetime NULL COMMENT \"localtime\",",
+    "24": "`checktime` datetime NULL COMMENT \"checktime\",",
+    "25": "`session_id` varchar(65533) NULL COMMENT \"session_id\"",
+    "26": ") ENGINE=OLAP",
+    "27": "PRIMARY KEY(`dt`,`event_id`, `event_name`)",
+    "28": "PARTITION BY date_trunc('day', dt)",
+    "29": "DISTRIBUTED BY HASH(dt, event_id);",
+    "35": "insert overwrite dwd.`dwd_app_event_ad_income_1d`",
+    "36": "-- partition(dt='${date_var}')",
+    "37": "select",
+    "38": "a.`day` dt",
+    "39": ",a.`event_id`",
+    "40": ",a.`event_name`",
+    "41": ",a.`event_extra`",
+    "42": ",a.`event_time`",
+    "43": ",a.`uid`",
+    "44": ",COALESCE(d.campaign_id,c.campaign_id)   `campaign_id`",
+    "45": ",COALESCE(d.id,c.id)   `ad_match_id`",
+    "47": "-- ,ifnull(case when c.user_id is null       then  null",
+    "48": "--      when c.short_play_id is null then  c.campaign_id",
+    "49": "--      when d.campaign_id is null   then  c.campaign_id",
+    "50": "--      else d.campaign_id           end,'')  campaign_id",
+    "52": "-- ,ifnull(case when c.user_id is null       then  null",
+    "53": "--      when c.short_play_id is null then  c.id",
+    "54": "--      when d.id is null            then  c.id",
+    "55": "--      else d.id                    end,0)   ad_match_id",
+    "58": ",a.`system_name`",
+    "59": ",a.`language`",
+    "60": ",a.`os_version`",
+    "61": ",a.`device_id`",
+    "62": ",a.`app_version`",
+    "63": ",a.`app_language`",
+    "64": ",a.`ip_address`",
+    "65": ",a.`country_code`",
+    "66": ",a.`model`",
+    "67": ",a.`server_time`",
+    "68": ",a.`localtime`",
+    "69": ",a.`checktime`",
+    "70": ",a.`session_id`",
+    "71": "from (",
+    "72": "select",
+    "73": "*",
+    "74": "from src.src_app_event_all",
+    "75": "where event_name = 'ad_impressions' and `day` = to_date('${date_var}')",
+    "76": ")  a",
+    "77": "left join (",
+    "78": "select",
+    "79": "id,",
+    "80": "if(user_id is null or trim(user_id) = '','0',trim(user_id))  user_id",
+    "81": "from  ods.ods_bs_user",
+    "82": ") b  on a.uid = b.user_id",
+    "83": "left join  (",
+    "84": "select",
+    "85": "id,",
+    "86": "user_id,",
+    "87": "uid,",
+    "88": "campaign_id,",
+    "89": "short_play_id",
+    "90": "from",
+    "91": "(",
+    "92": "select",
+    "93": "*,",
+    "94": "row_number() over(partition by user_id order by id desc )  ro",
+    "95": "from ods.ods_bs_ad_match",
+    "96": "where  is_merge = 2 and is_match = 1 and trim(campaign_id) <>  ''",
+    "97": ")  t  where ro = 1",
+    "98": ") c  on b.id = c.uid",
+    "99": "left join (",
+    "101": "select",
+    "102": "id,",
+    "103": "user_id,",
+    "104": "uid,",
+    "105": "campaign_id,",
+    "106": "short_play_id",
+    "107": "from",
+    "108": "(",
+    "109": "select",
+    "110": "*,",
+    "111": "row_number() over(partition by user_id,short_play_id  order by create_time desc ) ro",
+    "112": "from ods.ods_bs_ad_match",
+    "113": "where",
+    "114": "to_date(create_time + interval 8 hour) > to_date('${date_var}' - interval 7 day)",
+    "115": "and is_merge=2",
+    "116": "and is_match=1",
+    "117": "and is_valid_report_v3 =1",
+    "118": "and trim(campaign_id) <>  ''",
+    "119": ") t  where ro = 1",
+    "121": ") d on b.id = d.uid and c.short_play_id = d.short_play_id;"
+  },
+  "business_enrichment": {
+    "summary": "每日APP广告曝光收益明细，用于记录用户维度的广告变现数据。",
+    "use_case": "商业化运营和分析师使用，用于分析广告计划与用户群的变现效率，支撑ROI计算与策略调整。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "src.src_app_event_all",
+        "condition": "event_name = 'ad_impressions' AND \"day\" = TO_DATE('${date_var}')",
+        "meaning": "限定获取当日的广告曝光事件"
+      },
+      {
+        "table": "ods.ods_bs_ad_match",
+        "condition": "is_valid_report_v3 = 1 AND TRIM(campaign_id) <> ''",
+        "meaning": "筛选有效且归属具体广告计划的记录"
+      }
+    ],
+    "source_roles": {
+      "src.src_app_event_all": "提供APP端广告曝光行为基础明细数据",
+      "ods.ods_bs_user": "补充发生广告曝光用户的业务属性信息",
+      "ods.ods_bs_ad_match": "提供广告匹配结果及具体收益金额等信息"
+    }
+  }
+}

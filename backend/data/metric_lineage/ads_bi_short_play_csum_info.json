@@ -1,0 +1,124 @@
+{
+  "file": "ads/ads_bi_short_play_csum_info.sql",
+  "target_table": "ads.ads_bi_short_play_csum_info",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE NOT COALESCE(a.short_play_id, b.short_play_id) IS NULL AND NOT COALESCE(a.language_code, b.language_code) IS NULL AND NOT COALESCE(a.country_code, b.country_code) IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT unlock.short_play_id, bonus.language_code, bonus.country_code, SUM(bonus.bonus) AS csum_amt FROM dwd.dwd_csum_bs_drama_unlock_view AS unlock LEFT JOIN dwd.dwd_grant_bs_bonus_record_view AS bonus ON unlock.drama_id = bonus.business_id AND unlock.user_id = bonus.user_id WHERE unlock.unlock_method = 2 AND bonus.gold_type = 1 AND bonus.source = 11 AND dt = '${date_var}' GROUP BY unlock.dt, unlock.short_play_id, bonus.language_code, bonus.country_code"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "OUTER",
+        "on_condition": "a.short_play_id = b.short_play_id AND a.language_code = b.language_code AND a.country_code = b.country_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.short_play_id, b.fst_language_code AS language_code, a.country_code, SUM(a.cost_amt) AS cost_amt FROM dwm.dwm_ad_advert_place_cost_1d AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_id = b.short_play_id WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "short_play_id",
+        "language_code",
+        "country_code",
+        "csum_amt",
+        "cost_amt",
+        "dt"
+      ],
+      "b": [
+        "short_play_id",
+        "language_code",
+        "country_code",
+        "cost_amt",
+        "fst_language_code"
+      ],
+      "unlock": [
+        "short_play_id",
+        "dt",
+        "drama_id",
+        "user_id",
+        "unlock_method"
+      ],
+      "bonus": [
+        "language_code",
+        "country_code",
+        "bonus",
+        "business_id",
+        "user_id",
+        "source",
+        "gold_type"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "COALESCE(a.short_play_id, b.short_play_id) AS short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "COALESCE(a.language_code, b.language_code) AS language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, b.country_code) AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "csum_amt",
+        "expression": "CASE WHEN a.csum_amt IS NULL THEN 0 ELSE a.csum_amt END AS csum_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "cost_amt",
+        "expression": "CASE WHEN b.cost_amt IS NULL THEN 0 ELSE b.cost_amt END AS cost_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "45": "2025-07-15修改 ---------------",
+    "57": "获取短剧语言----"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧特定金币解锁消费与广告成本汇总，用于短剧ROI分析。",
+    "use_case": "短剧运营和商业化团队使用，用于评估短剧广告变现效率及用户解锁成本，优化投放策略。",
+    "metric_meanings": {
+      "total_unlock_cnt": "特定条件下的短剧总解锁次数",
+      "total_ad_cost": "关联广告位的总消耗成本"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_csum_bs_drama_unlock_view",
+        "condition": "unlock.unlock_method = 2 AND bonus.gold_type = 1 AND bonus.source = 11",
+        "meaning": "筛选看广告获取的免费金币解锁记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_csum_bs_drama_unlock_view": "提供短剧解锁及金币消耗明细",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供广告位的日均消耗成本数据"
+    }
+  }
+}

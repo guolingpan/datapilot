@@ -1,0 +1,199 @@
+{
+  "file": "ads/ads_bi_activity_sku_subscribe_info_version2_ed.sql",
+  "target_table": "ads.ads_bi_activity_sku_subscribe_info_version2_ed",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dws.dws_trade_user_first_activity_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND type = 2",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_no",
+            "first_subscription",
+            "first_subscription_order_no",
+            "pay_amt",
+            "activity_id",
+            "activity_name",
+            "country_code",
+            "app_language",
+            "platform",
+            "app_version",
+            "sku_id",
+            "product_id",
+            "product_name",
+            "type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(activity_id, '') AS activity_id, COALESCE(activity_name, '') AS activity_name, COALESCE(country_code, '') AS country_code, COALESCE(app_language, '') AS app_language, COALESCE(platform, '') AS platform, COALESCE(app_version, '') AS app_version, COALESCE(sku_id, '') AS sku_id, COALESCE(product_id, '') AS product_id, COALESCE(product_name, '') AS product_name, user_id, order_no, first_subscription, first_subscription_order_no, pay_amt FROM dws.dws_trade_user_first_activity_1d WHERE dt <= '${date_var}' AND type = 2"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE rn > 1",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT f1.dt, f1.activity_id, f1.activity_name, f1.country_code, f1.app_language, f1.platform, f1.app_version, f1.first_subscription, f1.sku_id, f1.product_id, f1.product_name, ROW_NUMBER() OVER (PARTITION BY f1.order_no ORDER BY p1.dt, p1.order_no) AS rn, p1.dt AS pay_dt, p1.user_id, p1.pay_amt FROM pay AS f1 LEFT JOIN (SELECT a1.dt, a1.order_no, a1.user_id, a1.product_id, b2.sku_id AS sku_id, a1.real_dollar AS pay_amt, a1.first_subscription_order_no, a1.first_subscription FROM dwd.dwd_trade_su"
+      }
+    ],
+    "fields_used": {
+      "f1": [
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "first_subscription",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "order_no",
+        "first_subscription_order_no"
+      ],
+      "p1": [
+        "user_id",
+        "pay_amt",
+        "dt",
+        "sku_id",
+        "order_no",
+        "first_subscription_order_no"
+      ],
+      "a1": [
+        "dt",
+        "order_no",
+        "user_id",
+        "product_id",
+        "first_subscription_order_no",
+        "first_subscription",
+        "real_dollar"
+      ],
+      "b2": [
+        "sku_id",
+        "product_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "pay_dt AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', activity_id, activity_name, country_code, app_language, platform, app_version, sku_id, product_id, product_name)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "BITMAP_AGG(user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dws.dws_trade_user_first_activity_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各活动SKU的订阅支付用户数与金额，用于分析活动转化效果。",
+    "use_case": "运营和产品团队使用，用于评估不同活动、SKU的订阅转化表现，优化活动策略和商品定价。",
+    "metric_meanings": {
+      "pay_unt": "活动订阅支付的去重用户数",
+      "pay_amt": "活动订阅支付的总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dws.dws_trade_user_first_activity_1d",
+        "condition": "WHERE dt <= '${date_var}' AND type = 2",
+        "meaning": "筛选指定日期前且交易类型为特定活动的数据"
+      }
+    ],
+    "source_roles": {
+      "dws.dws_trade_user_first_activity_1d": "提供用户首次参与活动的交易汇总指标",
+      "dwd.dwd_trade_su": "提供订阅订单的详细属性维度信息"
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "file": "ads/ads_bs_short_play_report_v2_bak.sql",
+  "target_table": "ads.ads_bs_short_play_report_v2_bak",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(COALESCE(t1.short_play_id, t2.short_play_id, t3.short_play_id, t4.short_play_id, t5.short_play_id, t6.short_play_id, t7.short_play_id), 0) AS short_play_id, COALESCE(iap_income_match, 0.00000) AS iap_income_match, COALESCE(iap_income_natural, 0.00000) AS iap_income_natural, COALESCE(iap_income_other, 0.00000) AS iap_income_other, COALESCE(iaa_income_match, 0.00000) AS iaa_income_match, COALESCE(iaa_income_natural, 0.00000) AS iaa_income_natural, COALESCE(iaa_income_other, 0.00000"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_id"
+      ],
+      "t2": [
+        "short_play_id"
+      ],
+      "t3": [
+        "short_play_id"
+      ],
+      "t4": [
+        "short_play_id"
+      ],
+      "t5": [
+        "short_play_id"
+      ],
+      "t6": [
+        "short_play_id"
+      ],
+      "t7": [
+        "short_play_id"
+      ],
+      "ods_mg_campaign": [
+        "short_play_id",
+        "campaign_id"
+      ],
+      "ods_bs_order": [
+        "short_play_id",
+        "user_id",
+        "order_type",
+        "is_test",
+        "order_status"
+      ],
+      "ods_bs_subscription_user": [
+        "short_play_id",
+        "user_id",
+        "is_test",
+        "status",
+        "create_time"
+      ],
+      "ods_bs_user": [
+        "user_id",
+        "device_code"
+      ],
+      "ods_bs_ad_match": [
+        "campaign_id",
+        "user_id",
+        "is_stat_report"
+      ],
+      "report": [
+        "all_pay",
+        "all_ad_income_fix",
+        "spend",
+        "campaign_id"
+      ],
+      "ods_bs_white_device": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "short_play_id"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(iap_income_match)",
+        "expression": "SUM(iap_income_match)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(iap_income_natural)",
+        "expression": "SUM(iap_income_natural)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(iap_income_other)",
+        "expression": "SUM(iap_income_other)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(iaa_income_match)",
+        "expression": "SUM(iaa_income_match)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(iaa_income_natural)",
+        "expression": "SUM(iaa_income_natural)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(iaa_income_other)",
+        "expression": "SUM(iaa_income_other)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_income_match)",
+        "expression": "SUM(subscription_income_match)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_income_natural)",
+        "expression": "SUM(subscription_income_natural)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_income_other)",
+        "expression": "SUM(subscription_income_other)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(h5_income_match)",
+        "expression": "SUM(h5_income_match)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(h5_income_natural)",
+        "expression": "SUM(h5_income_natural)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(h5_income_other)",
+        "expression": "SUM(h5_income_other)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(invest_pay_income)",
+        "expression": "SUM(invest_pay_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(invest_ad_income)",
+        "expression": "SUM(invest_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(spend)",
+        "expression": "SUM(spend)",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "drop table if exists ads.ads_bs_short_play_report_v2;",
+    "3": "CREATE TABLE ads.ads_bs_short_play_report_v2 (",
+    "4": "`dt` date  COMMENT '日期',",
+    "5": "`short_play_id` bigint  COMMENT '短剧Id',",
+    "6": "`iap_income_match` decimal(20,10)  COMMENT '端内IAP收入（归因到该剧的用户在该端内的所有收入）',",
+    "7": "`iap_income_natural` decimal(20,10)  COMMENT '端内IAP收入（自然用户在该剧中的收入）',",
+    "8": "`iap_income_other` decimal(20,10)  COMMENT '端内IAP收入(归因到其它剧的用户在该剧中的收入)',",
+    "9": "`iaa_income_match` decimal(20,10)  COMMENT '端内IAA收入（归因到该剧的用户在该端内的所有收入）',",
+    "10": "`iaa_income_natural` decimal(20,10)  COMMENT '端内IAA收入(自然用户在该剧中的收入）',",
+    "11": "`iaa_income_other` decimal(20,10)  COMMENT '端内IAA收入 (归因到其它剧的用户在该剧中的收入)',",
+    "12": "`subscription_income_match` decimal(20,10)  COMMENT '端内订阅收入（归因到该剧的用户在该端内的所有收入）',",
+    "13": "`subscription_income_natural` decimal(20,10)  COMMENT '端内订阅收入（自然用户在该剧中的收入）',",
+    "14": "`subscription_income_other` decimal(20,10)  COMMENT '端内订阅收入(归因到其它剧的用户在该剧中的收入)',",
+    "15": "`h5_income_match` decimal(20,10)  COMMENT 'H5支付收入（归因到该剧的用户在该端内的所有收入）',",
+    "16": "`h5_income_natural` decimal(20,10)  COMMENT 'H5支付收入（自然用户在该剧中的收入）',",
+    "17": "`h5_income_other` decimal(20,10)  COMMENT 'H5支付收入 (归因到其它剧的用户在该剧中的收入)',",
+    "18": "`invest_pay_income` decimal(20,10)  COMMENT '投放充值收入',",
+    "19": "`invest_ad_income` decimal(20,10)  COMMENT '投放广告收入',",
+    "20": "`spend` decimal(20,10)  COMMENT '投放消耗',",
+    "21": "`create_time` datetime  COMMENT '创建时间',",
+    "22": "`update_time` datetime  COMMENT '更新时间'",
+    "23": ")PARTITION BY date_trunc('day', dt)",
+    "24": "PROPERTIES (",
+    "25": "\"enable_persistent_index\" = \"true\"",
+    "26": ");"
+  },
+  "business_enrichment": {
+    "summary": "按短剧统计各类变现收入与投放消耗的综合报表备份。",
+    "use_case": "短剧运营和投放团队使用，用于评估单部短剧的ROI、各渠道收入占比及投放效果，指导买量策略。",
+    "metric_meanings": {
+      "SUM(iap_income_match)": "短剧买量带来的内购总收入",
+      "SUM(iap_income_natural)": "短剧自然流量带来的内购总收入",
+      "SUM(iap_income_other)": "短剧其他来源的内购总收入",
+      "SUM(iaa_income_match)": "短剧买量带来的广告变现总收入",
+      "SUM(iaa_income_natural)": "短剧自然流量带来的广告变现总收入",
+      "SUM(iaa_income_other)": "短剧其他来源的广告变现总收入",
+      "SUM(subscription_income_match)": "短剧买量带来的订阅总收入",
+      "SUM(subscription_income_natural)": "短剧自然流量带来的订阅总收入",
+      "SUM(subscription_income_other)": "短剧其他来源的订阅总收入",
+      "SUM(h5_income_match)": "短剧买量带来的H5端总收入",
+      "SUM(h5_income_natural)": "短剧自然流量带来的H5端总收入",
+      "SUM(h5_income_other)": "短剧其他来源的H5端总收入",
+      "SUM(invest_pay_income)": "短剧投资产生的付费总收入",
+      "SUM(invest_ad_income)": "短剧投资产生的广告总收入",
+      "SUM(spend)": "短剧的买量投放总消耗"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "t": "提供短剧各渠道收入与消耗的基础数据"
+    }
+  }
+}

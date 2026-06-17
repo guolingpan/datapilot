@@ -1,0 +1,104 @@
+{
+  "file": "ads/ads_bi_core_indicators.sql",
+  "target_table": "ads.ads_bi_core_indicators",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "reel_play",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '1', DAY) AND a.dt <= '${date_var}' AND a.event_name = 'reel_play'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.event_id, a.event_name, a.user_id, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt >= DATE_SUB('${date_var}', '1', DAY) AND a.dt <= '${date_var}' AND a.event_name = 'reel_play' QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "reel_play",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '1', DAY) AND dt <= '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "event_id",
+        "event_name",
+        "user_id",
+        "server_time"
+      ]
+    },
+    "group_by": [
+      "dt",
+      "HOUR(server_time)"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "hours",
+        "expression": "HOUR(server_time) AS hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_cnt",
+        "expression": "COUNT(event_id) AS play_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "reel_play"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "24": "要先去重",
+    "27": "数据上报时间",
+    "31": "事件id相同的数据保留当天上报的最后一条 数据去重的排序"
+  },
+  "business_enrichment": {
+    "summary": "统计App短剧播放的核心指标，按小时聚合，用于BI报表展示。",
+    "use_case": "BI分析师和产品运营使用，用于监控短剧每小时播放趋势，辅助日常运营和流量策略调整。",
+    "metric_meanings": {
+      "play_cnt": "短剧播放次数（统计reel_play事件数）。"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE a.dt >= DATE_SUB('${date_var}', '1', DAY) AND a.dt <= '${date_var}' AND a.event_name = 'reel_play'",
+        "meaning": "筛选最近两天的短剧播放事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端用户行为事件明细数据",
+      "reel_play": "提取短剧播放事件的中间数据集"
+    }
+  }
+}

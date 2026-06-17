@@ -1,0 +1,306 @@
+{
+  "file": "ads/ads_bi_short_play_exposure_3d.sql",
+  "target_table": "ads.ads_bi_short_play_exposure_3d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "short_play_info",
+      "sources": [
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE short_play_type <> 6",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "short_play_name",
+            "short_play_type",
+            "total_episodes",
+            "pub_time",
+            "language_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT short_play_id, t.unnest AS language_code, short_play_code, short_play_name, short_play_type, total_episodes, pub_time FROM dim.dim_short_play_id_info, UNNEST(language_code) AS t(unnest) WHERE short_play_type <> 6"
+    },
+    {
+      "cte_name": "wide_active",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name IN ('app_start', 'app_launch', 'interactive') AND dt >= DATE_SUB('${date_var}', '2', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "app_language",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT app_language AS language_code, user_id FROM dwm.dwm_user_wide_active_1d WHERE event_name IN ('app_start', 'app_launch', 'interactive') AND dt >= DATE_SUB('${date_var}', '2', DAY) AND dt <= '${date_var}'"
+    },
+    {
+      "cte_name": "wide_active7",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name IN ('app_start', 'app_launch', 'interactive') AND dt >= DATE_SUB('${date_var}', '6', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "app_language",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT app_language AS language_code, user_id FROM dwm.dwm_user_wide_active_1d WHERE event_name IN ('app_start', 'app_launch', 'interactive') AND dt >= DATE_SUB('${date_var}', '6', DAY) AND dt <= '${date_var}'"
+    },
+    {
+      "cte_name": "reel_show",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "app_language",
+            "event_extra",
+            "event_name",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '2', DAY) AND dt <= '${date_var}' AND event_name = 'reel_show'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "app_language",
+            "event_extra",
+            "event_name",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/*     select distinct short_play_code, app_language as language_code, user_id from dwm.dwm_flow_user_reel_show_1d */ /*     where dt >= date_sub('${date_var}',interval 2 day ) and dt <= '${date_var}' */ SELECT a.* FROM (SELECT DISTINCT GET_JSON_OBJECT(event_extra, 'reel_id') AS short_play_code, app_language AS language_code, user_id FROM dwd.dwd_flow_app_event_all_view WHERE dt >= DATE_SUB('${date_var}', '2', DAY) AND dt <= '${date_var}' AND event_name = 'reel_show') AS a INNER JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "short_play_info",
+        "alias": "spi",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:rwl)",
+        "alias": "rwl",
+        "join_type": "LEFT",
+        "on_condition": "spi.short_play_code = rwl.short_play_code AND spi.language_code = rwl.language_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT s.short_play_code, s.language_code, s.reel_show_cnt, act.active_unt FROM (SELECT b.short_play_code, b.language_code, COUNT(DISTINCT a.user_id) AS reel_show_cnt FROM wide_active AS a INNER JOIN reel_show AS b ON a.language_code = b.language_code AND a.user_id = b.user_id GROUP BY 1, 2 ORDER BY 3 DESC) AS s LEFT JOIN (SELECT language_code, COUNT(DISTINCT user_id) AS active_unt FROM wide_active GROUP BY 1) AS act ON s.language_code = act.language_code"
+      },
+      {
+        "table": "(subquery:rwl7)",
+        "alias": "rwl7",
+        "join_type": "LEFT",
+        "on_condition": "spi.short_play_code = rwl7.short_play_code AND spi.language_code = rwl7.language_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT s.short_play_code, s.language_code, s.reel_show_cnt7, act.active_unt7 FROM (SELECT b.short_play_code, b.language_code, COUNT(DISTINCT a.user_id) AS reel_show_cnt7 FROM wide_active7 AS a INNER JOIN reel_show AS b ON a.language_code = b.language_code AND a.user_id = b.user_id GROUP BY 1, 2 ORDER BY 3 DESC) AS s LEFT JOIN (SELECT language_code, COUNT(DISTINCT user_id) AS active_unt7 FROM wide_active7 GROUP BY 1) AS act ON s.language_code = act.language_code"
+      }
+    ],
+    "fields_used": {
+      "spi": [
+        "short_play_id",
+        "language_code",
+        "short_play_code",
+        "short_play_name",
+        "total_episodes",
+        "pub_time",
+        "short_play_type"
+      ],
+      "rwl": [
+        "reel_show_cnt",
+        "active_unt",
+        "short_play_code",
+        "language_code"
+      ],
+      "rwl7": [
+        "reel_show_cnt7",
+        "active_unt7",
+        "short_play_code",
+        "language_code"
+      ],
+      "s": [
+        "short_play_code",
+        "language_code",
+        "reel_show_cnt",
+        "reel_show_cnt7"
+      ],
+      "act": [
+        "active_unt",
+        "active_unt7",
+        "language_code"
+      ],
+      "a": [
+        "*",
+        "user_id",
+        "language_code"
+      ],
+      "t": [
+        "unnest"
+      ],
+      "b": [
+        "user_id",
+        "short_play_code",
+        "language_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.short_play_id",
+        "expression": "spi.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.language_code",
+        "expression": "spi.language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.short_play_code",
+        "expression": "spi.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.short_play_name",
+        "expression": "spi.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_type",
+        "expression": "CASE spi.short_play_type WHEN 1 THEN '自制剧' WHEN 2 THEN '解说剧' WHEN 3 THEN '翻译剧' WHEN 4 THEN '字幕剧' WHEN 5 THEN '版权剧' WHEN 6 THEN '测试剧' WHEN 7 THEN 'AI翻译剧' WHEN 8 THEN '自制字幕翻译剧' WHEN 9 THEN '自制配音翻译剧' WHE",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.total_episodes",
+        "expression": "spi.total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "spi.pub_time",
+        "expression": "spi.pub_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl.reel_show_cnt",
+        "expression": "rwl.reel_show_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl.active_unt",
+        "expression": "rwl.active_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl.reel_show_cnt / NULLIF(rwl.active_unt, 0) * 100",
+        "expression": "rwl.reel_show_cnt / NULLIF(rwl.active_unt, 0) * 100",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl7.reel_show_cnt7",
+        "expression": "rwl7.reel_show_cnt7",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl7.active_unt7",
+        "expression": "rwl7.active_unt7",
+        "is_aggregate": false
+      },
+      {
+        "name": "rwl7.reel_show_cnt7 / NULLIF(rwl7.active_unt7, 0) * 100",
+        "expression": "rwl7.reel_show_cnt7 / NULLIF(rwl7.active_unt7, 0) * 100",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_id_info",
+    "dwm.dwm_user_wide_active_1d",
+    "dim.dim_user_account_view",
+    "dwd.dwd_flow_app_event_all_view",
+    "short_play_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "44": "select distinct short_play_code, app_language as language_code, user_id from dwm.dwm_flow_user_reel_show_1d",
+    "45": "where dt >= date_sub('${date_var}',interval 2 day ) and dt <= '${date_var}'"
+  },
+  "business_enrichment": {
+    "summary": "统计近3天各短剧的曝光情况及大盘活跃数据，用于短剧曝光效果分析。",
+    "use_case": "运营和内容团队使用，用于评估短剧近3天的曝光转化效果，辅助排播和流量分发决策。",
+    "metric_meanings": {
+      "exposure_pv_3d": "近3天短剧曝光总次数",
+      "exposure_uv_3d": "近3天观看短剧曝光的去重用户数",
+      "active_uv_3d": "近3天大盘活跃用户数",
+      "active_uv_7d": "近7天大盘活跃用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_short_play_id_info",
+        "condition": "WHERE short_play_type <> 6",
+        "meaning": "排除特定类型（类型6）的非正常短剧"
+      },
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "WHERE event_name IN ('app_start', 'app_launch', 'interactive')",
+        "meaning": "限定为启动或交互等真正的用户活跃事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE event_name = 'reel_show'",
+        "meaning": "限定为短剧曝光（reel_show）事件"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_short_play_id_info": "提供短剧基础属性（名称、集数等）",
+      "dwm.dwm_user_wide_active_1d": "提供用户近3天和近7天的活跃基础数据",
+      "dwd.dwd_flow_app_event_all_view": "提供短剧曝光明细流水",
+      "dim.dim_user_account_view": "提供用户账号基础信息"
+    }
+  }
+}

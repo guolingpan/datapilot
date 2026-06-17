@@ -1,0 +1,191 @@
+{
+  "file": "ads/ads_bi_audiences_event_user_group_mid1.sql",
+  "target_table": "ads.ads_bi_audiences_event_user_group_mid1",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "sc",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_audiences_event_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.dt >= '2025-07-02' AND a.event_time >= '2025-07-02 21:30:00'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "monetization_id",
+            "audience_id",
+            "event_time",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(GET_JSON_OBJECT(a.event_extra, '$.countryCode'), '') AS country_code, COALESCE(a.monetization_id, '') AS monetization_id, COALESCE(a.audience_id, '') AS audience_id, a.user_id, MIN(a.event_time) AS event_time FROM dwd.dwd_flow_app_audiences_event_view AS a WHERE a.dt = '${date_var}' AND a.dt >= '2025-07-02' AND a.event_time >= '2025-07-02 21:30:00' /* and a.monetization_id in(100292,100293,100294) */ GROUP BY 1, 2, 3, 4, 5"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT main.dt, main.country_code, acc.country_code AS reg_country_code, acc.platform AS platform, main.monetization_id, main.audience_id, CAST(acc.create_time AS DATE) AS reg_dt, CASE WHEN DATEDIFF(main.dt, acc.dt, DAY) = 0 THEN '是' ELSE '否' END AS is_new, CASE WHEN NOT sub.user_id IS NULL THEN '是' ELSE '否' END AS is_sub, main.user_id, pay.order_no FROM sc AS main JOIN (SELECT dt, order_no, user_id, platform, country_code FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND st"
+      }
+    ],
+    "fields_used": {
+      "main": [
+        "dt",
+        "country_code",
+        "monetization_id",
+        "audience_id",
+        "user_id"
+      ],
+      "pay": [
+        "order_no",
+        "dt",
+        "user_id"
+      ],
+      "a": [
+        "dt",
+        "user_id",
+        "monetization_id",
+        "audience_id",
+        "event_time",
+        "event_extra"
+      ],
+      "acc": [
+        "country_code",
+        "platform",
+        "create_time",
+        "user_id",
+        "dt"
+      ],
+      "sc": [
+        "dt",
+        "country_code",
+        "monetization_id",
+        "audience_id",
+        "user_id",
+        "event_time"
+      ],
+      "sub": [
+        "user_id",
+        "audience_id",
+        "monetization_id",
+        "dt",
+        "country_code"
+      ],
+      "su": [
+        "user_id",
+        "status",
+        "start_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_no",
+        "expression": "order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', country_code, reg_country_code, platform, monetization_id, audience_id, reg_dt, is_new, is_sub, user_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "monetization_id",
+        "expression": "monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "audience_id",
+        "expression": "audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_dt",
+        "expression": "reg_dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_new",
+        "expression": "is_new",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_sub",
+        "expression": "is_sub",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_audiences_event_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "首订订单单独处理,先过滤出受众并且有首订订单的用户",
+    "10": "and a.monetization_id in(100292,100293,100294)",
+    "33": "首订的订单"
+  },
+  "business_enrichment": {
+    "summary": "统计App受众事件与订阅用户的分群中间数据，用于BI受众分析。",
+    "use_case": "BI和运营人员使用，分析特定受众群体的事件触发及订阅转化情况，辅助精细化运营与营销决策。",
+    "metric_meanings": {
+      "user_cnt": "特定受众分组下的去重触发用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_audiences_event_view",
+        "condition": "a.event_time >= '2025-07-02 21:30:00'",
+        "meaning": "限定25年7月2日21点半后的事件"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "st",
+        "meaning": "限定用户的有效订阅状态"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_audiences_event_view": "提供App受众事件明细及用户标识",
+      "dwd.dwd_trade_subscription_user_view": "提供用户的商业化订阅状态信息"
+    }
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "file": "dws/dws_user_behavior_1d.sql",
+  "target_table": "dws.dws_user_behavior_1d",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ods.ods_bs_user",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT day AS dt, t.uid AS user_code, MAX(CASE WHEN t.event_name IN ('interactive', 'app_launch', 'app_start', 'interactive_by_push', 'active_user') THEN 'Y' ELSE NULL END) AS is_active, MAX(CASE WHEN t.event_name IN ('interactive', 'interactive_by_push', 'active_user') THEN 'Y' ELSE NULL END) AS is_interactive, MAX(CASE WHEN t.event_name IN ('play_time_real') AND GET_JSON_OBJECT(event_extra, '$.seconds') >= 5 THEN 'Y' ELSE NULL END) AS is_play_time_real_five_second, MAX(CASE WHEN t.event_name I"
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = c.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id FROM ods.ods_bs_ad_match WHERE NOT campaign_id IS NULL AND TRIM(campaign_id) <> '' GROUP BY user_id"
+      },
+      {
+        "table": "(subquery:d)",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "(a.device_code = d.device_code OR a.user_id = d.user_id)",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, device_code FROM ods.ods_bs_white_device GROUP BY user_id, device_code"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_name",
+        "nick_name",
+        "first_name",
+        "last_name",
+        "phone",
+        "account",
+        "role",
+        "coins",
+        "bonus",
+        "user_id",
+        "head_picture_url",
+        "create_by",
+        "create_time",
+        "update_by",
+        "update_time",
+        "remark",
+        "tripartite_code",
+        "firebase_source",
+        "bind_time",
+        "country_name",
+        "region",
+        "region_name",
+        "city",
+        "postal_code",
+        "lat_lon",
+        "device_code",
+        "user_status",
+        "sex",
+        "email",
+        "device_id",
+        "ip_address",
+        "country_code",
+        "latest_active_date",
+        "is_recharge",
+        "latest_active_ip",
+        "short_play_id",
+        "platform"
+      ],
+      "b": [
+        "is_active",
+        "is_interactive",
+        "is_play_time_real_five_second",
+        "is_pay",
+        "user_code",
+        "dt"
+      ],
+      "c": [
+        "user_id"
+      ],
+      "t": [
+        "uid",
+        "day",
+        "event_name"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "TO_DATE('${date_var}') AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "id",
+        "expression": "a.\"user_id\" AS id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"user_name\"",
+        "expression": "a.\"user_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"nick_name\"",
+        "expression": "a.\"nick_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"first_name\"",
+        "expression": "a.\"first_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"last_name\"",
+        "expression": "a.\"last_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"phone\"",
+        "expression": "a.\"phone\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"account\"",
+        "expression": "a.\"account\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"role\"",
+        "expression": "a.\"role\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"coins\"",
+        "expression": "a.\"coins\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"bonus\"",
+        "expression": "a.\"bonus\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"user_id\"",
+        "expression": "a.\"user_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"head_picture_url\"",
+        "expression": "a.\"head_picture_url\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"create_by\"",
+        "expression": "a.\"create_by\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"create_time\"",
+        "expression": "a.\"create_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"update_by\"",
+        "expression": "a.\"update_by\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"update_time\"",
+        "expression": "a.\"update_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"remark\"",
+        "expression": "a.\"remark\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"tripartite_code\"",
+        "expression": "a.\"tripartite_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"firebase_source\"",
+        "expression": "a.\"firebase_source\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"bind_time\"",
+        "expression": "a.\"bind_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"country_name\"",
+        "expression": "a.\"country_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"region\"",
+        "expression": "a.\"region\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"region_name\"",
+        "expression": "a.\"region_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"city\"",
+        "expression": "a.\"city\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"postal_code\"",
+        "expression": "a.\"postal_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"lat_lon\"",
+        "expression": "a.\"lat_lon\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"device_code\"",
+        "expression": "a.\"device_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"user_status\"",
+        "expression": "a.\"user_status\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"sex\"",
+        "expression": "a.\"sex\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"email\"",
+        "expression": "a.\"email\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"device_id\"",
+        "expression": "a.\"device_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"ip_address\"",
+        "expression": "a.\"ip_address\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"country_code\"",
+        "expression": "a.\"country_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"latest_active_date\"",
+        "expression": "a.\"latest_active_date\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "CASE WHEN a.platform = 1 THEN 'android' WHEN a.platform = 2 THEN 'ios' ELSE NULL END AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"is_recharge\"",
+        "expression": "a.\"is_recharge\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"latest_active_ip\"",
+        "expression": "a.\"latest_active_ip\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"short_play_id\"",
+        "expression": "a.\"short_play_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_new_user",
+        "expression": "CASE WHEN TO_DATE(CAST(a.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = b.dt THEN 'Y' ELSE NULL END AS is_new_user",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.is_active",
+        "expression": "b.is_active",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.is_interactive",
+        "expression": "b.is_interactive",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.is_play_time_real_five_second",
+        "expression": "b.is_play_time_real_five_second",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.is_pay",
+        "expression": "b.is_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_ad_match_user",
+        "expression": "CASE WHEN NOT c.user_id IS NULL THEN 'Y' ELSE NULL END AS is_ad_match_user",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_white_device_user",
+        "expression": "CASE WHEN NOT d.device_code IS NULL OR NOT d.user_id IS NULL THEN 'Y' ELSE NULL END AS is_white_device_user",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_user"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计用户每日基础属性、广告归因及行为状态，用于用户运营分析。",
+    "use_case": "运营与市场人员使用。用于分析用户广告来源质量与活跃充值情况，以优化投放策略和制定精细化运营方案。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "ods.ods_bs_ad_match",
+        "condition": "NOT campaign_id IS NULL AND TRIM(campaign_id) <> ''",
+        "meaning": "仅保留有明确广告计划归因的匹配记录"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_bs_user": "提供用户基础属性、资产及活跃状态信息",
+      "ods.ods_bs_ad_match": "提供用户的广告投放归因与匹配信息",
+      "ods.ods_bs_white_device": "标识用户设备是否属于测试或白名单"
+    }
+  }
+}

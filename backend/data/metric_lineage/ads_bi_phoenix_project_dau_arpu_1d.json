@@ -1,0 +1,769 @@
+{
+  "file": "ads/ads_bi_phoenix_project_dau_arpu_1d.sql",
+  "target_table": "ads.ads_bi_phoenix_project_dau_arpu_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "params",
+      "sources": [],
+      "fields_used": {},
+      "raw_sql": "SELECT '2025-04-19' AS start_dt, DATE(DATE_ADD(CURRENT_DATE, -1, 'DAY')) AS end_dt"
+    },
+    {
+      "cte_name": "active_user_day",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt AS dt, a.user_id AS user_id FROM dwm.dwm_user_wide_active_1d AS a JOIN params AS p ON a.dt BETWEEN p.start_dt AND p.end_dt WHERE NOT a.user_id IS NULL GROUP BY a.dt, a.user_id"
+    },
+    {
+      "cte_name": "sub_order_user_day",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "s",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE s.status IN (1, 2, 5) AND NOT s.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "status"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE s.status IN (1, 2, 5) AND NOT s.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT s.dt AS dt, s.user_id AS user_id, SUM(s.pay_amt) AS sub_revenue FROM dwm.dwm_trade_user_subscribe_1d AS s JOIN params AS p ON s.dt BETWEEN p.start_dt AND p.end_dt WHERE s.status IN (1, 2, 5) AND NOT s.user_id IS NULL GROUP BY s.dt, s.user_id"
+    },
+    {
+      "cte_name": "iap_order_user_day",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt AS dt, o.user_id AS user_id, SUM(o.pay_amt) AS iap_revenue FROM dwm.dwm_trade_user_order_1d AS o JOIN params AS p ON o.dt BETWEEN p.start_dt AND p.end_dt WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL GROUP BY o.dt, o.user_id"
+    },
+    {
+      "cte_name": "iap_first_pay_user",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.user_id AS user_id, MIN(o.dt) AS first_iap_dt FROM dwm.dwm_trade_user_order_1d AS o JOIN params AS p ON o.dt <= p.end_dt WHERE o.order_status IN (2, 5) AND NOT o.user_id IS NULL GROUP BY o.user_id"
+    },
+    {
+      "cte_name": "ad_user_day",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "r",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT r.user_id IS NULL AND r.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT r.user_id IS NULL AND r.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT r.dt AS dt, r.user_id AS user_id, SUM(r.ecpm) AS ad_revenue FROM dwm.dwm_ad_user_ad_revenue_1d AS r JOIN params AS p ON r.dt BETWEEN p.start_dt AND p.end_dt WHERE NOT r.user_id IS NULL AND r.ecpm > 0 GROUP BY r.dt, r.user_id"
+    },
+    {
+      "cte_name": "sub_valid_span",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "s",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT s.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "start_time",
+            "end_time"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT s.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT s.user_id AS user_id, DATE(s.start_time) AS start_dt, DATE(s.end_time) AS end_dt FROM dwd.dwd_trade_subscription_user_view AS s JOIN params AS p ON DATE(s.end_time) >= DATE(p.start_dt) AND DATE(s.start_time) <= DATE(p.end_dt) WHERE NOT s.user_id IS NULL GROUP BY s.user_id, DATE(s.start_time), DATE(s.end_time)"
+    },
+    {
+      "cte_name": "sub_member_day",
+      "sources": [
+        {
+          "table": "active_user_day",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "sub_valid_span",
+          "alias": "v",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id FROM active_user_day AS a JOIN sub_valid_span AS v ON a.user_id = v.user_id AND a.dt BETWEEN v.start_dt AND v.end_dt GROUP BY a.dt, a.user_id"
+    },
+    {
+      "cte_name": "iap_paid_member_day",
+      "sources": [
+        {
+          "table": "active_user_day",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "iap_first_pay_user",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "first_iap_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id FROM active_user_day AS a JOIN iap_first_pay_user AS p ON a.user_id = p.user_id AND a.dt >= p.first_iap_dt GROUP BY a.dt, a.user_id"
+    },
+    {
+      "cte_name": "dau_user_flag",
+      "sources": [
+        {
+          "table": "active_user_day",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "sub_member_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "iap_paid_member_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "sub_order_user_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "iap_order_user_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, CASE WHEN NOT m.user_id IS NULL THEN 1 ELSE 0 END AS has_sub_member, CASE WHEN NOT p.user_id IS NULL THEN 1 ELSE 0 END AS has_iap_paid, CASE WHEN NOT s.user_id IS NULL THEN 1 ELSE 0 END AS has_sub_order, CASE WHEN NOT i.user_id IS NULL THEN 1 ELSE 0 END AS has_iap_order, CASE WHEN NOT m.user_id IS NULL OR NOT p.user_id IS NULL THEN 1 ELSE 0 END AS has_pay_user, CASE WHEN NOT s.user_id IS NULL OR NOT i.user_id IS NULL THEN 1 ELSE 0 END AS has_pay_order FROM active_user_day AS a LEFT JOIN (SELECT DISTINCT dt, user_id FROM sub_member_day) AS m ON a.dt = m.dt AND a.user_id = m.user_id LEFT JOIN (SELECT DISTINCT dt, user_id FROM iap_paid_member_day) AS p ON a.dt = p.dt AND a.user_id = p.user_id LEFT JOIN (SELECT DISTINCT dt, user_id FROM sub_order_user_day) AS s ON a.dt "
+    },
+    {
+      "cte_name": "user_cnt_day",
+      "sources": [
+        {
+          "table": "dau_user_flag",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "has_sub_member",
+            "has_iap_paid",
+            "has_sub_order",
+            "has_iap_order",
+            "has_pay_order",
+            "has_pay_user"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COUNT(1) AS dau, SUM(has_sub_member) AS sub_user_cnt /* 在期订阅DAU */, SUM(has_iap_paid) AS iap_user_cnt /* 历史有内购充值DAU（新口径） */, SUM(CASE WHEN has_pay_user = 1 OR has_pay_order = 1 THEN 1 ELSE 0 END) AS pay_user_cnt /* 付费DAU并集（新旧口径并集） */, SUM(has_sub_order) AS sub_order_user_cnt /* 当天订阅下单DAU（旧口径） */, SUM(has_iap_order) AS iap_order_user_cnt /* 当天内购下单DAU（旧口径） */, SUM(has_pay_order) AS pay_order_user_cnt /* 当天任意付费下单DAU（旧口径） */, SUM(CASE WHEN has_sub_member = 0 AND has_iap_paid = 0 AND has_pay_order = 0 THEN 1 ELSE 0 END) AS free_user_cnt FROM dau_user_flag GROUP BY dt"
+    },
+    {
+      "cte_name": "sub_rev_day",
+      "sources": [
+        {
+          "table": "sub_order_user_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "sub_revenue"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, SUM(sub_revenue) AS sub_revenue FROM sub_order_user_day GROUP BY dt"
+    },
+    {
+      "cte_name": "iap_rev_day",
+      "sources": [
+        {
+          "table": "iap_order_user_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "iap_revenue"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, SUM(iap_revenue) AS iap_revenue FROM iap_order_user_day GROUP BY dt"
+    },
+    {
+      "cte_name": "free_rev_day",
+      "sources": [
+        {
+          "table": "dau_user_flag",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t.has_sub_member = 0 AND t.has_iap_paid = 0 AND t.has_pay_order = 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "has_pay_order",
+            "has_sub_member",
+            "has_iap_paid"
+          ]
+        },
+        {
+          "table": "ad_user_day",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t.has_sub_member = 0 AND t.has_iap_paid = 0 AND t.has_pay_order = 0",
+          "on_condition": "",
+          "fields_used": [
+            "ad_revenue",
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT t.dt, SUM(COALESCE(a.ad_revenue, 0)) AS free_revenue FROM dau_user_flag AS t LEFT JOIN ad_user_day AS a ON t.dt = a.dt AND t.user_id = a.user_id WHERE t.has_sub_member = 0 AND t.has_iap_paid = 0 AND t.has_pay_order = 0 GROUP BY t.dt"
+    },
+    {
+      "cte_name": "all_day",
+      "sources": [
+        {
+          "table": "free_rev_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt"
+          ]
+        },
+        {
+          "table": "iap_rev_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt"
+          ]
+        },
+        {
+          "table": "user_cnt_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt"
+          ]
+        },
+        {
+          "table": "sub_rev_day",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt FROM user_cnt_day UNION SELECT dt FROM sub_rev_day UNION SELECT dt FROM iap_rev_day UNION SELECT dt FROM free_rev_day"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "all_day",
+        "alias": "d",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "user_cnt_day",
+        "alias": "u",
+        "join_type": "LEFT",
+        "on_condition": "d.dt = u.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "sub_rev_day",
+        "alias": "s",
+        "join_type": "LEFT",
+        "on_condition": "d.dt = s.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "iap_rev_day",
+        "alias": "i",
+        "join_type": "LEFT",
+        "on_condition": "d.dt = i.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "free_rev_day",
+        "alias": "f",
+        "join_type": "LEFT",
+        "on_condition": "d.dt = f.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "d": [
+        "dt"
+      ],
+      "u": [
+        "dau",
+        "sub_user_cnt",
+        "iap_user_cnt",
+        "pay_user_cnt",
+        "sub_order_user_cnt",
+        "iap_order_user_cnt",
+        "pay_order_user_cnt",
+        "free_user_cnt",
+        "dt"
+      ],
+      "s": [
+        "sub_revenue",
+        "dt",
+        "user_id",
+        "pay_amt",
+        "start_time",
+        "end_time",
+        "status"
+      ],
+      "i": [
+        "iap_revenue",
+        "dt",
+        "user_id"
+      ],
+      "f": [
+        "free_revenue",
+        "dt"
+      ],
+      "a": [
+        "dt",
+        "user_id",
+        "ad_revenue"
+      ],
+      "t": [
+        "dt",
+        "user_id",
+        "has_pay_order",
+        "has_sub_member",
+        "has_iap_paid"
+      ],
+      "o": [
+        "dt",
+        "user_id",
+        "pay_amt",
+        "order_status"
+      ],
+      "r": [
+        "dt",
+        "user_id",
+        "ecpm"
+      ],
+      "p": [
+        "start_dt",
+        "end_dt",
+        "user_id",
+        "first_iap_dt",
+        "dt"
+      ],
+      "v": [
+        "user_id",
+        "start_dt",
+        "end_dt"
+      ],
+      "m": [
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "d.dt",
+        "expression": "d.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "dau",
+        "expression": "COALESCE(u.dau, 0) AS dau",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_user_cnt",
+        "expression": "COALESCE(u.sub_user_cnt, 0) AS sub_user_cnt /* 在期订阅DAU（新口径） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_user_cnt",
+        "expression": "COALESCE(u.iap_user_cnt, 0) AS iap_user_cnt /* 历史有内购充值DAU（新口径） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_user_cnt",
+        "expression": "COALESCE(u.pay_user_cnt, 0) AS pay_user_cnt /* 付费DAU并集（新旧口径并集） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_order_user_cnt",
+        "expression": "COALESCE(u.sub_order_user_cnt, 0) AS sub_order_user_cnt /* 当天订阅下单DAU（旧口径） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_order_user_cnt",
+        "expression": "COALESCE(u.iap_order_user_cnt, 0) AS iap_order_user_cnt /* 当天内购下单DAU（旧口径） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_order_user_cnt",
+        "expression": "COALESCE(u.pay_order_user_cnt, 0) AS pay_order_user_cnt /* 当天任意付费下单DAU（旧口径） */",
+        "is_aggregate": false
+      },
+      {
+        "name": "free_user_cnt",
+        "expression": "COALESCE(u.free_user_cnt, 0) AS free_user_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_revenue",
+        "expression": "COALESCE(s.sub_revenue, 0) AS sub_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_revenue",
+        "expression": "COALESCE(i.iap_revenue, 0) AS iap_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "free_revenue",
+        "expression": "COALESCE(f.free_revenue, 0) AS free_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_share",
+        "expression": "COALESCE(u.sub_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS sub_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_share",
+        "expression": "COALESCE(u.iap_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS iap_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_share",
+        "expression": "COALESCE(u.pay_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS pay_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_order_share",
+        "expression": "COALESCE(u.iap_order_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS iap_order_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_order_share",
+        "expression": "COALESCE(u.pay_order_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS pay_order_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "free_share",
+        "expression": "COALESCE(u.free_user_cnt, 0) / CASE WHEN COALESCE(u.dau, 0) = 0 THEN NULL ELSE COALESCE(u.dau, 0) END AS free_share",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_arpu",
+        "expression": "COALESCE(s.sub_revenue, 0) / CASE WHEN COALESCE(u.sub_user_cnt, 0) = 0 THEN NULL ELSE COALESCE(u.sub_user_cnt, 0) END AS sub_arpu",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_arppu_order",
+        "expression": "COALESCE(s.sub_revenue, 0) / CASE WHEN COALESCE(u.sub_order_user_cnt, 0) = 0 THEN NULL ELSE COALESCE(u.sub_order_user_cnt, 0) END AS sub_arppu_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_arpu",
+        "expression": "COALESCE(i.iap_revenue, 0) / CASE WHEN COALESCE(u.iap_user_cnt, 0) = 0 THEN NULL ELSE COALESCE(u.iap_user_cnt, 0) END AS iap_arpu",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_arppu_order",
+        "expression": "COALESCE(i.iap_revenue, 0) / CASE WHEN COALESCE(u.iap_order_user_cnt, 0) = 0 THEN NULL ELSE COALESCE(u.iap_order_user_cnt, 0) END AS iap_arppu_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "free_arpu",
+        "expression": "COALESCE(f.free_revenue, 0) / CASE WHEN COALESCE(u.free_user_cnt, 0) = 0 THEN NULL ELSE COALESCE(u.free_user_cnt, 0) END AS free_arpu",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_user_wide_active_1d",
+    "params",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwd.dwd_trade_subscription_user_view",
+    "active_user_day",
+    "sub_valid_span",
+    "iap_first_pay_user",
+    "sub_member_day",
+    "iap_paid_member_day",
+    "sub_order_user_day",
+    "iap_order_user_day",
+    "dau_user_flag",
+    "ad_user_day",
+    "free_rev_day",
+    "iap_rev_day",
+    "user_cnt_day",
+    "sub_rev_day",
+    "all_day"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "163": "在期订阅DAU",
+    "164": "历史有内购充值DAU（新口径）",
+    "165": "付费DAU并集（新旧口径并集）",
+    "166": "当天订阅下单DAU（旧口径）",
+    "167": "当天内购下单DAU（旧口径）",
+    "168": "当天任意付费下单DAU（旧口径）",
+    "220": "在期订阅DAU（新口径）",
+    "221": "历史有内购充值DAU（新口径）",
+    "222": "付费DAU并集（新旧口径并集）",
+    "223": "当天订阅下单DAU（旧口径）",
+    "224": "当天内购下单DAU（旧口径）",
+    "225": "当天任意付费下单DAU（旧口径）"
+  },
+  "business_enrichment": {
+    "summary": "统计Phoenix项目每日活跃用户数及各变现渠道的ARPU表现。",
+    "use_case": "供产品和运营团队监控大盘活跃度及商业化变现效率，评估订阅、内购及广告的综合收益表现。",
+    "metric_meanings": {
+      "dau": "每日活跃用户总数（排除空用户ID）",
+      "sub_revenue": "每日有效订阅产生的总收入",
+      "iap_revenue": "每日成功的内购订单总收入",
+      "ad_revenue": "每日有效广告展示产生的总收入",
+      "arpu": "每日总收入除以当日活跃用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "WHERE s.status IN (1, 2, 5)",
+        "meaning": "筛选状态为成功或有效的订阅记录"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE o.order_status IN (2, 5)",
+        "meaning": "筛选状态为成功的内购订单"
+      },
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "WHERE r.ecpm > 0",
+        "meaning": "筛选产生实际收益的有效广告展示"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_user_wide_active_1d": "提供每日活跃用户基础大盘数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅行为及对应收入数据",
+      "dwm.dwm_trade_user_order_1d": "提供用户内购订单及对应收入数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户观看广告产生的收益数据"
+    }
+  }
+}

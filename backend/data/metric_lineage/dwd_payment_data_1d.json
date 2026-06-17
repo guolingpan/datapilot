@@ -1,0 +1,180 @@
+{
+  "file": "dwd/dwd_payment_data_1d.sql",
+  "target_table": "dwd.dwd_payment_data_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t7)",
+        "alias": "t7",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT hi_ad_match.campaign_id AS campaign_id, '${date_var}' AS dt, hi_user.country_code AS country_code, SUM(dollar) AS all_pay /* 总支付金额 */, SUM(order_dollar) AS all_order /* 总充值金额 */, SUM(subscription_dollar) AS all_subscription /* 总订阅金额 */, SUM(CASE WHEN CAST(CAST(hi_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' AS DATE) = CAST(t.pay_time AS DATE) THEN t.dollar ELSE 0 END) AS new_user_pay /* 新用户支付金额 */, SUM(CASE WHEN CAST(CAST(hi_user.create_time AS TIMESTAMPNT"
+      }
+    ],
+    "fields_used": {
+      "hi_ad_match": [
+        "campaign_id",
+        "user_id",
+        "is_stat_report"
+      ],
+      "hi_user": [
+        "country_code",
+        "user_id",
+        "device_code",
+        "id",
+        "create_time"
+      ],
+      "t": [
+        "subscription_net",
+        "user_id",
+        "order_user_id",
+        "subscription_user_id",
+        "dollar",
+        "order_dollar",
+        "subscription_dollar",
+        "pay_time"
+      ],
+      "hi_white_device": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "campaign_id",
+      "dt",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_pay)",
+        "expression": "SUM(all_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_order)",
+        "expression": "SUM(all_order)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_subscription)",
+        "expression": "SUM(all_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay)",
+        "expression": "SUM(new_user_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order)",
+        "expression": "SUM(new_user_order)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription)",
+        "expression": "SUM(new_user_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(pay_user_count)",
+        "expression": "SUM(pay_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(order_user_count)",
+        "expression": "SUM(order_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_user_count)",
+        "expression": "SUM(subscription_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay_count)",
+        "expression": "SUM(new_user_pay_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order_count)",
+        "expression": "SUM(new_user_order_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_count)",
+        "expression": "SUM(new_user_subscription_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_subscription_net)",
+        "expression": "SUM(all_subscription_net)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_net)",
+        "expression": "SUM(new_user_subscription_net)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "drop table if exists dwd.dwd_payment_data_1d;",
+    "48": "总支付金额",
+    "49": "总充值金额",
+    "50": "总订阅金额",
+    "51": "新用户支付金额",
+    "52": "新用户充值金额",
+    "53": "新用户订阅金额",
+    "54": "支付用户数",
+    "55": "充值用户数",
+    "56": "订阅用户数",
+    "57": "支付新用户数",
+    "58": "充值新用户数",
+    "59": "订阅新用户数",
+    "60": "扣通道费后总订阅金额",
+    "61": "扣通道费后新用户订阅金额"
+  },
+  "business_enrichment": {
+    "summary": "每日按广告活动和国家统计的支付、订单与订阅明细数据。",
+    "use_case": "市场投放与商业化团队用于评估各广告活动在不同国家的ROI、新客转化及整体营收表现。",
+    "metric_meanings": {
+      "SUM(all_pay)": "每日总支付金额或次数汇总",
+      "SUM(all_order)": "每日总订单金额或次数汇总",
+      "SUM(all_subscription)": "每日总订阅金额或次数汇总",
+      "SUM(new_user_pay)": "每日新用户产生的总支付金额或次数",
+      "SUM(new_user_order)": "每日新用户产生的总订单金额或次数",
+      "SUM(new_user_subscription)": "每日新用户产生的总订阅金额或次数",
+      "SUM(pay_user_count)": "每日发生支付行为的去重用户总数",
+      "SUM(order_user_count)": "每日发生下单行为的去重用户总数",
+      "SUM(subscription_user_count)": "每日发生订阅行为的去重用户总数",
+      "SUM(new_user_pay_count)": "每日发生支付行为的新用户总数",
+      "SUM(new_user_order_count)": "每日发生下单行为的新用户总数",
+      "SUM(new_user_subscription_count)": "每日发生订阅行为的新用户总数",
+      "SUM(all_subscription_net)": "每日总净订阅金额（通常扣除退款）",
+      "SUM(new_user_subscription_net)": "每日新用户净订阅金额（通常扣除退款）"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

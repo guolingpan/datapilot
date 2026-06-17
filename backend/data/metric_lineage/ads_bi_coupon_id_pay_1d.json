@@ -1,0 +1,348 @@
+{
+  "file": "ads/ads_bi_coupon_id_pay_1d.sql",
+  "target_table": "ads.ads_bi_coupon_id_pay_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "coupon_show",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all') AND a.dt = '${date_var}' AND GET_JSON_OBJECT(event_extra, '$.coupon_id') <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "app_language",
+            "platform",
+            "event_extra",
+            "user_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all') AND a.dt = '${date_var}' AND GET_JSON_OBJECT(event_extra, '$.coupon_id') <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "user_id",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.country_code, a.app_language, a.platform, CASE WHEN b.dt = a.dt THEN '新用户' ELSE '老用户' END AS user_type, GET_JSON_OBJECT(event_extra, '$.coupon_id') AS coupon_id, BITMAP_AGG(CASE WHEN event_name = 'bf_act_entry_show_all' THEN a.user_id ELSE NULL END) AS show_uv, COUNT(CASE WHEN event_name = 'bf_act_entry_show_all' THEN a.user_id ELSE NULL END) AS show_pv, BITMAP_AGG(CASE WHEN event_name = 'bf_act_entry_click_all' THEN a.user_id ELSE NULL END) AS click_uv, COUNT(CASE WHEN event_name = 'bf_act_entry_click_all' THEN a.user_id ELSE NULL END) AS click_pv FROM dwd.dwd_flow_app_event_all_view AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all') AND a.dt = '${date_var}' AND GET_JSON_OBJECT(event"
+    },
+    {
+      "cte_name": "order_create",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name = 'order_show' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "app_language",
+            "platform",
+            "event_extra",
+            "user_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name = 'order_show' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "user_id",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.country_code, a.app_language, a.platform, CASE WHEN b.dt = a.dt THEN '新用户' ELSE '老用户' END AS user_type, GET_JSON_OBJECT(event_extra, '$.coupon_id') AS coupon_id, BITMAP_AGG(a.user_id) AS order_uv, COUNT(1) AS order_cnt FROM dwd.dwd_flow_app_event_all_view AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE event_name = 'order_show' AND a.dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6"
+    },
+    {
+      "cte_name": "pay_user",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.is_test = '2' AND a.status IN ('1', '2', '5') AND CAST(a.create_time AS DATE) >= '${date_var}' AND CAST(a.create_time AS DATE) <= '${date_var}' AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_id",
+            "real_dollar",
+            "create_time",
+            "is_test",
+            "status"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.is_test = '2' AND a.status IN ('1', '2', '5') AND CAST(a.create_time AS DATE) >= '${date_var}' AND CAST(a.create_time AS DATE) <= '${date_var}' AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "real_dollar",
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.country_code, a.app_language, a.platform, CASE WHEN b.dt = a.dt THEN '新用户' ELSE '老用户' END AS user_type, a.coupon_id, COUNT(1) AS pay_cnt, BITMAP_AGG(a.user_id) AS pay_unt, SUM(real_dollar) AS amount FROM dwd.dwd_trade_subscription_user_view AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.is_test = '2' AND a.status IN ('1', '2', '5') AND CAST(a.create_time AS DATE) >= '${date_var}' AND CAST(a.create_time AS DATE) <= '${date_var}' AND a.coupon_id > 0 GROUP BY 1, 2, 3, 4, 5, 6"
+    },
+    {
+      "cte_name": "temp",
+      "sources": [
+        {
+          "table": "coupon_show",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "show_uv",
+            "show_pv",
+            "click_uv",
+            "click_pv",
+            "id",
+            "coupon_name",
+            "dt"
+          ]
+        },
+        {
+          "table": "order_create",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "order_uv",
+            "order_cnt",
+            "id",
+            "coupon_name",
+            "dt"
+          ]
+        },
+        {
+          "table": "pay_user",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "pay_unt",
+            "pay_cnt",
+            "amount",
+            "id",
+            "coupon_name",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_coupon_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "coupon_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.country_code, b.country_code, c.country_code, '') AS country_code, COALESCE(a.app_language, b.app_language, c.app_language, '') AS app_language, COALESCE(a.platform, b.platform, c.platform, '') AS platform, COALESCE(a.coupon_id, b.coupon_id, c.coupon_id, '') AS coupon_id, COALESCE(a.user_type, b.user_type, c.user_type, '') AS user_type, d.coupon_name, BITMAP_UNION(a.show_uv) AS show_uv, MAX(a.show_pv) AS show_pv, BITMAP_UNION(a.click_uv) AS click_uv, MAX(a.click_pv) AS click_pv, BITMAP_UNION(b.order_uv) AS order_uv, MAX(b.order_cnt) AS order_cnt, BITMAP_UNION(c.pay_unt) AS pay_unt, MAX(c.pay_cnt) AS pay_cnt, MAX(c.amount) AS amount FROM coupon_show AS a FULL JOIN order_create AS b ON a.dt = b.dt AND a.country_code = b.country_code AND a.app_language = b.app_language AND a"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "temp",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_coupon_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.coupon_id = b.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "*",
+        "coupon_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_type",
+        "dt",
+        "user_id",
+        "show_uv",
+        "show_pv",
+        "click_uv",
+        "click_pv",
+        "create_time",
+        "is_test",
+        "status"
+      ],
+      "b": [
+        "coupon_type",
+        "id",
+        "user_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "coupon_id",
+        "user_type",
+        "order_uv",
+        "order_cnt",
+        "dt"
+      ],
+      "d": [
+        "coupon_name",
+        "id"
+      ],
+      "c": [
+        "country_code",
+        "app_language",
+        "platform",
+        "coupon_id",
+        "user_type",
+        "pay_unt",
+        "pay_cnt",
+        "amount",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.country_code, a.app_language, a.platform, a.coupon_id, a.user_type)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.*",
+        "expression": "a.*",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.coupon_type",
+        "expression": "b.coupon_type",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dim.dim_user_account_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "coupon_show",
+    "order_create",
+    "pay_user",
+    "dim.dim_mg_coupon_view",
+    "temp"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各优惠券每日曝光、点击、下单及支付转化，评估发券效果。",
+    "use_case": "运营和营销人员使用。通过分析优惠券核销率和带来的实际收入，优化发券策略与预算分配。",
+    "metric_meanings": {
+      "show_cnt": "优惠券活动入口的曝光次数",
+      "click_cnt": "优惠券活动入口的点击次数",
+      "order_cnt": "领券后的订单曝光（下单）次数",
+      "pay_user_cnt": "使用优惠券并成功支付的订阅人数",
+      "pay_amount": "使用优惠券支付的实际金额（美元）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all')",
+        "meaning": "筛选优惠券活动的曝光与点击事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "GET_JSON_OBJECT(event_extra, '$.coupon_id') <> ''",
+        "meaning": "确保事件中包含有效的优惠券ID"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name = 'order_show'",
+        "meaning": "筛选订单曝光（即下单）事件"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.is_test = '2'",
+        "meaning": "排除测试订单，仅保留真实用户"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.status IN ('1', '2', '5')",
+        "meaning": "筛选支付成功或生效中的订阅订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.coupon_id > 0",
+        "meaning": "筛选实际使用了优惠券的订单"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App内曝光、点击及下单行为数据",
+      "dim.dim_user_account_view": "提供用户账户基础信息用于关联",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅支付明细及实际支付金额",
+      "dim.dim_mg_coupon_view": "提供优惠券的维度属性信息"
+    }
+  }
+}

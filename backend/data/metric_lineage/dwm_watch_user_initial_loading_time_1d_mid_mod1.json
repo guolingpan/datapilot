@@ -1,0 +1,147 @@
+{
+  "file": "dwm/dwm_watch_user_initial_loading_time_1d_mid_mod1.sql",
+  "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_mid_mod1",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.platform, a.event_name, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = 'initial_loading_time' AND PMOD(user_id, 4) = 1 QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_id",
+        "server_time",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_name",
+        "event_extra"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id_mod",
+        "expression": "PMOD(a.user_id, 4) AS user_id_mod",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_id",
+        "expression": "a.event_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "time",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.time') AS INT) AS time",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_direction",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.play_direction') AS TEXT) AS play_direction",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.scene') AS TEXT) AS scene",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "7": "表达式分区建表才支持 这种写法---",
+    "31": "数据上报时间",
+    "36": "事件id相同的数据保留当天上报的最后一条 数据去重的排序"
+  },
+  "business_enrichment": {
+    "summary": "统计App用户初始加载时间的每日汇总中间表（分片1）。",
+    "use_case": "客户端性能优化团队使用，用于监控App启动或视频初始加载的性能表现，评估加载速度优化效果。",
+    "metric_meanings": {
+      "initial_loading_time": "用户初始加载耗时，按事件ID去重后的有效值"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name = 'initial_loading_time'",
+        "meaning": "仅筛选初始加载事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "PMOD(user_id, 4) = 1",
+        "meaning": "按用户ID分片(取分片1)以优化计算"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name",
+        "meaning": "按事件ID去重，保证数据唯一性"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端埋点事件的底层明细数据"
+    }
+  }
+}

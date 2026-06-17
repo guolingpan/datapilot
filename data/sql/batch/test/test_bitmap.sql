@@ -1,0 +1,1 @@
+insert overwrite table test.test_bitmap partition(dt='${date_var}') select 1,default.bitmap_from_string('1,2');

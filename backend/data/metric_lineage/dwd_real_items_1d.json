@@ -1,0 +1,103 @@
+{
+  "file": "dwd/dwd_real_items_1d.sql",
+  "target_table": "dwd.dwd_real_items_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT SUM(hel.dollar) AS invest_ad_income, hel.ad_unit_id AS ad_unit_id, COALESCE(hu.country_code, '') AS country_code FROM (SELECT DISTINCT (event_id) AS id, GET_JSON_DOUBLE(event_extra, 'ecpm') AS dollar, GET_JSON_STRING(event_extra, 'ad_unit_id') AS ad_unit_id, uid FROM src.src_app_event_all AS final WHERE event_name = 'ad_impressions' AND day = '${date_var}' AND GET_JSON_DOUBLE(event_extra, 'ecpm') > 0) AS hel LEFT JOIN (SELECT id AS uid, COALESCE(user_id, 0) AS user_id, country_code FROM o"
+      },
+      {
+        "table": "(subquery:t2)",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.country_code = t2.country AND t1.ad_unit_id = t2.ad_unit",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT SUM(COALESCE(estimated_earnings, 0)) AS estimatedEarnings, country, ad_unit FROM ods.ods_mg_admob_income WHERE stat_date = '${date_var}' GROUP BY country, ad_unit"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "ad_unit_id",
+        "country_code"
+      ],
+      "t2": [
+        "country",
+        "ad_unit"
+      ],
+      "hel": [
+        "ad_unit_id",
+        "dollar",
+        "uid"
+      ],
+      "hu": [
+        "country_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "ad_unit_id",
+        "expression": "t1.ad_unit_id AS ad_unit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "t1.country_code AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "real_items",
+        "expression": "COALESCE(estimatedEarnings / NULLIF(invest_ad_income, 0), 1) AS real_items",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "drop table if exists dwd.dwd_real_items_1d;",
+    "5": "CREATE TABLE dwd.dwd_real_items_1d (",
+    "6": "ad_unit_id string,",
+    "7": "dt date,",
+    "8": "country_code string,",
+    "9": "real_items DECIMAL(20,5)",
+    "10": ")",
+    "11": "PARTITION BY date_trunc('day', dt)",
+    "12": "DISTRIBUTED BY HASH (country_code)",
+    "13": "PROPERTIES (",
+    "14": "\"enable_persistent_index\" = \"true\"",
+    "15": ");"
+  },
+  "business_enrichment": {
+    "summary": "每日真实有效广告曝光与收益明细表，用于商业化变现分析。",
+    "use_case": "商业化团队及数据分析师使用，用于追踪单用户或国家的广告变现效率，辅助ROI计算与投放策略优化。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "src.src_app_event_all",
+        "condition": "event_name = 'ad_impressions' AND GET_JSON_DOUBLE(event_extra, 'ecpm') > 0",
+        "meaning": "筛选产生实际价值(eCPM>0)的广告曝光"
+      }
+    ],
+    "source_roles": {
+      "src.src_app_event_all": "提供App端广告曝光行为明细及预估收益",
+      "o": "提供设备与用户的映射关系及国家等属性",
+      "ods.ods_mg_admob_income": "提供AdMob渠道的实际广告收益数据"
+    }
+  }
+}

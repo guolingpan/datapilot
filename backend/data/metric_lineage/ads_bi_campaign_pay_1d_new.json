@@ -1,0 +1,679 @@
+{
+  "file": "ads/ads_bi_campaign_pay_1d_new.sql",
+  "target_table": "ads.ads_bi_campaign_pay_1d_new",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "campaign_match",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "id",
+            "user_id",
+            "utm_source",
+            "create_time",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dim.dim_bs_promotion_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id",
+            "team_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_distribution_team_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "return_cycle",
+            "team_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT * FROM (SELECT a.dt, a.id, a.user_id, a.utm_source, a.create_time, a.campaign_id, LEAD(a.create_time, 1, '9999-12-31 23:59:59') OVER (PARTITION BY a.user_id ORDER BY a.create_time) AS create_time2, ROW_NUMBER() OVER (PARTITION BY a.user_id ORDER BY a.create_time) AS campaign_rnk, c.return_cycle FROM dwd.dwd_ad_bs_ad_match_view AS a LEFT JOIN dim.dim_bs_promotion_view AS b ON a.campaign_id = b.campaign_id LEFT JOIN dim.dim_mg_distribution_team_view AS c ON b.team_id = c.team_id WHERE dt <= '${date_var}') AS t WHERE campaign_rnk = 1 AND LOWER(utm_source) = 'cps'"
+    },
+    {
+      "cte_name": "order_tb",
+      "sources": [
+        {
+          "table": "campaign_match",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND TIMESTAMPDIFF(a.pay_time, b.create_time, SECOND) BETWEEN 0 AND 3600 * 24 * b.return_cycle",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "create_time2",
+            "dt",
+            "user_id",
+            "dollar",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "ad_match_id",
+            "pay_time",
+            "create_time",
+            "return_cycle",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status = 2",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "dollar",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "ad_match_id",
+            "pay_time",
+            "order_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(a.dollar) AS campaign_order, SUM(CASE WHEN a.dt = b.dt THEN a.dollar ELSE 0 END) AS new_user_order, BITMAP_AGG(CASE WHEN a.dt = b.dt THEN a.user_id ELSE 0 END) AS new_order_unt FROM (SELECT dt, user_id, dollar, country_code, campaign_id, platform, ad_match_id, pay_time FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status = 2 UNION ALL SELECT w1.dt, NULL AS user_id, w1.dollar, w2.country_code, w2.campaign_id, w2.platform, w2.ad_match_id, w2.pay_time FROM dwd.dwd_trade_bs_order_view AS w1 LEFT JOIN (SELECT * FROM dwd.dwd_trade_bs_order_view WHERE order_status = 2) AS w2 ON REPLACE(w1.order_no, '-refund', '') = w2.order_no WHERE "
+    },
+    {
+      "cte_name": "subscription",
+      "sources": [
+        {
+          "table": "campaign_match",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND TIMESTAMPDIFF(a.pay_time, b.create_time, SECOND) BETWEEN 0 AND 3600 * 24 * b.return_cycle",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "create_time2",
+            "dt",
+            "user_id",
+            "real_dollar",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "ad_match_id",
+            "pay_time",
+            "create_time",
+            "return_cycle",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "real_dollar",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "ad_match_id",
+            "pay_time",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(a.real_dollar) AS campaign_subscription, SUM(CASE WHEN a.dt = b.dt THEN a.real_dollar ELSE 0 END) AS new_user_subscription, BITMAP_AGG(CASE WHEN a.dt = b.dt THEN a.user_id ELSE 0 END) AS new_subscription_unt FROM (SELECT dt, user_id, real_dollar, country_code, campaign_id, platform, ad_match_id, pay_time FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 2) UNION ALL SELECT w1.dt, NULL AS user_id, w1.real_dollar, w2.country_code, w2.campaign_id, w2.platform, w2.ad_match_id, w2.pay_time FROM dwd.dwd_trade_subscription_user_view AS w1 LEFT JOIN (SELECT * FROM dwd.dwd_trade_subscription_user_view WHERE status IN (1, 2"
+    },
+    {
+      "cte_name": "ad",
+      "sources": [
+        {
+          "table": "campaign_match",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TIMESTAMPDIFF(a.server_time, b.create_time, SECOND) BETWEEN 0 AND 3600 * 24 * b.return_cycle",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id",
+            "dollar_fix",
+            "user_id",
+            "create_time",
+            "create_time2",
+            "return_cycle",
+            "dt",
+            "ecpm",
+            "rnk",
+            "app_version",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "air",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TIMESTAMPDIFF(a.server_time, b.create_time, SECOND) BETWEEN 0 AND 3600 * 24 * b.return_cycle",
+          "on_condition": "",
+          "fields_used": [
+            "dollar_fix",
+            "ad_unit",
+            "rate",
+            "dt",
+            "ecpm",
+            "rnk",
+            "country_code",
+            "app_version",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'ad_revenue'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "dt",
+            "event_id",
+            "event_name",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(a.country_code, '') AS country_code, COALESCE(b.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(COALESCE(dollar_fix * air.rate, dollar_fix)) AS campaign_ad_amt_fix, SUM(CASE WHEN a.dt = b.dt THEN COALESCE(dollar_fix * air.rate, dollar_fix) ELSE 0 END) AS new_ad_income_fix FROM (SELECT *, CASE WHEN app_version IN ('1.0.9', '1.1.0') THEN ecpm / NULLIF(1000000, 0) ELSE ecpm END AS dollar_fix FROM (SELECT *, GET_JSON_OBJECT(event_extra, '$.ecpm') AS ecpm, GET_JSON_OBJECT(event_extra, '$.ad_unit_id') AS ad_unit_id, ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) AS rnk FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = 'ad_revenue') AS t WHERE rnk = 1) AS a JOIN campa"
+    },
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_order_subscrible_ad_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "all_income_fix_amt",
+            "order_amt",
+            "subscription_amt",
+            "ad_amt_fix"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "all_income_fix_amt",
+            "order_amt",
+            "subscription_amt",
+            "ad_amt_fix",
+            "campaign_id",
+            "channel"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(all_income_fix_amt) AS all_income_fix, SUM(order_amt) AS all_order, SUM(subscription_amt) AS all_subscription, SUM(ad_amt_fix) AS all_ad_income_fix FROM ads.ads_wide_user_order_subscrible_ad_1d AS a LEFT JOIN dim.dim_mg_campaign_info_view AS b ON a.campaign_id = b.campaign_id WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps' GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "user",
+      "sources": [
+        {
+          "table": "campaign_match",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "user_id",
+            "country_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(UPPER(b.country_code), '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(b.platform, 0) AS platform, COUNT(DISTINCT a.user_id) AS new_user_count FROM campaign_match AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "refund",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps' AND order_status IN (4, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "pay_net_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps' AND order_status IN (4, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "order_status",
+            "channel"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps' AND status IN (4, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "campaign_id",
+            "platform",
+            "pay_net_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, country_code, campaign_id, platform, ABS(SUM(pay_net_amt)) AS all_refund_amt FROM (SELECT dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(a.pay_net_amt) AS pay_net_amt FROM dwm.dwm_trade_user_order_1d AS a LEFT JOIN dim.dim_mg_campaign_info_view AS b ON a.campaign_id = b.campaign_id WHERE dt = '${date_var}' AND LOWER(b.channel) = 'cps' AND order_status IN (4, 5) GROUP BY 1, 2, 3, 4 UNION ALL SELECT dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.platform, 0) AS platform, SUM(a.pay_net_amt) AS pay_net_amt FROM dwm.dwm_trade_user_subscribe_1d AS a LEFT JOIN dim.dim_mg_campaign_info_view AS b ON a.campaign_id = b.campaign_id WHERE dt = '${d"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_tb",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "subscription",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.dt = t2.dt AND t1.country_code = t2.country_code AND t1.campaign_id = t2.campaign_id AND t1.platform = t2.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ad",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.dt = t3.dt AND t1.country_code = t3.country_code AND t1.campaign_id = t3.campaign_id AND t1.platform = t3.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "pay",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.dt = t4.dt AND t1.country_code = t4.country_code AND t1.campaign_id = t4.campaign_id AND t1.platform = t4.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "user",
+        "alias": "t5",
+        "join_type": "LEFT",
+        "on_condition": "t1.dt = t5.dt AND t1.country_code = t5.country_code AND t1.campaign_id = t5.campaign_id AND t1.platform = t5.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "refund",
+        "alias": "t7",
+        "join_type": "LEFT",
+        "on_condition": "t1.dt = t7.dt AND t1.country_code = t7.country_code AND t1.campaign_id = t7.campaign_id AND t1.platform = t7.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "new_user_order",
+        "campaign_order",
+        "new_order_unt",
+        "dt"
+      ],
+      "t2": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "new_user_subscription",
+        "campaign_subscription",
+        "new_subscription_unt",
+        "dt"
+      ],
+      "t3": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "new_ad_income_fix",
+        "campaign_ad_amt_fix",
+        "dt"
+      ],
+      "t4": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "all_income_fix",
+        "all_order",
+        "all_subscription",
+        "all_ad_income_fix",
+        "dt"
+      ],
+      "t5": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "new_user_count",
+        "dt"
+      ],
+      "t7": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "all_refund_amt",
+        "dt"
+      ],
+      "a": [
+        "dt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "dollar",
+        "real_dollar",
+        "user_id",
+        "id",
+        "utm_source",
+        "create_time",
+        "ad_match_id",
+        "pay_time",
+        "server_time",
+        "ad_unit_id",
+        "pay_net_amt",
+        "event_id",
+        "event_name"
+      ],
+      "b": [
+        "campaign_id",
+        "platform",
+        "user_id",
+        "id",
+        "create_time2",
+        "create_time",
+        "return_cycle",
+        "country_code",
+        "dt",
+        "channel",
+        "team_id"
+      ],
+      "c": [
+        "return_cycle",
+        "team_id"
+      ],
+      "air": [
+        "ad_unit",
+        "rate",
+        "dt",
+        "country_code"
+      ],
+      "w1": [
+        "dt",
+        "dollar",
+        "real_dollar",
+        "order_no",
+        "order_status",
+        "status"
+      ],
+      "w2": [
+        "country_code",
+        "campaign_id",
+        "platform",
+        "ad_match_id",
+        "pay_time",
+        "order_no"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(t1.country_code, t2.country_code, t3.country_code, t4.country_code, t5.country_code, t7.country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "COALESCE(t1.campaign_id, t2.campaign_id, t3.campaign_id, t4.campaign_id, t5.campaign_id, t7.campaign_id, '') AS campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(t1.platform, t2.platform, t3.platform, t4.platform, t5.platform, t7.platform, 0) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_count",
+        "expression": "MAX(t5.new_user_count) AS new_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_pay_count",
+        "expression": "BITMAP_UNION_COUNT(BITMAP_OR(COALESCE(t1.new_order_unt, BITMAP_EMPTY()), COALESCE(t2.new_subscription_unt, BITMAP_EMPTY()))) AS new_user_pay_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_income_fix",
+        "expression": "COALESCE(MAX(t1.new_user_order), 0) + COALESCE(MAX(t2.new_user_subscription), 0) AS new_user_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_order",
+        "expression": "MAX(t1.new_user_order) AS new_user_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_subscription",
+        "expression": "MAX(t2.new_user_subscription) AS new_user_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_ad_income_fix",
+        "expression": "MAX(t3.new_ad_income_fix) AS new_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_refund_subscription",
+        "expression": "MAX(t7.all_refund_amt) AS new_user_refund_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "MAX(t4.all_income_fix) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_order",
+        "expression": "MAX(t4.all_order) AS all_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription",
+        "expression": "MAX(t4.all_subscription) AS all_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income_fix",
+        "expression": "MAX(t4.all_ad_income_fix) AS all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_all_income_fix",
+        "expression": "COALESCE(MAX(t1.campaign_order), 0) + COALESCE(MAX(t2.campaign_subscription), 0) AS campaign_all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_order",
+        "expression": "MAX(t1.campaign_order) AS campaign_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_subscription",
+        "expression": "MAX(t2.campaign_subscription) AS campaign_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_ad_amt_fix",
+        "expression": "MAX(t3.campaign_ad_amt_fix) AS campaign_ad_amt_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_bs_promotion_view",
+    "dim.dim_mg_distribution_team_view",
+    "campaign_match",
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dwd.dwd_flow_app_event_all_view",
+    "ads.ads_wide_user_order_subscrible_ad_1d",
+    "dim.dim_mg_campaign_info_view",
+    "dim.dim_user_account_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "order_tb",
+    "subscription",
+    "ad",
+    "pay",
+    "user",
+    "refund"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "每日广告投放计划（Campaign）维度的拉新、转化及收益ROI报表。",
+    "use_case": "市场投放与商业化团队使用，用于评估各广告计划的拉新成本、付费转化率及回本情况，优化投放策略。",
+    "metric_meanings": {
+      "new_user_count": "广告计划带来的新增用户总数",
+      "new_user_pay_count": "新增用户中产生订单或订阅的去重付费人数",
+      "new_user_income_fix": "新增用户带来的总收入（订单+订阅）",
+      "new_user_order": "新增用户带来的单次订单总收入",
+      "new_user_subscription": "新增用户带来的订阅总收入",
+      "new_ad_income_fix": "新增用户带来的广告变现总收入",
+      "new_user_refund_subscription": "新增用户的订阅退款总金额",
+      "all_income_fix": "该计划带来的整体总收入",
+      "all_order": "该计划带来的整体订单总收入",
+      "all_subscription": "该计划带来的整体订阅总收入"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status = 2",
+        "meaning": "仅统计支付成功的订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2)",
+        "meaning": "仅统计状态为有效的订阅记录"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name = 'ad_revenue'",
+        "meaning": "仅筛选广告变现收益事件"
+      },
+      {
+        "table": "ads.ads_wide_user_order_subscrible_ad_1d",
+        "condition": "LOWER(b.channel) = 'cps'",
+        "meaning": "仅统计CPS渠道的整体收益"
+      },
+      {
+        "table": "campaign_match",
+        "condition": "TIMESTAMPDIFF(a.pay_time, b.create_time, SECOND) BETWEEN 0 AND 3600 * 24 * b.return_cycle",
+        "meaning": "限制支付时间在团队设定的归因回本周期内"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告点击与用户的归因匹配明细",
+      "dim.dim_bs_promotion_view": "提供广告计划与推广团队的维度信息",
+      "dim.dim_mg_distribution_team_view": "提供推广团队的回本周期配置信息",
+      "dwd.dwd_trade_bs_order_view": "提供单次购买订单的交易明细",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅购买的交易明细",
+      "dwd.dwd_flow_app_event_all_view": "提供App内广告变现事件流水",
+      "ads.ads_wide_user_order_subscrible_ad_1d": "提供用户维度的整体收益汇总数据",
+      "dim.dim_user_account_view": "提供用户基础账户信息"
+    }
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "file": "ads/ads_wide_ad_metrics_v3_1d.sql",
+  "target_table": "PARTITION",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "ad_scene_mapping",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_placement_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "ad_placement",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "ad_placement",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_real_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "ad_placement",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT ad_placement, CASE WHEN ad_placement = 'app_open' THEN '开屏广告' WHEN ad_placement IN ('ads_unlock', 'daily_reward', 'check_in_double', 'continuous_ad_pop', 'continuous_ad_retention_pop', 'ads_retention_popup', 'unlock_choose_popup') THEN '激励广告' WHEN ad_placement IN ('exit_immersion_page', 'immersion_unlock_int', 'immersion_free_int') THEN '插页广告' WHEN ad_placement IN ('home_feed', 'list_feed', 'shorts_native') THEN '原生广告' ELSE '其他' END AS ad_scene_type FROM (SELECT ad_placement FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt = '${date_var}' UNION ALL SELECT ad_placement FROM dwm.dwm_ad_user_ad_real_impressions_1d WHERE dt = '${date_var}' UNION ALL SELECT ad_placement FROM dwm.dwm_ad_user_ad_placement_show_1d WHERE dt = '${date_var}') AS t GROUP BY 1"
+    },
+    {
+      "cte_name": "ad_fact_union",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_placement_show_1d",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_placement",
+            "show_cnt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "r",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE r.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_placement",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_real_impressions_1d",
+          "alias": "i",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE i.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_placement",
+            "show_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT r.dt, r.user_id, r.ad_placement, SUM(COALESCE(r.ecpm, 0)) AS ad_revenue, 0 AS impression_cnt, 0 AS placement_show_cnt, BITMAP_EMPTY() AS impression_user_bitmap, BITMAP_EMPTY() AS placement_show_user_bitmap FROM dwm.dwm_ad_user_ad_revenue_1d AS r WHERE r.dt = '${date_var}' GROUP BY r.dt, r.user_id, r.ad_placement UNION ALL SELECT i.dt, i.user_id, i.ad_placement, CAST(0 AS DECIMAL(20, 6)) AS ad_revenue, SUM(COALESCE(i.show_cnt, 0)) AS impression_cnt, 0 AS placement_show_cnt, TO_BITMAP(i.user_id) AS impression_user_bitmap, BITMAP_EMPTY() AS placement_show_user_bitmap FROM dwm.dwm_ad_user_ad_real_impressions_1d AS i WHERE i.dt = '${date_var}' GROUP BY i.dt, i.user_id, i.ad_placement UNION ALL SELECT p.dt, p.user_id, p.ad_placement, CAST(0 AS DECIMAL(20, 6)) AS ad_revenue, 0 AS impressio"
+    },
+    {
+      "cte_name": "active_users",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT user_id IS NULL AND event_name IN ('app_start', 'app_launch', 'Interactive')",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_name",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND NOT user_id IS NULL AND event_name IN ('app_start', 'app_launch', 'Interactive')"
+    },
+    {
+      "cte_name": "fact_users",
+      "sources": [
+        {
+          "table": "ad_fact_union",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT user_id FROM ad_fact_union WHERE NOT user_id IS NULL"
+    },
+    {
+      "cte_name": "base_user_ids",
+      "sources": [
+        {
+          "table": "active_users",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        },
+        {
+          "table": "fact_users",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id FROM active_users UNION SELECT user_id FROM fact_users"
+    },
+    {
+      "cte_name": "base_users_dedup",
+      "sources": [
+        {
+          "table": "base_user_ids",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        },
+        {
+          "table": "active_users",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT CAST('${date_var}' AS DATE) AS dt, t.user_id, CASE WHEN NOT a.user_id IS NULL THEN 1 ELSE 0 END AS is_active FROM base_user_ids AS t LEFT JOIN active_users AS a ON t.user_id = a.user_id"
+    },
+    {
+      "cte_name": "user_dim",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "match_id",
+            "country_code",
+            "platform",
+            "app_language",
+            "app_version",
+            "channel",
+            "short_play_code",
+            "short_play_name",
+            "campaign_id",
+            "campaign_name",
+            "optimizer_group_id",
+            "optimizer_group_name",
+            "optimizer",
+            "invest",
+            "reg_tm",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, match_id, country_code, platform, app_language, app_version, channel, short_play_code, short_play_name, campaign_id, campaign_name, optimizer_group_id, optimizer_group_name, optimizer, invest, reg_tm, first_attr_dt, CASE WHEN NOT reg_tm IS NULL AND NOT first_attr_dt IS NULL THEN GREATEST(CAST(reg_tm AS DATE), first_attr_dt) WHEN NOT reg_tm IS NULL THEN CAST(reg_tm AS DATE) ELSE first_attr_dt END AS ref_dt, COALESCE(user_id, match_id) AS uid_key FROM (SELECT user_id, match_id, country_code, platform, app_language, app_version, channel, short_play_code, short_play_name, campaign_id, campaign_name, optimizer_group_id, optimizer_group_name, optimizer, invest, reg_tm, dt AS first_attr_dt, ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id) ORDER BY dt ASC) AS rn FROM ads"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "base_users_dedup",
+        "alias": "b",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "user_dim",
+        "alias": "u",
+        "join_type": "LEFT",
+        "on_condition": "b.user_id = u.uid_key",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ad_scene_mapping",
+        "alias": "s",
+        "join_type": "CROSS",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ad_fact_union",
+        "alias": "f",
+        "join_type": "LEFT",
+        "on_condition": "b.dt = f.dt AND b.user_id = f.user_id AND s.ad_placement = f.ad_placement",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "dt",
+        "user_id",
+        "is_active"
+      ],
+      "s": [
+        "ad_scene_type",
+        "ad_placement"
+      ],
+      "u": [
+        "country_code",
+        "platform",
+        "app_language",
+        "app_version",
+        "channel",
+        "short_play_code",
+        "campaign_id",
+        "optimizer_group_id",
+        "optimizer",
+        "invest",
+        "short_play_name",
+        "campaign_name",
+        "optimizer_group_name",
+        "uid_key",
+        "ref_dt"
+      ],
+      "f": [
+        "impression_user_bitmap",
+        "placement_show_user_bitmap",
+        "ad_revenue",
+        "impression_cnt",
+        "placement_show_cnt",
+        "ad_placement",
+        "dt",
+        "user_id"
+      ],
+      "t": [
+        "user_id",
+        "rn"
+      ],
+      "p": [
+        "dt",
+        "user_id",
+        "ad_placement",
+        "show_cnt"
+      ],
+      "r": [
+        "dt",
+        "user_id",
+        "ad_placement",
+        "ecpm"
+      ],
+      "i": [
+        "dt",
+        "user_id",
+        "ad_placement",
+        "show_cnt"
+      ],
+      "a": [
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "output_metrics": [
+      {
+        "name": "b.dt",
+        "expression": "b.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "dim_hash",
+        "expression": "MD5(CONCAT_WS('|', CAST(b.dt AS VARCHAR), COALESCE(u.country_code, 'unknown'), COALESCE(u.platform, 'other'), COALESCE(u.app_language, 'unknown'), COALESCE(u.app_version, 'other'), COALESCE(u.channel,",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(u.country_code, 'unknown') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(u.platform, 'other') AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "COALESCE(u.app_language, 'unknown') AS app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "COALESCE(u.app_version, 'other') AS app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "channel",
+        "expression": "COALESCE(u.channel, 'unknown') AS channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "CASE WHEN u.ref_dt IS NULL THEN 'unknown' WHEN DATEDIFF(b.dt, u.ref_dt, DAY) = 0 THEN 'D0' WHEN DATEDIFF(b.dt, u.ref_dt, DAY) BETWEEN 1 AND 7 THEN 'D1-D7' ELSE 'D8+' END AS user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "COALESCE(u.short_play_code, 'unknown') AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "COALESCE(u.campaign_id, 'unknown') AS campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer_group_id",
+        "expression": "COALESCE(u.optimizer_group_id, -1) AS optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "optimizer",
+        "expression": "COALESCE(u.optimizer, 'unknown') AS optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "invest",
+        "expression": "COALESCE(u.invest, 'unknown') AS invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.ad_scene_type",
+        "expression": "s.ad_scene_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.ad_placement",
+        "expression": "s.ad_placement",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "MAX(u.short_play_name) AS short_play_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_name",
+        "expression": "MAX(u.campaign_name) AS campaign_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "optimizer_group_name",
+        "expression": "MAX(u.optimizer_group_name) AS optimizer_group_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_UNION(CASE WHEN b.is_active = 1 THEN TO_BITMAP(b.user_id) END) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_revenue",
+        "expression": "COALESCE(SUM(f.ad_revenue), 0) AS ad_revenue",
+        "is_aggregate": true
+      },
+      {
+        "name": "impression_cnt",
+        "expression": "COALESCE(SUM(f.impression_cnt), 0) AS impression_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "impression_uv",
+        "expression": "BITMAP_UNION_COUNT(f.impression_user_bitmap) AS impression_uv",
+        "is_aggregate": true
+      },
+      {
+        "name": "placement_show_cnt",
+        "expression": "COALESCE(SUM(f.placement_show_cnt), 0) AS placement_show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "placement_show_uv",
+        "expression": "BITMAP_UNION_COUNT(f.placement_show_user_bitmap) AS placement_show_uv",
+        "is_aggregate": true
+      },
+      {
+        "name": "impression_user_bitmap",
+        "expression": "BITMAP_UNION(f.impression_user_bitmap) AS impression_user_bitmap",
+        "is_aggregate": true
+      },
+      {
+        "name": "placement_show_user_bitmap",
+        "expression": "BITMAP_UNION(f.placement_show_user_bitmap) AS placement_show_user_bitmap",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_ad_user_ad_placement_show_1d",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwm.dwm_ad_user_ad_real_impressions_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "ad_fact_union",
+    "active_users",
+    "fact_users",
+    "base_user_ids",
+    "ads.ads_wide_user_create_v3_1d",
+    "base_users_dedup",
+    "user_dim",
+    "ad_scene_mapping"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "=====================================================",
+    "2": "ADS层：广告指标多维分析宽表 v3 - 日跑装载SQL（增量模式）",
+    "3": "表名：ads.ads_wide_ad_metrics_v3_1d",
+    "4": "执行方式：T+1分区增量写入，支持调度参数 ${date_var}",
+    "5": "=====================================================",
+    "7": "当日分区重跑（先删后插，等效 INSERT OVERWRITE PARTITION）",
+    "40": "=====================================================",
+    "41": "Step 1: 广告场景类型映射（静态映射）",
+    "42": "=====================================================",
+    "62": "=====================================================",
+    "63": "Step 2: 广告事实统一聚合（每张表仅扫描一次）",
+    "64": "=====================================================",
+    "101": "=====================================================",
+    "102": "Step 3: 当日用户集合 = 活跃 ∪ 广告事实（全量 user_id）",
+    "103": "说明：若仅从 ads_wide_user_create_v3_1d 圈人，会漏掉「未进归因宽表但当日活跃」的用户，DAU 会系统性偏少。",
+    "104": "维度仍 LEFT JOIN user_dim（来自 create 首次归因）；无归因行则走 COALESCE unknown。",
+    "105": "=====================================================",
+    "135": "=====================================================",
+    "136": "Step 4: 用户首次归因维度",
+    "137": "=====================================================",
+    "168": "=====================================================",
+    "169": "Step 5: 最终输出（一次性LEFT JOIN + 汇总）",
+    "170": "====================================================="
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧、广告计划及优化师维度的活跃用户与广告变现核心指标。",
+    "use_case": "优化师与商业化团队使用。用于评估各短剧和投放计划的广告变现效率，指导买量投放策略与广告位优化。",
+    "metric_meanings": {
+      "short_play_name": "用户归属的短剧名称",
+      "campaign_name": "用户来源的买量广告计划名称",
+      "optimizer_group_name": "负责投放的优化师团队名称",
+      "dau": "日活跃用户数（触发启动或互动事件的去重人数）",
+      "ad_revenue": "产生的广告总收入",
+      "impression_cnt": "广告真实曝光总次数",
+      "impression_uv": "产生广告真实曝光的去重人数",
+      "placement_show_cnt": "广告位展示总次数",
+      "placement_show_uv": "产生广告位展示的去重人数",
+      "impression_user_bitmap": "广告曝光用户集合（用于后续交叉去重分析）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "NOT user_id IS NULL AND event_name IN ('app_start', 'app_launch', 'Interactive')",
+        "meaning": "筛选真实触发App启动或互动的活跃用户"
+      },
+      {
+        "table": "ad_fact_union",
+        "condition": "WHERE NOT user_id IS NULL",
+        "meaning": "剔除无用户标识的异常广告数据"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_ad_user_ad_placement_show_1d": "提供用户维度的广告位展示明细数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户维度的广告变现收入明细数据",
+      "dwm.dwm_ad_user_ad_real_impressions_1d": "提供用户维度的广告真实曝光明细数据",
+      "dwm.dwm_user_wide_active_1d": "提供每日活跃用户基础盘数据",
+      "ads.ads_wide_user_create_v3_1d": "提供用户归属的短剧、计划等维度信息"
+    }
+  }
+}

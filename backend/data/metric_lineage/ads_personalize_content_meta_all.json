@@ -1,0 +1,152 @@
+{
+  "file": "ads/ads_personalize_content_meta_all.sql",
+  "target_table": "ads.ads_personalize_content_meta_all",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_personalize_content_meta_1d",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sex",
+        "expression": "sex",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_model",
+        "expression": "device_model",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_pay_user",
+        "expression": "is_pay_user",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscrible_type",
+        "expression": "subscrible_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscribe_end_tm",
+        "expression": "subscribe_end_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_online",
+        "expression": "is_online",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_short_play_code",
+        "expression": "campaign_short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "doudi_short_play_code",
+        "expression": "doudi_short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_total_cnt",
+        "expression": "pay_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_total_amt",
+        "expression": "pay_total_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "max_pay_amt",
+        "expression": "max_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_total_cnt",
+        "expression": "login_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_day_total_cnt",
+        "expression": "active_day_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_pay_amt",
+        "expression": "fst_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_pay_amt",
+        "expression": "lst_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_personalize_content_meta_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "提供个性化推荐内容元数据全量信息，用于内容画像与推荐分析。",
+    "use_case": "算法工程师和内容运营使用。用于评估推荐内容池质量、优化个性化分发策略及内容标签体系建设。",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_personalize_content_meta_1d": "提供每日更新的个性化内容元数据基础信息"
+    }
+  }
+}

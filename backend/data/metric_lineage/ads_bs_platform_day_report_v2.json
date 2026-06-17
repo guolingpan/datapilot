@@ -1,0 +1,688 @@
+{
+  "file": "ads/ads_bs_platform_day_report_v2.sql",
+  "target_table": "ads.ads_bs_platform_day_report_v2",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "ad_amt_data",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "ad_unit_id",
+            "reg_tm",
+            "ecpm",
+            "user_id",
+            "campaign_id",
+            "is_stat_report"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "platform",
+            "user_id",
+            "campaign_id",
+            "is_stat_report"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE is_stat_report = 1 /* =1 只保证只会有一条数据 */",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "campaign_id",
+            "is_stat_report"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.ad_unit_id, a.reg_tm /* a.short_play_code, */, b.country_code, b.platform, c.campaign_id, SUM(a.ecpm) AS ad_amt, COUNT(DISTINCT a.user_id) AS ad_unt, SUM(CASE WHEN a.dt = CAST(a.reg_tm AS DATE) THEN a.ecpm ELSE 0 END) AS ad_new_amt, COUNT(DISTINCT CASE WHEN a.dt = CAST(a.reg_tm AS DATE) THEN a.user_id ELSE NULL END) AS ad_new_unt FROM dwm.dwm_ad_user_ad_revenue_1d AS a /* 账户表 -- */ INNER JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id /*  ad_match 表 --- */ LEFT JOIN (SELECT user_id, campaign_id FROM dwd.dwd_ad_bs_ad_match_view WHERE is_stat_report = 1 /* =1 只保证只会有一条数据 */ GROUP BY 1, 2) AS c ON a.user_id = c.user_id WHERE a.dt = '${date_var}' AND a.ecpm > 0 GROUP BY 1, 2, 3, 4, 5, 6"
+    },
+    {
+      "cte_name": "fix_ad_data",
+      "sources": [
+        {
+          "table": "ad_amt_data",
+          "alias": "ad",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "ad_unit_id",
+            "country_code",
+            "reg_tm",
+            "platform",
+            "campaign_id",
+            "ad_amt",
+            "ad_unt",
+            "ad_new_amt",
+            "ad_new_unt"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "fix",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "rate",
+            "country_code",
+            "dt",
+            "ad_unit"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(country_code, '') AS country_code /* campaign_id, */, COALESCE(platform, '') AS platform /* reg_tm, */, SUM(ad_amt) AS all_ad_income, SUM(ad_unt) AS user_ad_count, SUM(ad_new_amt) AS new_ad_income, SUM(ad_new_unt) AS new_user_ad_count, SUM(fix_ad_amt) AS all_ad_income_fix, SUM(fix_ad_new_amt) AS new_ad_income_fix FROM (SELECT ad.dt, ad.ad_unit_id, ad.country_code, ad.reg_tm, ad.platform, ad.campaign_id, ad.ad_amt /* 广告收入  */, ad.ad_unt /* 广告人数 */, ad.ad_new_amt /* 当日新增用户广告收入 */, ad.ad_new_unt /*  当日新增用户广告人数 */, ad.ad_amt * COALESCE(fix.rate, 1) AS fix_ad_amt /* 修正的广告收入 */, ad.ad_new_amt * COALESCE(fix.rate, 1) AS fix_ad_new_amt /*  修正的新增用户广告收入 */ FROM ad_amt_data AS ad LEFT JOIN dim.dim_admob_amt_fix_rate_info AS fix ON ad.dt = fix.dt AND ad.ad_unit_id = fix.ad_unit AND"
+    },
+    {
+      "cte_name": "pay_amt",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "country_code",
+            "user_id",
+            "device_code",
+            "dt",
+            "pay_amt",
+            "pay_net_amt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "device_code",
+            "user_id",
+            "dt",
+            "pay_amt",
+            "pay_net_amt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "pay_amt",
+            "pay_net_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(b.platform, '') AS platform, COALESCE(b.country_code, '') AS country_code, SUM(a.dollar) AS all_pay /* 总支付金额 */, SUM(a.order_dollar) AS all_order /* 总内购金额 */, SUM(a.subscription_dollar) AS all_subscription /* 总订阅金额 */, SUM(CASE WHEN a.dt = b.dt THEN a.dollar ELSE 0 END) AS new_user_pay /* 新用户支付金额 */, SUM(CASE WHEN a.dt = b.dt THEN a.order_dollar ELSE 0 END) AS new_user_order /* 新用户充值金额 */, SUM(CASE WHEN a.dt = b.dt THEN a.subscription_dollar ELSE 0 END) AS new_user_subscription /* 新用户订阅金额 */, COUNT(DISTINCT a.user_id) AS pay_user_count /* 支付用户数 */, COUNT(DISTINCT a.order_user_id) AS order_user_count /* 内购充值人数 */, COUNT(DISTINCT a.subscription_user_id) AS subscription_user_count /* 订阅用户人数 */, COUNT(DISTINCT CASE WHEN a.dt = b.dt THEN a.user_id ELSE NULL END) AS new_use"
+    },
+    {
+      "cte_name": "active_data",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "platform",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(b.country_code, '') AS country_code, COALESCE(b.platform, '') AS platform, COUNT(DISTINCT a.user_id) AS active_user_count FROM dwm.dwm_user_wide_active_1d AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "cost_spend",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "cost_amt",
+            "click_cnt",
+            "gross_impress_cnt",
+            "impress_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(country_code, '') AS country_code, CASE WHEN platform IN (-1, 1) THEN 1 WHEN platform IN (-2, 2) THEN 2 WHEN platform IS NULL THEN '' ELSE platform END AS platform /*  ifnull(if(platform in (-1,1),1,2),'') platform  , */, SUM(cost_amt) AS spend, SUM(click_cnt) AS clicks /*   sum(cost_net_amt) as spend_net, */, SUM(gross_impress_cnt) AS gross_impressions, SUM(impress_cnt) AS impressions /*   max(campaign_name) as campaign_name, */ /*  max(lst_update_time) as cost_update_time */ FROM dwm.dwm_ad_advert_place_cost_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "lp_click",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_click_ad_lp_1h",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "pv_cnt",
+            "click_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(country_code, '') AS country_code, COALESCE(platform, '') AS platform, SUM(pv_cnt) AS pv, SUM(click_cnt) AS button_clicks FROM dwm.dwm_ad_click_ad_lp_1h WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "order_data",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(a.country_code, '') AS country_code, COALESCE(a.platform, '') AS platform, COUNT(DISTINCT a.user_id) AS new_user_count FROM dim.dim_user_account_view AS a WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "fix_ad_data",
+        "alias": "a1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "pay_amt",
+        "alias": "a2",
+        "join_type": "LEFT",
+        "on_condition": "a1.dt = a2.dt AND a1.country_code = a2.country_code AND a1.platform = a2.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "active_data",
+        "alias": "a3",
+        "join_type": "LEFT",
+        "on_condition": "a1.dt = a3.dt AND a1.country_code = a3.country_code AND a1.platform = a3.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "cost_spend",
+        "alias": "a4",
+        "join_type": "LEFT",
+        "on_condition": "a1.dt = a4.dt AND a1.country_code = a4.country_code AND a1.platform = a4.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "lp_click",
+        "alias": "a5",
+        "join_type": "LEFT",
+        "on_condition": "a1.dt = a5.dt AND a1.country_code = a5.country_code AND a1.platform = a5.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "order_data",
+        "alias": "a6",
+        "join_type": "LEFT",
+        "on_condition": "a1.dt = a6.dt AND a1.country_code = a6.country_code AND a1.platform = a6.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a1": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a2": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a3": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a4": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a5": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a6": [
+        "dt",
+        "country_code",
+        "platform"
+      ],
+      "a": [
+        "dt",
+        "ad_unit_id",
+        "reg_tm",
+        "ecpm",
+        "user_id",
+        "dollar",
+        "order_dollar",
+        "subscription_dollar",
+        "country_code",
+        "platform",
+        "order_user_id",
+        "subscription_user_id"
+      ],
+      "b": [
+        "country_code",
+        "platform",
+        "user_id",
+        "device_code",
+        "dt"
+      ],
+      "c": [
+        "campaign_id",
+        "user_id"
+      ],
+      "ad": [
+        "dt",
+        "ad_unit_id",
+        "country_code",
+        "reg_tm",
+        "platform",
+        "campaign_id",
+        "ad_amt",
+        "ad_unt",
+        "ad_new_amt",
+        "ad_new_unt"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ],
+      "fix": [
+        "rate",
+        "country_code",
+        "dt",
+        "ad_unit"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "COALESCE(a1.dt, a2.dt, a3.dt, a4.dt, a5.dt, a6.dt)",
+        "expression": "COALESCE(a1.dt, a2.dt, a3.dt, a4.dt, a5.dt, a6.dt)",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(COALESCE(a1.country_code, a2.country_code, a3.count",
+        "expression": "COALESCE(COALESCE(a1.country_code, a2.country_code, a3.country_code, a4.country_code, a5.country_code, a6.country_code), '')",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(COALESCE(a1.platform, a2.platform, a3.platform, a4.",
+        "expression": "COALESCE(COALESCE(a1.platform, a2.platform, a3.platform, a4.platform, a5.platform, a6.platform), '')",
+        "is_aggregate": false
+      },
+      {
+        "name": "spend",
+        "expression": "SUM(COALESCE(spend, 0)) AS spend",
+        "is_aggregate": true
+      },
+      {
+        "name": "clicks",
+        "expression": "SUM(COALESCE(clicks, 0)) AS clicks",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions",
+        "expression": "SUM(COALESCE(impressions, 0)) AS impressions",
+        "is_aggregate": true
+      },
+      {
+        "name": "gross_impressions",
+        "expression": "SUM(COALESCE(gross_impressions, 0)) AS gross_impressions",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(pv) /*  sum(spend_net), */",
+        "expression": "SUM(pv) /*  sum(spend_net), */",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(button_clicks)",
+        "expression": "SUM(button_clicks)",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(SUM(all_pay), 0) + COALESCE(SUM(all_ad_income), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_pay)",
+        "expression": "SUM(all_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income)",
+        "expression": "SUM(all_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_income",
+        "expression": "COALESCE(SUM(new_user_pay), 0) + COALESCE(SUM(new_ad_income), 0) AS new_user_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay)",
+        "expression": "SUM(new_user_pay)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income)",
+        "expression": "SUM(new_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_count)",
+        "expression": "SUM(new_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_pay_count)",
+        "expression": "SUM(new_user_pay_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(pay_user_count)",
+        "expression": "SUM(pay_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(active_user_count)",
+        "expression": "SUM(active_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_order) /*  sum(new_user_ad_count), */ /*  sum(user_a",
+        "expression": "SUM(all_order) /*  sum(new_user_ad_count), */ /*  sum(user_ad_count), */",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_subscription)",
+        "expression": "SUM(all_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order)",
+        "expression": "SUM(new_user_order)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription)",
+        "expression": "SUM(new_user_subscription)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(order_user_count)",
+        "expression": "SUM(order_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_user_count)",
+        "expression": "SUM(subscription_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_order_count)",
+        "expression": "SUM(new_user_order_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_count)",
+        "expression": "SUM(new_user_subscription_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "COALESCE(SUM(all_pay), 0) + COALESCE(SUM(all_ad_income_fix), 0) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income_fix)",
+        "expression": "SUM(all_ad_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_income_fix",
+        "expression": "COALESCE(SUM(new_user_pay), 0) + COALESCE(SUM(new_ad_income_fix), 0) AS new_user_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income_fix)",
+        "expression": "SUM(new_ad_income_fix)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dim.dim_user_account_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "ad_amt_data",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dim.dim_white_device_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "dwm.dwm_ad_click_ad_lp_1h",
+    "fix_ad_data",
+    "pay_amt",
+    "active_data",
+    "cost_spend",
+    "lp_click",
+    "order_data"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "获取埋点广告事件收入",
+    "7": "a.short_play_code,",
+    "17": "账户表 --",
+    "20": "ad_match 表 ---",
+    "22": "=1 只保证只会有一条数据",
+    "29": "------------------------1.修正前后的广告收入 --------------------------------",
+    "32": "campaign_id,",
+    "34": "reg_tm,",
+    "46": "广告收入",
+    "47": "广告人数",
+    "48": "当日新增用户广告收入",
+    "49": "当日新增用户广告人数",
+    "50": "修正的广告收入",
+    "51": "修正的新增用户广告收入",
+    "64": "sum(user_ad_count) user_ad_count ,",
+    "66": "sum(new_user_ad_count) new_user_ad_count ,",
+    "73": "====================2.内购加订阅的 iap收入 ===========================",
+    "78": "总支付金额",
+    "79": "总内购金额",
+    "80": "总订阅金额",
+    "81": "新用户支付金额",
+    "82": "新用户充值金额",
+    "83": "新用户订阅金额",
+    "84": "支付用户数",
+    "85": "内购充值人数",
+    "86": "订阅用户人数",
+    "87": "支付新用户数",
+    "88": "内购新用户数",
+    "89": "订阅新用户数",
+    "90": "sum(a.subscription_net) as all_subscription_net, -- 扣通道费后总订阅金额",
+    "91": "sum(case when a.dt=b.dt then a.subscription_net else 0 end) as new_user_subscription_net -- 扣通道费后新用户订阅金额",
+    "93": "------------内购数据--------------",
+    "98": "-----------订阅数据 ----------------------",
+    "104": "账户表 ----",
+    "107": "过滤掉黑名单用户",
+    "113": "--------------------3.活跃用户部分 ----------------------------------",
+    "127": "-----------------4.投放费用部分 ----------------",
+    "131": "ifnull(if(platform in (-1,1),1,2),'') platform  ,",
+    "138": "sum(cost_net_amt) as spend_net,",
+    "142": "max(campaign_name) as campaign_name,",
+    "143": "max(lst_update_time) as cost_update_time",
+    "149": "-----------5.落地页的浏览 点击数据 --------",
+    "161": "-----------6.特殊的内购充值用户数 ------------",
+    "180": "sum(spend_net),",
+    "193": "sum(new_user_ad_count),",
+    "194": "sum(user_ad_count),",
+    "209": "sum(all_subscription_net),",
+    "210": "sum(new_user_subscription_net),",
+    "211": "sum(subscription_refund_count),",
+    "212": "sum(new_user_subscription_refund_count)"
+  },
+  "business_enrichment": {
+    "summary": "平台每日综合经营报表，统计买量成本、流量及变现总收入。",
+    "use_case": "管理层及运营团队用于监控每日平台整体ROI，评估买量成本与广告/内购变现的盈利情况。",
+    "metric_meanings": {
+      "spend": "广告投放总花费金额",
+      "clicks": "广告投放的总点击次数",
+      "impressions": "广告投放的有效曝光总次数",
+      "gross_impressions": "广告投放的原始总曝光次数",
+      "SUM(pv)": "落地页或应用内页面的总浏览量",
+      "SUM(button_clicks)": "页面核心按钮的总点击次数",
+      "all_income": "平台总收入（总支付金额+总广告变现收入）",
+      "SUM(all_pay)": "用户内购及订阅的总支付金额",
+      "SUM(all_ad_income)": "平台展示广告获得的总变现收入",
+      "new_user_income": "新用户产生的总收入（内购+广告变现）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "a.ecpm > 0",
+        "meaning": "仅统计产生实际价值的广告收益"
+      },
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_stat_report = 1",
+        "meaning": "仅取报表统计标识数据，避免重复"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "仅统计支付成功或已完成的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "仅统计生效或已支付的有效订阅"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户维度的广告变现收入",
+      "dim.dim_user_account_view": "提供用户国家、平台等基础属性",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告匹配与报表统计标识",
+      "dim.dim_admob_amt_fix_rate_info": "提供Admob广告收入的汇率修正比例",
+      "dim.dim_white_device_view": "标识测试设备用于排除测试数据",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次购买的支付数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户连续订阅的支付数据",
+      "dwm.dwm_user_wide_active_1d": "提供每日活跃用户基础数据",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供买量投放的广告成本花费",
+      "dwm.dwm_ad_click_ad_lp_1h": "提供落地页的点击与浏览流量数据"
+    }
+  }
+}

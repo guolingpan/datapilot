@@ -1,0 +1,154 @@
+{
+  "file": "ads/ads_inte_user_active_retention_1d_mid1.sql",
+  "target_table": "ads.ads_inte_user_active_retention_1d_mid1",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE rn = 1",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, app_language, app_version, ROW_NUMBER() OVER (PARTITION BY dt, user_id ORDER BY lst_tm DESC, CONCAT(app_version, app_language) DESC) AS rn FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive')"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, country_code, platform, campaign_id, campaign_name, short_play_code, short_play_name, channel, invest, optimizer, optimizer_group_id FROM (SELECT dt, COALESCE(user_id, match_id) AS user_id, country_code, platform, campaign_id, campaign_name, short_play_code, short_play_name, channel, invest, optimizer, optimizer_group_id, ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id) ORDER BY dt DESC) AS rn FROM ads.ads_wide_user_create_v3_1d WHERE dt <= '${date_var}') AS t1 WHE"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "app_language",
+        "app_version",
+        "user_id"
+      ],
+      "b": [
+        "country_code",
+        "platform",
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "short_play_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "optimizer_group_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', b.country_code, b.platform, a.app_language, a.app_version, b.campaign_id, b.campaign_name, b.short_play_code, b.short_play_name, b.channel, b.invest, b.optimizer, b.optimizer_group_",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.country_code",
+        "expression": "b.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.platform",
+        "expression": "b.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_id",
+        "expression": "b.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_code",
+        "expression": "b.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_name",
+        "expression": "b.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.channel",
+        "expression": "b.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.invest",
+        "expression": "b.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer",
+        "expression": "b.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer_group_id",
+        "expression": "b.optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日活跃用户的留存中间数据，用于分析App用户粘性。",
+    "use_case": "产品和运营团队使用，用于监控App启动及互动用户的留存趋势，评估促活策略效果。",
+    "metric_meanings": {
+      "active_user_cnt": "当日发生启动或互动行为的活跃用户总数",
+      "retention_user_cnt": "当日活跃且在次日仍活跃的留存用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('app_start', 'app_launch', 'interactive')",
+        "meaning": "筛选发生启动或互动的真实活跃用户"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_user_wide_active_1d": "提供当日活跃用户及具体行为事件明细",
+      "ads.ads_wide_user_create_v3_1d": "提供历史注册新增用户基础信息用于关联"
+    }
+  }
+}

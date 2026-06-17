@@ -1,0 +1,337 @@
+{
+  "file": "ads/ads_bi_audiences_event_user_group_mid2.sql",
+  "target_table": "ads.ads_bi_audiences_event_user_group_mid2",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dim.dim_inapp_sku_product_view",
+          "alias": "b1",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_amt",
+            "renewal_count",
+            "gp_sku_id",
+            "product_name",
+            "dt",
+            "order_no",
+            "product_id",
+            "template_id",
+            "real_dollar",
+            "first_subscription_order_no",
+            "rn",
+            "first_subscription",
+            "create_time",
+            "status",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b2",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_amt",
+            "renewal_count",
+            "subscription_template_id",
+            "sku_id",
+            "name",
+            "subscription_id",
+            "dt",
+            "order_no",
+            "product_id",
+            "template_id",
+            "real_dollar",
+            "first_subscription_order_no",
+            "rn",
+            "first_subscription",
+            "create_time",
+            "status",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dim.dim_sku_model_config_view",
+          "alias": "c1",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_amt",
+            "renewal_count",
+            "fid",
+            "id",
+            "dt",
+            "order_no",
+            "product_id",
+            "template_id",
+            "real_dollar",
+            "first_subscription_order_no",
+            "rn",
+            "first_subscription",
+            "create_time",
+            "status",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= '2025-07-02' AND status IN (1, 2, 5) AND create_time >= '2025-07-02 21:30:00' AND first_subscription = 1 /* 首订的订单 */",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "user_id",
+            "product_id",
+            "renewal_count",
+            "real_dollar",
+            "first_subscription",
+            "create_time",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= '2025-07-02'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "template_id",
+            "lst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, a1.type, a1.order_no, user_id, a1.product_id, pay_amt, renewal_count, a2.template_id, a3.renewal_pay_amt, b1.gp_sku_id, b1.product_name, b2.subscription_template_id, b2.sku_id, b2.name, b2.subscription_id, c1.fid FROM (SELECT dt, 2 AS type, order_no, user_id, product_id, real_dollar AS pay_amt, renewal_count FROM dwd.dwd_trade_subscription_user_view WHERE dt >= '2025-07-02' AND status IN (1, 2, 5) AND create_time >= '2025-07-02 21:30:00' AND first_subscription = 1 /* 首订的订单 */) AS a1 LEFT JOIN (SELECT dt, order_no, template_id FROM (SELECT dt, order_no, template_id, ROW_NUMBER() OVER (PARTITION BY order_no ORDER BY lst_tm DESC) AS rn FROM dwm.dwm_trade_user_pay_success_1d WHERE dt >= '2025-07-02') AS pay1 WHERE rn = 1) AS a2 ON a1.order_no = a2.order_no LEFT JOIN (/* 续订金额 */ S"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.country_code, a.reg_country_code, a.platform, a.monetization_id, a.audience_id, a.reg_dt, a.is_new, a.is_sub, CASE WHEN pay.type = 1 THEN pay.fid ELSE NULL END AS inapp_template_id, CASE WHEN pay.type = 2 THEN pay.subscription_template_id ELSE NULL END AS sub_template_id, CASE WHEN pay.type = 1 THEN pay.gp_sku_id ELSE pay.sku_id END AS sku_id, CASE WHEN pay.type = 2 THEN pay.subscription_id ELSE '' END AS product_id, CASE pay.type WHEN 1 THEN pay.product_name WHEN 2 THEN pay.name "
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "reg_country_code",
+        "platform",
+        "monetization_id",
+        "audience_id",
+        "reg_dt",
+        "is_new",
+        "is_sub",
+        "user_id",
+        "order_no"
+      ],
+      "a1": [
+        "dt",
+        "type",
+        "order_no",
+        "product_id"
+      ],
+      "a2": [
+        "template_id",
+        "order_no"
+      ],
+      "a3": [
+        "renewal_pay_amt",
+        "fst_sub_order_no"
+      ],
+      "b1": [
+        "gp_sku_id",
+        "product_name",
+        "product_id"
+      ],
+      "b2": [
+        "subscription_template_id",
+        "sku_id",
+        "name",
+        "subscription_id",
+        "product_id"
+      ],
+      "c1": [
+        "fid",
+        "id"
+      ],
+      "pay": [
+        "fid",
+        "subscription_template_id",
+        "gp_sku_id",
+        "sku_id",
+        "subscription_id",
+        "type",
+        "pay_amt",
+        "product_name",
+        "name",
+        "order_no",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', country_code, reg_country_code, platform, monetization_id, audience_id, reg_dt, is_new, is_sub, inapp_template_id, sub_template_id, sku_id, product_id, product_name, renewal_count))",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "monetization_id",
+        "expression": "monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "audience_id",
+        "expression": "audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_dt",
+        "expression": "reg_dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_new",
+        "expression": "is_new",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_sub",
+        "expression": "is_sub",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_template_id",
+        "expression": "inapp_template_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_template_id",
+        "expression": "sub_template_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "renewal_count",
+        "expression": "renewal_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "unt",
+        "expression": "unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "renewal_pay_amt",
+        "expression": "renewal_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_inapp_sku_product_view",
+    "dim.dim_sub_product_info_view",
+    "dim.dim_sku_model_config_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwm.dwm_trade_user_pay_success_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "ads_bi_audiences_event_user_group_mid2,需要全表更新",
+    "10": "首订的订单",
+    "21": "续订金额"
+  },
+  "business_enrichment": {
+    "summary": "统计用户首次订阅及支付产品信息，用于构建受众用户群。",
+    "use_case": "营销和运营团队使用，用于圈选特定首订用户群体，制定精准营销和二次转化策略。",
+    "metric_meanings": {
+      "pay_amt": "用户订阅支付的金额汇总",
+      "renewal_count": "用户的历史续订次数统计",
+      "real_dollar": "用户实际支付的美元金额汇总"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2, 5) AND create_time >= '2025-07-02 21:30:00' AND first_subscription = 1",
+        "meaning": "筛选指定时间后的有效首次订阅订单"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_inapp_sku_product_view": "提供应用内SKU产品基础属性",
+      "dim.dim_sub_product_info_view": "提供订阅产品的详细信息",
+      "dim.dim_sku_model_config_view": "提供SKU的模型配置信息",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅交易明细及首订状态",
+      "dwm.dwm_trade_user_pay_success_1d": "提供用户支付成功的交易记录"
+    }
+  }
+}

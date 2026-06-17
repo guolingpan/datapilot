@@ -1,0 +1,439 @@
+{
+  "file": "ads/ads_bi_audiences_third_pay_data_1d_mid.sql",
+  "target_table": "ads.ads_bi_audiences_third_pay_data_1d_mid",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "sub_data",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= '2026-01-09' AND a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "order_type",
+            "order_no",
+            "status",
+            "real_dollar",
+            "product_id",
+            "first_subscription"
+          ]
+        },
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= '2026-01-09' AND a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "subscription_id",
+            "sku_id",
+            "product_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= '2026-01-09' AND a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.fst_sub_user, a.country_code, a.app_language, a.platform, a.user_type, a.order_type, a.product_type, a.product_id, a.product_name, SUM(a.pay_cnt) AS pay_cnt /* 支付成功次数 */, SUM(a.pay_amt) AS pay_amt /* 支付收入 */, SUM(CASE WHEN b.rn = 1 THEN 1 ELSE 0 END) AS \"1_sub_unt\" /* 首订人数 */, SUM(CASE WHEN b.rn = 2 THEN 1 ELSE 0 END) AS \"2_sub_unt\" /* 2订人数 */, SUM(CASE WHEN b.rn = 3 THEN 1 ELSE 0 END) AS \"3_sub_unt\" /* 3订人数 */, SUM(CASE WHEN b.rn = 4 THEN 1 ELSE 0 END) AS \"4_sub_unt\" /* 4订人数 */, SUM(CASE WHEN b.rn = 5 THEN 1 ELSE 0 END) AS \"5_sub_unt\" /* 5订人数 */, SUM(CASE WHEN b.rn = 6 THEN 1 ELSE 0 END) AS \"6_sub_unt\" /* 6订人数 */, SUM(CASE WHEN b.rn = 7 THEN 1 ELSE 0 END) AS \"7_sub_unt\" /* 7订人数 */, SUM(CASE WHEN b.rn = 8 THEN 1 ELSE 0 END) AS \"8_sub_unt\" /* 8订人数 */, SUM(CASE WHEN"
+    },
+    {
+      "cte_name": "reten_data",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= '2026-01-09' AND first_subscription = 1 AND order_type IN (3, 4, 5, 6) AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "first_subscription",
+            "status",
+            "order_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, COUNT(DISTINCT CASE WHEN b.rn = 1 THEN b.user_id ELSE NULL END) AS \"2_reten_unt\" /*  首订完,二次订阅人数 */, COUNT(DISTINCT CASE WHEN b.rn = 2 THEN b.user_id ELSE NULL END) AS \"3_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 3 THEN b.user_id ELSE NULL END) AS \"4_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 4 THEN b.user_id ELSE NULL END) AS \"5_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 5 THEN b.user_id ELSE NULL END) AS \"6_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 6 THEN b.user_id ELSE NULL END) AS \"7_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 7 THEN b.user_id ELSE NULL END) AS \"8_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 8 THEN b.user_id ELSE NULL END) AS \"9_reten_unt\", COUNT(DISTINCT CASE WHEN b.rn = 9 THEN b.user_id ELSE NULL END) AS \"10_reten_unt\", COUNT(DISTINCT CASE"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "sub_data",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "reten_data",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = b.dt AND a.user_id = b.user_id /* where a.user_id=38179056 */ /* order by 1 */",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_type",
+        "order_type",
+        "product_type",
+        "product_id",
+        "product_name",
+        "pay_cnt",
+        "pay_amt",
+        "1_sub_unt",
+        "2_sub_unt",
+        "3_sub_unt",
+        "4_sub_unt",
+        "5_sub_unt",
+        "6_sub_unt",
+        "7_sub_unt",
+        "8_sub_unt",
+        "9_sub_unt",
+        "10_sub_unt",
+        "over_10_sub_unt",
+        "re_sub_unt",
+        "re_sub_cnt",
+        "re_pay_amt",
+        "fst_sub_user",
+        "order_no",
+        "order_status",
+        "status",
+        "real_dollar",
+        "first_subscription"
+      ],
+      "b": [
+        "2_reten_unt",
+        "3_reten_unt",
+        "4_reten_unt",
+        "5_reten_unt",
+        "6_reten_unt",
+        "7_reten_unt",
+        "8_reten_unt",
+        "9_reten_unt",
+        "10_reten_unt",
+        "over_10_reten_unt",
+        "dt",
+        "user_id",
+        "rn",
+        "subscription_id",
+        "sku_id",
+        "order_no",
+        "product_id"
+      ],
+      "c": [
+        "user_id",
+        "create_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_type",
+        "expression": "a.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.order_type",
+        "expression": "a.order_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.product_type",
+        "expression": "a.product_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.product_id",
+        "expression": "a.product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.product_name",
+        "expression": "a.product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "a.pay_cnt AS pay_cnt /* 支付成功次数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "a.pay_amt AS pay_amt /* 支付收入 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "1_sub_unt",
+        "expression": "a.\"1_sub_unt\" AS \"1_sub_unt\" /* 首订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "2_sub_unt",
+        "expression": "a.\"2_sub_unt\" AS \"2_sub_unt\" /* 2订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "3_sub_unt",
+        "expression": "a.\"3_sub_unt\" AS \"3_sub_unt\" /* 3订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "4_sub_unt",
+        "expression": "a.\"4_sub_unt\" AS \"4_sub_unt\" /* 4订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "5_sub_unt",
+        "expression": "a.\"5_sub_unt\" AS \"5_sub_unt\" /* 5订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "6_sub_unt",
+        "expression": "a.\"6_sub_unt\" AS \"6_sub_unt\" /* 6订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "7_sub_unt",
+        "expression": "a.\"7_sub_unt\" AS \"7_sub_unt\" /* 7订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "8_sub_unt",
+        "expression": "a.\"8_sub_unt\" AS \"8_sub_unt\" /* 8订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "9_sub_unt",
+        "expression": "a.\"9_sub_unt\" AS \"9_sub_unt\" /* 9订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "10_sub_unt",
+        "expression": "a.\"10_sub_unt\" AS \"10_sub_unt\" /* 10订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "over_10_sub_unt",
+        "expression": "a.over_10_sub_unt AS over_10_sub_unt /* 大于10订人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "re_sub_unt",
+        "expression": "a.re_sub_unt AS re_sub_unt /* 退款人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "re_sub_cnt",
+        "expression": "a.re_sub_cnt AS re_sub_cnt /* 退款次数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "re_pay_amt",
+        "expression": "a.re_pay_amt AS re_pay_amt /* 退款金额 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"2_reten_unt\" /*  首订完,二次订阅人数 */",
+        "expression": "b.\"2_reten_unt\" /*  首订完,二次订阅人数 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"3_reten_unt\"",
+        "expression": "b.\"3_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"4_reten_unt\"",
+        "expression": "b.\"4_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"5_reten_unt\"",
+        "expression": "b.\"5_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"6_reten_unt\"",
+        "expression": "b.\"6_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"7_reten_unt\"",
+        "expression": "b.\"7_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"8_reten_unt\"",
+        "expression": "b.\"8_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"9_reten_unt\"",
+        "expression": "b.\"9_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"10_reten_unt\"",
+        "expression": "b.\"10_reten_unt\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.over_10_reten_unt",
+        "expression": "b.over_10_reten_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_subscription_user_view",
+    "dim.dim_sub_product_info_view",
+    "dim.dim_user_account_view",
+    "sub_data",
+    "reten_data"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "10": "支付成功次数",
+    "11": "支付收入",
+    "12": "首订人数",
+    "13": "2订人数",
+    "14": "3订人数",
+    "15": "4订人数",
+    "16": "5订人数",
+    "17": "6订人数",
+    "18": "7订人数",
+    "19": "8订人数",
+    "20": "9订人数",
+    "21": "10订人数",
+    "22": "大于10订人数",
+    "23": "退款人数,",
+    "24": "退款次数",
+    "25": "退款金额",
+    "42": "and  a.user_id in (38179056)",
+    "46": "-----计算续订用户数---------",
+    "56": "--------------获取用户首订后，后续多次订阅的指标---------------",
+    "60": "首订完,二次订阅人数",
+    "70": "-----------三方支付的数据从26年1月9号开始才有的",
+    "89": "支付成功次数",
+    "90": "支付收入",
+    "91": "首订人数",
+    "92": "2订人数",
+    "93": "3订人数",
+    "94": "4订人数",
+    "95": "5订人数",
+    "96": "6订人数",
+    "97": "7订人数",
+    "98": "8订人数",
+    "99": "9订人数",
+    "100": "10订人数",
+    "101": "大于10订人数",
+    "102": "退款人数",
+    "103": "退款次数",
+    "104": "退款金额",
+    "105": "首订完,二次订阅人数",
+    "121": "where a.user_id=38179056",
+    "122": "order by 1"
+  },
+  "business_enrichment": {
+    "summary": "统计第三方支付渠道订阅用户的支付、续订及留存情况的日级中间表。",
+    "use_case": "商业化运营和财务团队用于分析第三方支付的订阅转化、续订表现，辅助制定营收策略。",
+    "metric_meanings": {
+      "pay_cnt": "成功支付的订阅订单总数",
+      "pay_amt": "成功支付的订阅总金额",
+      "1_sub_unt": "第1次订阅的用户数",
+      "2_sub_unt": "第2次订阅的用户数",
+      "3_sub_unt": "第3次订阅的用户数",
+      "4_sub_unt": "第4次订阅的用户数",
+      "5_sub_unt": "第5次订阅的用户数",
+      "6_sub_unt": "第6次订阅的用户数",
+      "7_sub_unt": "第7次订阅的用户数",
+      "8_sub_unt": "第8次订阅的用户数",
+      "9_sub_unt": "第9次订阅的用户数",
+      "10_sub_unt": "第10次订阅的用户数",
+      "over_10_sub_unt": "订阅次数超过10次的用户数",
+      "re_sub_unt": "发生续订（复购）的用户数",
+      "re_sub_cnt": "续订（复购）的订单总数",
+      "re_pay_amt": "续订（复购）产生的总金额",
+      "fst_sub_user": "首次完成订阅的用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "order_type IN (3, 4, 5, 6) AND status IN (1, 2, 5)",
+        "meaning": "筛选特定第三方支付方式且状态为成功的订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "first_subscription = 1",
+        "meaning": "筛选用户的首次订阅记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅订单明细、支付金额及状态",
+      "dim.dim_sub_product_info_view": "提供订阅产品的SKU及基础属性信息",
+      "dim.dim_user_account_view": "提供用户账号的注册时间等基础信息"
+    }
+  }
+}

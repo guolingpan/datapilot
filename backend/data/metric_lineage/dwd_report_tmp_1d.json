@@ -1,0 +1,192 @@
+{
+  "file": "dwd/dwd_report_tmp_1d.sql",
+  "target_table": "dwd.dwd_report_tmp_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t7)",
+        "alias": "t7",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(COALESCE(t1.campaign_id, t2.campaign_id, t3.campaign_id, t4.campaign_id, t5.campaign_id), 0) AS campaign_id, '${date_var}' AS dt, COALESCE(COALESCE(t1.country_code, t2.country_code, t3.country_code, t4.country_code, t5.country_code), 0) AS country_code, t1.active_user_count AS active_user_count, t2.spend AS spend, t2.spend_net AS spend_net, t2.clicks AS clicks, t2.impressions AS impressions, t2.gross_impressions AS gross_impressions, new_user_count, subscription_refund_count, new"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "active_user_count",
+        "campaign_id",
+        "country_code"
+      ],
+      "t2": [
+        "spend",
+        "spend_net",
+        "clicks",
+        "impressions",
+        "gross_impressions",
+        "update_time",
+        "campaign_id",
+        "country_code"
+      ],
+      "t3": [
+        "campaign_id",
+        "country_code"
+      ],
+      "t4": [
+        "campaign_id",
+        "country_code"
+      ],
+      "t5": [
+        "campaign_id",
+        "country_code"
+      ],
+      "hu": [
+        "country_code",
+        "user_id",
+        "user_code"
+      ],
+      "ham": [
+        "campaign_id",
+        "user_id"
+      ],
+      "t": [
+        "country_code",
+        "campaign_id",
+        "user_code",
+        "user_id",
+        "create_time",
+        "pay_time"
+      ],
+      "hi_ad_match": [
+        "campaign_id",
+        "user_id",
+        "is_stat_report"
+      ],
+      "hi_user": [
+        "country_code",
+        "user_id",
+        "device_code",
+        "create_time"
+      ],
+      "hi_white_device": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "campaign_id",
+      "dt",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(active_user_count)",
+        "expression": "SUM(active_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(spend)",
+        "expression": "SUM(spend)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(spend_net)",
+        "expression": "SUM(spend_net)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(clicks)",
+        "expression": "SUM(clicks)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(impressions)",
+        "expression": "SUM(impressions)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(gross_impressions)",
+        "expression": "SUM(gross_impressions)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_count)",
+        "expression": "SUM(new_user_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(subscription_refund_count)",
+        "expression": "SUM(subscription_refund_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_subscription_refund_count)",
+        "expression": "SUM(new_user_subscription_refund_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(pv)",
+        "expression": "SUM(pv)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(button_clicks)",
+        "expression": "SUM(button_clicks)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(cost_update_time)",
+        "expression": "MAX(cost_update_time)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "drop table if exists dwd.dwd_report_tmp_1d;",
+    "82": "sum(spend * (1 - coalesce(b.rebates,c.rebates,0.0))) spend_net,",
+    "89": "left join tmp_hi_rebates_config b on regexp(a.campaign_name,concat('channel-',trim(b.channel_name))) = 1 and regexp(a.campaign_name,b.campaign_regex) = 1 and b.rn1 = 1",
+    "90": "left join tmp_hi_rebates_config c on regexp(a.campaign_name,concat('channel-',trim(c.channel_name))) = 1 and c.rn2 = 1",
+    "110": "退订用户数",
+    "111": "退订新用户数"
+  },
+  "business_enrichment": {
+    "summary": "按天、国家和广告计划统计的广告投放效果与转化明细数据。",
+    "use_case": "市场优化师用于追踪各广告计划在不同国家的投放成本、获客效果及退款情况，以调整广告投放策略。",
+    "metric_meanings": {
+      "SUM(active_user_count)": "广告带来的活跃用户总数",
+      "SUM(spend)": "广告账面总花费",
+      "SUM(spend_net)": "广告实际净花费（扣除折扣或返点）",
+      "SUM(clicks)": "广告被点击的总次数",
+      "SUM(impressions)": "广告有效曝光总次数",
+      "SUM(gross_impressions)": "广告原始总曝光次数（含无效曝光）",
+      "SUM(new_user_count)": "广告带来的新增用户总数",
+      "SUM(subscription_refund_count)": "带来的用户产生的订阅退款总次数",
+      "SUM(new_user_subscription_refund_count)": "带来的新用户产生的订阅退款总次数",
+      "SUM(pv)": "广告落地页或应用内页面浏览总次数",
+      "SUM(button_clicks)": "页面内按钮被点击的总次数",
+      "MAX(cost_update_time)": "广告花费数据的最后更新时间"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

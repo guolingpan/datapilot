@@ -1,0 +1,142 @@
+{
+  "file": "ads/ads_bs_short_play_watch_count_1d.sql",
+  "target_table": "ads.ads_bs_short_play_watch_count_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE a.dt = '${date_var}' AND NOT b.short_play_id IS NULL AND NOT b.short_play_name IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "short_play_code",
+        "user_id",
+        "dt",
+        "eff_watch_cnt"
+      ],
+      "b": [
+        "short_play_id",
+        "short_play_name",
+        "short_play_code"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id",
+        "expression": "b.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_name",
+        "expression": "b.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_count",
+        "expression": "SUM(watch_cnt) AS play_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "play_user_count",
+        "expression": "COUNT(DISTINCT a.user_id) AS play_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "effective_play_count",
+        "expression": "SUM(eff_watch_cnt) AS effective_play_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "effective_play_user_count",
+        "expression": "COUNT(DISTINCT CASE WHEN a.eff_watch_cnt > 0 THEN a.user_id ELSE NULL END) AS effective_play_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bs_short_play_watch_count_1d (",
+    "2": "`dt` date not NULL COMMENT \"日期\",",
+    "3": "`short_play_code` string not NULL COMMENT \"短剧编码\",",
+    "4": "`short_play_id` bigint not NULL COMMENT \"短剧ID\",",
+    "5": "`short_play_name` string not NULL COMMENT \"短剧名称\",",
+    "6": "`play_count` int NULL COMMENT \"总播放量\",",
+    "7": "`play_user_count` int NULL COMMENT \"播放人数\",",
+    "8": "`effective_play_count` int NULL COMMENT \"有效播放量\",",
+    "9": "`effective_play_user_count` int NULL COMMENT \"有效播放人数\",",
+    "10": "`etl_tm` datetime NULL COMMENT \"数据更新时间\"",
+    "11": ") ENGINE=OLAP",
+    "12": "primary KEY(`dt`, `short_play_code`, `short_play_id`, short_play_name)",
+    "13": "comment '短剧播放统计表'",
+    "14": "PARTITION BY date_trunc('day', dt)",
+    "15": "DISTRIBUTED BY hash(dt) BUCKETS 1",
+    "16": "PROPERTIES (",
+    "17": "\"compression\" = \"ZSTD\",",
+    "18": "\"fast_schema_evolution\" = \"true\",",
+    "19": "\"replicated_storage\" = \"true\"",
+    "20": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧的播放量及有效播放人数，用于短剧播放效果评估。",
+    "use_case": "短剧运营和内容团队使用。用于监控短剧播放热度，评估内容吸引力，指导短剧推广策略及内容采购制作决策。",
+    "metric_meanings": {
+      "play_count": "每日短剧总播放次数（基于watch_cnt求和）",
+      "play_user_count": "每日观看短剧的去重用户总数",
+      "effective_play_count": "每日短剧的有效播放总次数",
+      "effective_play_user_count": "每日产生有效播放的去重用户总数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "condition": "NOT b.short_play_id IS NULL AND NOT b.short_play_name IS NULL",
+        "meaning": "剔除短剧ID或名称为空的无效数据"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户每日观看短剧的播放明细",
+      "dim.dim_short_play_id_info": "提供短剧ID、名称等基础维度信息"
+    }
+  }
+}

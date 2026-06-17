@@ -1,0 +1,170 @@
+{
+  "file": "dws/dws_watch_epis_play_time_real_1d.sql",
+  "target_table": "dws.dws_watch_epis_play_time_real_1d",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, short_play_code, episode, scene, reg_country_code, reg_platform)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "SUM(watch_cnt) AS watch_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_times",
+        "expression": "SUM(watch_times) AS watch_times",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_cnt",
+        "expression": "SUM(eff_watch_cnt) AS eff_watch_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_times",
+        "expression": "SUM(eff_watch_times) AS eff_watch_times",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_unt",
+        "expression": "BITMAP_UNION(TO_BITMAP(user_id)) AS watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt",
+        "expression": "BITMAP_UNION(CASE WHEN eff_watch_cnt > 0 THEN TO_BITMAP(user_id) ELSE NULL END) AS eff_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(fst_tm) AS fst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(lst_tm) AS lst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_watch_user_play_time_real_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "单日剧集粒度的实时播放数据汇总表，用于监控剧集播放表现。",
+    "use_case": "内容运营和分析师使用，用于实时监控各剧集的播放热度和用户粘性，辅助调整内容推荐和排播策略。",
+    "metric_meanings": {
+      "watch_cnt": "单日总观看次数（累加各用户观看次数）",
+      "watch_times": "单日总观看时长（累加各用户观看时长）",
+      "eff_watch_cnt": "单日有效观看次数（累加各用户有效观看次数）",
+      "eff_watch_times": "单日有效观看时长（累加各用户有效观看时长）",
+      "watch_unt": "单日观看总人数（基于用户ID去重统计）",
+      "eff_watch_unt": "单日有效观看总人数（产生有效观看的用户去重）",
+      "fst_tm": "单日首次被观看的时间点",
+      "lst_tm": "单日最后一次被观看的时间点"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户粒度的单日实时播放基础数据"
+    }
+  }
+}

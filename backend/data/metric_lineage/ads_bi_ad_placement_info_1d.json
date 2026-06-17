@@ -1,0 +1,165 @@
+{
+  "file": "ads/ads_bi_ad_placement_info_1d.sql",
+  "target_table": "ads.ads_bi_ad_placement_info_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, ad_placement, BITMAP_UNION(TO_BITMAP(user_id)) AS ad_placement_show_user_cnt, COUNT(*) AS ad_placement_show_cnt FROM dwm.dwm_ad_user_ad_placement_show_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = b.platform AND a.country_code = b.country_code AND a.app_version = b.app_version AND a.ad_placement = b.ad_placement",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, ad_placement, BITMAP_UNION(TO_BITMAP(user_id)) AS ad_real_impressions_user_cnt, COUNT(*) AS ad_real_impressions_cnt FROM dwm.dwm_ad_user_ad_real_impressions_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4"
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = c.platform AND a.country_code = c.country_code AND a.app_version = c.app_version AND a.ad_placement = c.ad_placement",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, ad_placement, SUM(ecpm) AS ad_income FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4"
+      },
+      {
+        "table": "(subquery:d)",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "a.platform = d.platform AND a.country_code = d.country_code AND a.app_version = d.app_version",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT platform, country_code, app_version, BITMAP_UNION(TO_BITMAP(user_id)) AS dau FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "platform",
+        "country_code",
+        "app_version",
+        "ad_placement",
+        "ad_placement_show_user_cnt"
+      ],
+      "b": [
+        "platform",
+        "country_code",
+        "app_version",
+        "ad_placement"
+      ],
+      "c": [
+        "platform",
+        "country_code",
+        "app_version",
+        "ad_placement"
+      ],
+      "d": [
+        "platform",
+        "country_code",
+        "app_version",
+        "dau"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(a.platform, b.platform, c.platform, d.platform, 0) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, b.country_code, c.country_code, d.country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "COALESCE(a.app_version, b.app_version, c.app_version, d.app_version, '') AS app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_placement",
+        "expression": "COALESCE(a.ad_placement, b.ad_placement, c.ad_placement, '') AS ad_placement",
+        "is_aggregate": false
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_UNION(d.dau) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "BITMAP_COUNT(BITMAP_UNION(a.ad_placement_show_user_cnt)) / N",
+        "expression": "BITMAP_COUNT(BITMAP_UNION(a.ad_placement_show_user_cnt)) / NULLIF(BITMAP_COUNT(BITMAP_UNION(d.dau)), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(ad_placement_show_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UNIO",
+        "expression": "MAX(ad_placement_show_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UNION(d.dau)), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(ad_real_impressions_cnt) / NULLIF(MAX(ad_placement_show_",
+        "expression": "MAX(ad_real_impressions_cnt) / NULLIF(MAX(ad_placement_show_cnt), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(ad_real_impressions_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UN",
+        "expression": "MAX(ad_real_impressions_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UNION(d.dau)), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(ad_income)",
+        "expression": "MAX(ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "MAX(ad_income) * 1000 / NULLIF(MAX(ad_real_impressions_cnt),",
+        "expression": "MAX(ad_income) * 1000 / NULLIF(MAX(ad_real_impressions_cnt), 0)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日各广告位的展示、曝光、收入及渗透率等核心指标。",
+    "use_case": "商业化运营和产品经理使用，用于评估广告位变现效率、用户广告体验及优化广告策略。",
+    "metric_meanings": {
+      "dau": "日活跃用户数（去重用户数）",
+      "BITMAP_COUNT(BITMAP_UNION(a.ad_placement_show_user_cnt)) / N": "广告位展示渗透率（展示用户数/DAU）",
+      "MAX(ad_placement_show_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UNIO": "人均广告位展示次数（展示总次数/DAU）",
+      "MAX(ad_real_impressions_cnt) / NULLIF(MAX(ad_placement_show_": "广告位曝光率（实际曝光次数/展示次数）",
+      "MAX(ad_real_impressions_cnt) / NULLIF(BITMAP_COUNT(BITMAP_UN": "人均广告曝光次数（实际曝光次数/DAU）",
+      "MAX(ad_income)": "广告总收入",
+      "MAX(ad_income) * 1000 / NULLIF(MAX(ad_real_impressions_cnt),": "千次曝光收益(eCPM)（收入*1000/曝光数）"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_ad_user_ad_placement_show_1d": "提供广告位展示次数和展示用户数",
+      "dwm.dwm_ad_user_ad_real_impressions_1d": "提供广告实际曝光次数",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供广告变现收入数据",
+      "dwm.dwm_user_wide_active_1d": "提供大盘日活跃用户数(DAU)基准"
+    }
+  }
+}

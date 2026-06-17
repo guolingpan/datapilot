@@ -1,0 +1,272 @@
+{
+  "file": "dwm/dwm_trade_user_pay_success_1d.sql",
+  "target_table": "dwm.dwm_trade_user_pay_success_1d",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:v)",
+        "alias": "v",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, b.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, a.scene, a.short_play_code, a.episode, a.is_first, a.charge_platform, a.sku, a.is_main, a.product_id, a.template_id, a.sort, a.order_no, a.payment_method, a.lock_begin, level_num, level_type, monetization_id, audience_id, a.activity_id, a.activity_name, coupon_id, a.resource_bit_id, b.create_time AS reg_tm, DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days, SUM(amount) AS a"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "scene",
+        "short_play_code",
+        "episode",
+        "is_first",
+        "charge_platform",
+        "sku",
+        "is_main",
+        "product_id",
+        "template_id",
+        "sort",
+        "order_no",
+        "payment_method",
+        "lock_begin",
+        "activity_id",
+        "activity_name",
+        "resource_bit_id",
+        "user_id"
+      ],
+      "b": [
+        "user_id",
+        "create_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, scene, short_play_code, episode, is_first, charge_platform, sku, is_main, product_id, template_id, sort,",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_first",
+        "expression": "is_first",
+        "is_aggregate": false
+      },
+      {
+        "name": "charge_platform",
+        "expression": "charge_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku",
+        "expression": "sku",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_main",
+        "expression": "is_main",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "template_id",
+        "expression": "template_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sort",
+        "expression": "sort",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_no",
+        "expression": "order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "payment_method",
+        "expression": "payment_method",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "monetization_id",
+        "expression": "monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "audience_id",
+        "expression": "audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "coupon_id",
+        "expression": "coupon_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "resource_bit_id",
+        "expression": "resource_bit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "amount",
+        "expression": "amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "fst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "lst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /*  清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "------------------------------",
+    "8": "表达式分区建表才支持 这种写法---",
+    "26": "清洗时间",
+    "42": "付费次数",
+    "43": "当天首次付费时间",
+    "44": "当天末次付费时间"
+  },
+  "business_enrichment": {
+    "summary": "统计用户单日支付成功金额与次数，用于日交易行为分析。",
+    "use_case": "运营和分析师用于监控每日交易大盘、计算客单价及分析用户活跃度，辅助制定营销策略。",
+    "metric_meanings": {
+      "payment_amount_1d": "用户单日支付成功的总金额",
+      "payment_count_1d": "用户单日支付成功的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_trade_pay_detail_inc",
+        "condition": "pay_status = 'success'",
+        "meaning": "仅筛选支付状态为成功的交易记录"
+      }
+    ],
+    "source_roles": {
+      "dwd_trade_pay_detail_inc": "提供基础的交易支付明细及金额数据"
+    }
+  }
+}

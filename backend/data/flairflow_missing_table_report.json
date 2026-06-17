@@ -1,0 +1,1349 @@
+{
+  "sheets": {
+    "基础总指标-通用": {
+      "rows": 46,
+      "missing_table_rows": 46
+    },
+    "内容部门": {
+      "rows": 71,
+      "missing_table_rows": 71
+    },
+    "内容部门_c": {
+      "rows": 70,
+      "missing_table_rows": 70
+    },
+    "产品部门": {
+      "rows": 0,
+      "missing_table_rows": 0
+    },
+    "FF后台_数据指标口径_产品数据": {
+      "rows": 66,
+      "missing_table_rows": 0
+    },
+    "付费运营": {
+      "rows": 58,
+      "missing_table_rows": 58
+    },
+    "QuickBI漏斗": {
+      "rows": 0,
+      "missing_table_rows": 0
+    }
+  },
+  "table_candidates_from_text": {
+    "a.event_name": 4,
+    "a.event_extra": 4,
+    "ads.ads_wide_user_create_v3_1d中去重用户数": 1,
+    "ads.ads_wide_user_create_v3_1d中": 2,
+    "b.match_id": 2,
+    "dim.dim_user_account_view": 1,
+    "dwm.dwm_user_wide_active_1d中event_name": 2,
+    "a.user_id": 2,
+    "dwm.dwm_watch_user_reel_play_1d": 1,
+    "a.short_play_code": 1,
+    "a.episode": 1,
+    "dwm.dwm_watch_user_play_time_real_1d": 1,
+    "dim.dim_admob_amt_fix_rate_info": 1
+  },
+  "missing_terms_by_sheet": {
+    "基础总指标-通用": [
+      {
+        "row": 2,
+        "term": "总收入",
+        "hint_tables": []
+      },
+      {
+        "row": 3,
+        "term": "净收入",
+        "hint_tables": []
+      },
+      {
+        "row": 4,
+        "term": "净营收毛利",
+        "hint_tables": []
+      },
+      {
+        "row": 5,
+        "term": "IAP",
+        "hint_tables": []
+      },
+      {
+        "row": 6,
+        "term": "会员收入",
+        "hint_tables": []
+      },
+      {
+        "row": 7,
+        "term": "充值收入",
+        "hint_tables": []
+      },
+      {
+        "row": 8,
+        "term": "端内IAA（广告）",
+        "hint_tables": []
+      },
+      {
+        "row": 9,
+        "term": "订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 10,
+        "term": "历史金币会员收入",
+        "hint_tables": []
+      },
+      {
+        "row": 11,
+        "term": "单购会员收入（目前没有）",
+        "hint_tables": []
+      },
+      {
+        "row": 13,
+        "term": "新客ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 14,
+        "term": "ARPPU",
+        "hint_tables": []
+      },
+      {
+        "row": 15,
+        "term": "支付率",
+        "hint_tables": []
+      },
+      {
+        "row": 16,
+        "term": "自然用户",
+        "hint_tables": []
+      },
+      {
+        "row": 17,
+        "term": "归因用户",
+        "hint_tables": []
+      },
+      {
+        "row": 18,
+        "term": "每日新增的uid用户即为新用户",
+        "hint_tables": []
+      },
+      {
+        "row": 19,
+        "term": "纯粹新增用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 20,
+        "term": "卸载重装用户数",
+        "hint_tables": []
+      },
+      {
+        "row": 21,
+        "term": "V3拉新",
+        "hint_tables": []
+      },
+      {
+        "row": 22,
+        "term": "保活用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 23,
+        "term": "交互用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 24,
+        "term": "活跃用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 25,
+        "term": "付费用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 26,
+        "term": "订阅用户数量（在期会员）",
+        "hint_tables": []
+      },
+      {
+        "row": 27,
+        "term": "连续订阅状态用户（连续订阅在期会员）",
+        "hint_tables": []
+      },
+      {
+        "row": 28,
+        "term": "广告用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 29,
+        "term": "混合用户数量",
+        "hint_tables": []
+      },
+      {
+        "row": 30,
+        "term": "广告投放消耗",
+        "hint_tables": []
+      },
+      {
+        "row": 31,
+        "term": "广告投放消耗",
+        "hint_tables": []
+      },
+      {
+        "row": 56,
+        "term": "用户的注册时间到活跃时间或者支付时间的时间差",
+        "hint_tables": []
+      },
+      {
+        "row": 57,
+        "term": "单购用户",
+        "hint_tables": []
+      },
+      {
+        "row": 58,
+        "term": "付费变现用户",
+        "hint_tables": []
+      },
+      {
+        "row": 59,
+        "term": "连续订阅用户",
+        "hint_tables": []
+      },
+      {
+        "row": 60,
+        "term": "订阅用户",
+        "hint_tables": []
+      },
+      {
+        "row": 61,
+        "term": "广告用户",
+        "hint_tables": []
+      },
+      {
+        "row": 62,
+        "term": "混合变现用户",
+        "hint_tables": []
+      },
+      {
+        "row": 63,
+        "term": "无商业化行为用户",
+        "hint_tables": []
+      },
+      {
+        "row": 64,
+        "term": "在周期内用户所能产生的价值",
+        "hint_tables": []
+      },
+      {
+        "row": 65,
+        "term": "在周期内用户所能产生的净价值（去掉税率，渠道费）",
+        "hint_tables": []
+      },
+      {
+        "row": 66,
+        "term": "每次用户被激活后的周期标识下对应的后续的窗口期内的收入",
+        "hint_tables": []
+      },
+      {
+        "row": 67,
+        "term": "ROI = LTV/UAC",
+        "hint_tables": []
+      },
+      {
+        "row": 68,
+        "term": "净ROI = 净ltv/净UAC",
+        "hint_tables": []
+      },
+      {
+        "row": 69,
+        "term": "以注册用户为维度的ROI变化",
+        "hint_tables": []
+      },
+      {
+        "row": 70,
+        "term": "以v3拉新为为维度的ROI变化",
+        "hint_tables": []
+      },
+      {
+        "row": 71,
+        "term": "为每日消耗/不同口径下拉新的人数",
+        "hint_tables": []
+      },
+      {
+        "row": 72,
+        "term": "为不同版本口径下周期的LTV/UAC",
+        "hint_tables": []
+      }
+    ],
+    "内容部门": [
+      {
+        "row": 2,
+        "term": "内容剧收入",
+        "hint_tables": []
+      },
+      {
+        "row": 3,
+        "term": "剧归因收入",
+        "hint_tables": []
+      },
+      {
+        "row": 4,
+        "term": "剧集进度时长",
+        "hint_tables": []
+      },
+      {
+        "row": 5,
+        "term": "剧集净时长(剧集播放时长)",
+        "hint_tables": []
+      },
+      {
+        "row": 6,
+        "term": "剧集有效播放",
+        "hint_tables": []
+      },
+      {
+        "row": 7,
+        "term": "剧投放点击率",
+        "hint_tables": []
+      },
+      {
+        "row": 8,
+        "term": "解锁集数",
+        "hint_tables": []
+      },
+      {
+        "row": 9,
+        "term": "解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 10,
+        "term": "人均解锁集数",
+        "hint_tables": []
+      },
+      {
+        "row": 11,
+        "term": "付费人数",
+        "hint_tables": []
+      },
+      {
+        "row": 12,
+        "term": "广告人数",
+        "hint_tables": []
+      },
+      {
+        "row": 13,
+        "term": "订阅人数",
+        "hint_tables": [
+          "a.event_extra",
+          "a.event_name"
+        ]
+      },
+      {
+        "row": 14,
+        "term": "广告收入",
+        "hint_tables": [
+          "a.event_extra",
+          "a.event_name"
+        ]
+      },
+      {
+        "row": 15,
+        "term": "订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 16,
+        "term": "曝光人数",
+        "hint_tables": []
+      },
+      {
+        "row": 17,
+        "term": "播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 18,
+        "term": "有效进度播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 19,
+        "term": "完播人数",
+        "hint_tables": []
+      },
+      {
+        "row": 20,
+        "term": "纯新客收入",
+        "hint_tables": []
+      },
+      {
+        "row": 21,
+        "term": "新客净收入",
+        "hint_tables": []
+      },
+      {
+        "row": 22,
+        "term": "老客收入",
+        "hint_tables": []
+      },
+      {
+        "row": 23,
+        "term": "回收金币总数",
+        "hint_tables": []
+      },
+      {
+        "row": 24,
+        "term": "金币解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 25,
+        "term": "广告解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 26,
+        "term": "金币解锁次数",
+        "hint_tables": []
+      },
+      {
+        "row": 27,
+        "term": "广告解锁次数",
+        "hint_tables": []
+      },
+      {
+        "row": 28,
+        "term": "收支比",
+        "hint_tables": []
+      },
+      {
+        "row": 29,
+        "term": "每周上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 30,
+        "term": "累计上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 31,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 32,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 33,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 34,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 35,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 36,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 37,
+        "term": "新用户人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 38,
+        "term": "新用户人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 39,
+        "term": "新用户人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 40,
+        "term": "人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 41,
+        "term": "人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 42,
+        "term": "人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 43,
+        "term": "订阅会员/非订阅会员 人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 44,
+        "term": "订阅会员/非订阅会员人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 45,
+        "term": "订阅会员/非订阅会员 人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 46,
+        "term": "每周上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 47,
+        "term": "累计上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 48,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 49,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 50,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 51,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 52,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 53,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 54,
+        "term": "新用户人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 55,
+        "term": "新用户人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 56,
+        "term": "新用户人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 57,
+        "term": "人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 58,
+        "term": "人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 59,
+        "term": "人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 60,
+        "term": "订阅会员人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 61,
+        "term": "订阅会员人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 62,
+        "term": "订阅会员人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 63,
+        "term": "非订阅会员人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 64,
+        "term": "非订阅会员人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 65,
+        "term": "首集留存率",
+        "hint_tables": []
+      },
+      {
+        "row": 66,
+        "term": "单集播放次数",
+        "hint_tables": []
+      },
+      {
+        "row": 67,
+        "term": "单集播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 68,
+        "term": "单集播放次数环比",
+        "hint_tables": []
+      },
+      {
+        "row": 69,
+        "term": "单集播放人数环比",
+        "hint_tables": []
+      },
+      {
+        "row": 70,
+        "term": "每秒播放人数趋势",
+        "hint_tables": []
+      },
+      {
+        "row": 71,
+        "term": "播放进度人数趋势",
+        "hint_tables": []
+      },
+      {
+        "row": 72,
+        "term": "非订阅会员人均看剧集数",
+        "hint_tables": []
+      }
+    ],
+    "内容部门_c": [
+      {
+        "row": 2,
+        "term": "内容剧收入_内容商务结算用",
+        "hint_tables": []
+      },
+      {
+        "row": 3,
+        "term": "剧归因收入",
+        "hint_tables": []
+      },
+      {
+        "row": 4,
+        "term": "剧集进度时长",
+        "hint_tables": []
+      },
+      {
+        "row": 5,
+        "term": "剧集净时长(剧集播放时长)",
+        "hint_tables": []
+      },
+      {
+        "row": 6,
+        "term": "剧集有效播放",
+        "hint_tables": []
+      },
+      {
+        "row": 7,
+        "term": "解锁集数",
+        "hint_tables": []
+      },
+      {
+        "row": 8,
+        "term": "解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 9,
+        "term": "人均解锁集数",
+        "hint_tables": []
+      },
+      {
+        "row": 10,
+        "term": "付费人数",
+        "hint_tables": []
+      },
+      {
+        "row": 11,
+        "term": "广告人数",
+        "hint_tables": []
+      },
+      {
+        "row": 12,
+        "term": "订阅人数",
+        "hint_tables": [
+          "a.event_extra",
+          "a.event_name"
+        ]
+      },
+      {
+        "row": 13,
+        "term": "广告收入",
+        "hint_tables": [
+          "a.event_extra",
+          "a.event_name"
+        ]
+      },
+      {
+        "row": 14,
+        "term": "订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 15,
+        "term": "曝光人数",
+        "hint_tables": []
+      },
+      {
+        "row": 16,
+        "term": "播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 17,
+        "term": "有效进度播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 18,
+        "term": "完播人数",
+        "hint_tables": []
+      },
+      {
+        "row": 19,
+        "term": "纯新客收入",
+        "hint_tables": []
+      },
+      {
+        "row": 20,
+        "term": "新客净收入",
+        "hint_tables": []
+      },
+      {
+        "row": 21,
+        "term": "老客收入",
+        "hint_tables": []
+      },
+      {
+        "row": 22,
+        "term": "回收金币总数",
+        "hint_tables": []
+      },
+      {
+        "row": 23,
+        "term": "金币解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 24,
+        "term": "广告解锁人数",
+        "hint_tables": []
+      },
+      {
+        "row": 25,
+        "term": "金币解锁次数",
+        "hint_tables": []
+      },
+      {
+        "row": 26,
+        "term": "广告解锁次数",
+        "hint_tables": []
+      },
+      {
+        "row": 27,
+        "term": "收支比",
+        "hint_tables": []
+      },
+      {
+        "row": 28,
+        "term": "每周上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 29,
+        "term": "累计上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 30,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 31,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 32,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 33,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 34,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 35,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 36,
+        "term": "新用户人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 37,
+        "term": "新用户人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 38,
+        "term": "新用户人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 39,
+        "term": "人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 40,
+        "term": "人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 41,
+        "term": "人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 42,
+        "term": "订阅会员/非订阅会员 人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 43,
+        "term": "订阅会员/非订阅会员人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 44,
+        "term": "订阅会员/非订阅会员 人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 45,
+        "term": "每周上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 46,
+        "term": "累计上新数量",
+        "hint_tables": []
+      },
+      {
+        "row": 47,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 48,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 49,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 50,
+        "term": "渗透率",
+        "hint_tables": []
+      },
+      {
+        "row": 51,
+        "term": "覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 52,
+        "term": "有效覆盖率",
+        "hint_tables": []
+      },
+      {
+        "row": 53,
+        "term": "新用户人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 54,
+        "term": "新用户人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 55,
+        "term": "新用户人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 56,
+        "term": "人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 57,
+        "term": "人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 58,
+        "term": "人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 59,
+        "term": "订阅会员人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 60,
+        "term": "订阅会员人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 61,
+        "term": "订阅会员人均看剧集数",
+        "hint_tables": []
+      },
+      {
+        "row": 62,
+        "term": "非订阅会员人均看剧时长",
+        "hint_tables": []
+      },
+      {
+        "row": 63,
+        "term": "非订阅会员人均看剧部数",
+        "hint_tables": []
+      },
+      {
+        "row": 64,
+        "term": "首集留存率",
+        "hint_tables": []
+      },
+      {
+        "row": 65,
+        "term": "单集播放次数",
+        "hint_tables": []
+      },
+      {
+        "row": 66,
+        "term": "单集播放人数",
+        "hint_tables": []
+      },
+      {
+        "row": 67,
+        "term": "单集播放次数环比",
+        "hint_tables": []
+      },
+      {
+        "row": 68,
+        "term": "单集播放人数环比",
+        "hint_tables": []
+      },
+      {
+        "row": 69,
+        "term": "每秒播放人数趋势",
+        "hint_tables": []
+      },
+      {
+        "row": 70,
+        "term": "播放进度人数趋势",
+        "hint_tables": []
+      },
+      {
+        "row": 71,
+        "term": "非订阅会员人均看剧集数",
+        "hint_tables": []
+      }
+    ],
+    "FF后台_数据指标口径_产品数据": [],
+    "付费运营": [
+      {
+        "row": 2,
+        "term": "当日订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 3,
+        "term": "首次订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 4,
+        "term": "再次订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 5,
+        "term": "续订人数",
+        "hint_tables": []
+      },
+      {
+        "row": 6,
+        "term": "订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 7,
+        "term": "首次订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 8,
+        "term": "再次订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 9,
+        "term": "续订收入",
+        "hint_tables": []
+      },
+      {
+        "row": 10,
+        "term": "周卡订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 11,
+        "term": "月卡订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 12,
+        "term": "年卡订阅人数",
+        "hint_tables": []
+      },
+      {
+        "row": 13,
+        "term": "周卡订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 14,
+        "term": "月卡订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 15,
+        "term": "年卡订阅收入",
+        "hint_tables": []
+      },
+      {
+        "row": 16,
+        "term": "续订率",
+        "hint_tables": []
+      },
+      {
+        "row": 17,
+        "term": "首次续订率",
+        "hint_tables": []
+      },
+      {
+        "row": 18,
+        "term": "内购人数",
+        "hint_tables": []
+      },
+      {
+        "row": 19,
+        "term": "首次内购人数",
+        "hint_tables": []
+      },
+      {
+        "row": 20,
+        "term": "再次内购人数",
+        "hint_tables": []
+      },
+      {
+        "row": 21,
+        "term": "内购收入",
+        "hint_tables": []
+      },
+      {
+        "row": 22,
+        "term": "首次内购收入",
+        "hint_tables": []
+      },
+      {
+        "row": 23,
+        "term": "再次内购收入",
+        "hint_tables": []
+      },
+      {
+        "row": 24,
+        "term": "订阅流失人数",
+        "hint_tables": []
+      },
+      {
+        "row": 25,
+        "term": "订阅流失率",
+        "hint_tables": []
+      },
+      {
+        "row": 26,
+        "term": "订阅回流人数",
+        "hint_tables": []
+      },
+      {
+        "row": 27,
+        "term": "订阅回流率",
+        "hint_tables": []
+      },
+      {
+        "row": 28,
+        "term": "LTV0",
+        "hint_tables": []
+      },
+      {
+        "row": 29,
+        "term": "LTV1",
+        "hint_tables": []
+      },
+      {
+        "row": 30,
+        "term": "LTV7",
+        "hint_tables": []
+      },
+      {
+        "row": 31,
+        "term": "LTV15",
+        "hint_tables": []
+      },
+      {
+        "row": 32,
+        "term": "LTV30",
+        "hint_tables": []
+      },
+      {
+        "row": 33,
+        "term": "订阅LTV0",
+        "hint_tables": []
+      },
+      {
+        "row": 34,
+        "term": "订阅LTV7",
+        "hint_tables": []
+      },
+      {
+        "row": 35,
+        "term": "订阅LTV30",
+        "hint_tables": []
+      },
+      {
+        "row": 36,
+        "term": "内购LTV0",
+        "hint_tables": []
+      },
+      {
+        "row": 37,
+        "term": "内购LTV7",
+        "hint_tables": []
+      },
+      {
+        "row": 38,
+        "term": "内购LTV30",
+        "hint_tables": []
+      },
+      {
+        "row": 39,
+        "term": "总ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 40,
+        "term": "付费ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 41,
+        "term": "订阅ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 42,
+        "term": "内购ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 43,
+        "term": "策略ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 44,
+        "term": "受众ARPU",
+        "hint_tables": []
+      },
+      {
+        "row": 45,
+        "term": "ROI1",
+        "hint_tables": []
+      },
+      {
+        "row": 46,
+        "term": "ROI7",
+        "hint_tables": []
+      },
+      {
+        "row": 47,
+        "term": "ROI15",
+        "hint_tables": []
+      },
+      {
+        "row": 48,
+        "term": "ROI30",
+        "hint_tables": []
+      },
+      {
+        "row": 49,
+        "term": "策略ROI1",
+        "hint_tables": []
+      },
+      {
+        "row": 50,
+        "term": "策略ROI7",
+        "hint_tables": []
+      },
+      {
+        "row": 51,
+        "term": "策略ROI30",
+        "hint_tables": []
+      },
+      {
+        "row": 52,
+        "term": "预估LTV7",
+        "hint_tables": []
+      },
+      {
+        "row": 53,
+        "term": "预估LTV30",
+        "hint_tables": []
+      },
+      {
+        "row": 54,
+        "term": "预估ROI7",
+        "hint_tables": []
+      },
+      {
+        "row": 55,
+        "term": "预估ROI30",
+        "hint_tables": []
+      },
+      {
+        "row": 56,
+        "term": "预估付费转化率",
+        "hint_tables": []
+      },
+      {
+        "row": 57,
+        "term": "预估付费金额",
+        "hint_tables": []
+      },
+      {
+        "row": 58,
+        "term": "策略效果预估",
+        "hint_tables": []
+      },
+      {
+        "row": 59,
+        "term": "策略ROI预估",
+        "hint_tables": []
+      }
+    ]
+  },
+  "top_table_candidates": [
+    [
+      "a.event_name",
+      4
+    ],
+    [
+      "a.event_extra",
+      4
+    ],
+    [
+      "ads.ads_wide_user_create_v3_1d中",
+      2
+    ],
+    [
+      "b.match_id",
+      2
+    ],
+    [
+      "dwm.dwm_user_wide_active_1d中event_name",
+      2
+    ],
+    [
+      "a.user_id",
+      2
+    ],
+    [
+      "ads.ads_wide_user_create_v3_1d中去重用户数",
+      1
+    ],
+    [
+      "dim.dim_user_account_view",
+      1
+    ],
+    [
+      "dwm.dwm_watch_user_reel_play_1d",
+      1
+    ],
+    [
+      "a.short_play_code",
+      1
+    ],
+    [
+      "a.episode",
+      1
+    ],
+    [
+      "dwm.dwm_watch_user_play_time_real_1d",
+      1
+    ],
+    [
+      "dim.dim_admob_amt_fix_rate_info",
+      1
+    ]
+  ]
+}

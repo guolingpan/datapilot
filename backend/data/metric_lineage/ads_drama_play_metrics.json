@@ -1,0 +1,220 @@
+{
+  "file": "ads/ads_drama_play_metrics.sql",
+  "target_table": "ads.ads_drama_play_metrics",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "play",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'enter_reel_play'",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "server_time",
+            "event_extra",
+            "event_id",
+            "user_id",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT HOUR(server_time) AS hours, platform, GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code, COUNT(event_id) AS start_play_count, COUNT(DISTINCT user_id) AS start_play_user FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'enter_reel_play' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "fail",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'reel_play_fail'",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "server_time",
+            "event_extra",
+            "event_id",
+            "user_id",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT HOUR(server_time) AS hours, platform, GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code, COUNT(event_id) AS play_fail_count, COUNT(DISTINCT user_id) AS play_fail_user FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'reel_play_fail' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "metric",
+      "sources": [
+        {
+          "table": "play",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "start_play_count",
+            "start_play_user",
+            "hours",
+            "platform",
+            "short_play_code"
+          ]
+        },
+        {
+          "table": "fail",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "play_fail_count",
+            "play_fail_user",
+            "hours",
+            "platform",
+            "short_play_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.hours, b.hours) AS hours, COALESCE(a.platform, b.platform) AS platform, COALESCE(a.short_play_code, b.short_play_code) AS short_play_code, a.start_play_count, b.play_fail_count, a.start_play_user, b.play_fail_user FROM play AS a FULL OUTER JOIN fail AS b ON a.hours = b.hours AND a.platform = b.platform AND a.short_play_code = b.short_play_code"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "metric",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "hours",
+        "platform",
+        "play_fail_count",
+        "start_play_count",
+        "play_fail_user",
+        "start_play_user",
+        "short_play_code"
+      ],
+      "b": [
+        "short_play_id",
+        "short_play_code",
+        "play_fail_count",
+        "play_fail_user",
+        "hours",
+        "platform"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.hours",
+        "expression": "a.hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id",
+        "expression": "b.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "drama_id",
+        "expression": "NULL AS drama_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_fail_count",
+        "expression": "COALESCE(a.play_fail_count, 0) AS play_fail_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "start_play_count",
+        "expression": "COALESCE(a.start_play_count, 0) AS start_play_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_fail_user",
+        "expression": "COALESCE(a.play_fail_user, 0) AS play_fail_user",
+        "is_aggregate": false
+      },
+      {
+        "name": "start_play_user",
+        "expression": "COALESCE(a.start_play_user, 0) AS start_play_user",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "play",
+    "fail",
+    "metric",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计短剧分小时、分平台的播放与失败指标，用于监控播放质量。",
+    "use_case": "产品运营与技术研发使用，用于监控短剧播放健康度，分析播放失败情况，及时发现故障并优化用户体验。",
+    "metric_meanings": {
+      "start_play_count": "触发进入短剧播放事件的总次数",
+      "start_play_user": "触发进入短剧播放事件的去重用户数",
+      "play_fail_count": "触发短剧播放失败事件的总次数",
+      "play_fail_user": "触发短剧播放失败事件的去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'enter_reel_play'",
+        "meaning": "筛选进入短剧播放的用户行为事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'reel_play_fail'",
+        "meaning": "筛选短剧播放失败的用户行为事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为事件明细数据",
+      "dim.dim_short_play_id_info": "补充短剧ID等基础维度信息",
+      "play": "统计短剧开始播放的基础指标",
+      "fail": "统计短剧播放失败的基础指标",
+      "metric": "汇总关联播放与失败的各项指标"
+    }
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "file": "dwd/dwd_app_event_all_ad_impressions_1d.sql",
+  "target_table": "dwd.dwd_app_event_all_ad_impressions_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT * FROM src.src_app_event_all WHERE day = TO_DATE('${date_var}') AND event_name = 'ad_impressions'"
+      },
+      {
+        "table": "ods.ods_bs_user",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.uid = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "event_id",
+        "event_name",
+        "event_extra",
+        "event_time",
+        "uid",
+        "language",
+        "os_version",
+        "device_id",
+        "app_version",
+        "app_language",
+        "ip_address",
+        "country_code",
+        "model",
+        "server_time",
+        "localtime",
+        "checktime",
+        "session_id",
+        "day",
+        "system_name"
+      ],
+      "b": [
+        "user_id",
+        "user_name",
+        "nick_name",
+        "first_name",
+        "last_name",
+        "phone",
+        "account",
+        "role",
+        "coins",
+        "bonus",
+        "head_picture_url",
+        "create_by",
+        "create_time",
+        "update_by",
+        "update_time",
+        "remark",
+        "tripartite_code",
+        "firebase_source",
+        "bind_time",
+        "country_name",
+        "region",
+        "region_name",
+        "city",
+        "postal_code",
+        "lat_lon",
+        "device_code",
+        "user_status",
+        "sex",
+        "email",
+        "latest_active_date",
+        "is_recharge",
+        "latest_active_ip",
+        "short_play_id",
+        "country_code",
+        "platform"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "a.\"day\" AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_id\"",
+        "expression": "a.\"event_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_name\"",
+        "expression": "a.\"event_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_extra\"",
+        "expression": "a.\"event_extra\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"event_time\"",
+        "expression": "a.\"event_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"uid\"",
+        "expression": "a.\"uid\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "LOWER(a.\"system_name\") AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"language\"",
+        "expression": "a.\"language\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"os_version\"",
+        "expression": "a.\"os_version\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"device_id\"",
+        "expression": "a.\"device_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"app_version\"",
+        "expression": "a.\"app_version\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"app_language\"",
+        "expression": "a.\"app_language\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"ip_address\"",
+        "expression": "a.\"ip_address\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"country_code\"",
+        "expression": "a.\"country_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"model\"",
+        "expression": "a.\"model\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"server_time\"",
+        "expression": "a.\"server_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"localtime\"",
+        "expression": "a.\"localtime\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"checktime\"",
+        "expression": "a.\"checktime\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"session_id\"",
+        "expression": "a.\"session_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.user_id /* ods_bs_user */",
+        "expression": "b.user_id /* ods_bs_user */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"user_name\"",
+        "expression": "b.\"user_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"nick_name\"",
+        "expression": "b.\"nick_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"first_name\"",
+        "expression": "b.\"first_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"last_name\"",
+        "expression": "b.\"last_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"phone\"",
+        "expression": "b.\"phone\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"account\"",
+        "expression": "b.\"account\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"role\"",
+        "expression": "b.\"role\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"coins\"",
+        "expression": "b.\"coins\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"bonus\"",
+        "expression": "b.\"bonus\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"user_id\"",
+        "expression": "b.\"user_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"head_picture_url\"",
+        "expression": "b.\"head_picture_url\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"create_by\"",
+        "expression": "b.\"create_by\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"create_time\"",
+        "expression": "b.\"create_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"update_by\"",
+        "expression": "b.\"update_by\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"update_time\"",
+        "expression": "b.\"update_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"remark\"",
+        "expression": "b.\"remark\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"tripartite_code\"",
+        "expression": "b.\"tripartite_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"firebase_source\"",
+        "expression": "b.\"firebase_source\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"bind_time\"",
+        "expression": "b.\"bind_time\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_country_code",
+        "expression": "b.\"country_code\" AS user_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"country_name\"",
+        "expression": "b.\"country_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"region\"",
+        "expression": "b.\"region\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"region_name\"",
+        "expression": "b.\"region_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"city\"",
+        "expression": "b.\"city\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"postal_code\"",
+        "expression": "b.\"postal_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"lat_lon\"",
+        "expression": "b.\"lat_lon\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"device_code\"",
+        "expression": "b.\"device_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"user_status\"",
+        "expression": "b.\"user_status\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"sex\"",
+        "expression": "b.\"sex\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"email\"",
+        "expression": "b.\"email\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"latest_active_date\"",
+        "expression": "b.\"latest_active_date\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_platform",
+        "expression": "CASE WHEN b.platform = 1 THEN 'android' WHEN b.platform = 2 THEN 'ios' ELSE NULL END AS user_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"is_recharge\"",
+        "expression": "b.\"is_recharge\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"latest_active_ip\"",
+        "expression": "b.\"latest_active_ip\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.\"short_play_id\"",
+        "expression": "b.\"short_play_id\"",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_user"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "23": "ods_bs_user"
+  },
+  "business_enrichment": {
+    "summary": "每日App端广告曝光明细表，记录用户观看广告的行为及用户属性。",
+    "use_case": "广告运营和分析师使用，用于分析用户广告曝光情况、评估广告收益及作为下游汇总的基础。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "src.src_app_event_all",
+        "condition": "event_name = 'ad_impressions'",
+        "meaning": "筛选广告曝光事件"
+      }
+    ],
+    "source_roles": {
+      "src.src_app_event_all": "提供App端用户的广告曝光行为明细",
+      "ods.ods_bs_user": "补充曝光用户的各项基础属性信息"
+    }
+  }
+}

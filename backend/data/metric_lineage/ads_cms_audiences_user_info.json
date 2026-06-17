@@ -1,0 +1,993 @@
+{
+  "file": "ads/ads_cms_audiences_user_info.sql",
+  "target_table": "ads.ads_cms_audiences_user_info",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "continue_t1",
+      "sources": [
+        {
+          "table": "dwd.dwd_grant_bs_bonus_record_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE create_time >= DATE_SUB('${date_var}', '30', DAY) AND create_time < DATE_ADD('${date_var}', '1', 'DAY') AND is_add = 1 AND gold_type = 2",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "create_time",
+            "gold_type",
+            "is_add"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 30天内连续签到天数 */ SELECT user_id, 1 AS type, MAX(continue_day30) AS max_continue_day30, NULL AS max_continue_day7 FROM (SELECT user_id, flag, COUNT(1) AS continue_day30 FROM (SELECT user_id, DATE_SUB(dt, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY dt), DAY) AS flag, dt FROM (SELECT CAST(create_time AS DATE) AS dt, user_id FROM dwd.dwd_grant_bs_bonus_record_view WHERE create_time >= DATE_SUB('${date_var}', '30', DAY) AND create_time < DATE_ADD('${date_var}', '1', 'DAY') AND source IN (2, 4, 31) /* 签到 */ GROUP BY 1, 2) AS t1) AS t2 GROUP BY 1, 2) AS t3 GROUP BY 1, 2 UNION ALL /* 30天内连续观看广告天数 */ SELECT user_id, 2 AS type, MAX(continue_day30) AS max_continue_day30, MAX(continue_day7) AS max_continue_day7 FROM (SELECT user_id, flag, COUNT(1) AS continue_day30, COUNT(CASE WHEN dt >= DATE_SUB"
+    },
+    {
+      "cte_name": "reel_play",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_reel_play_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, MAX(continue_day30) AS max_continue_day30 FROM (SELECT user_id, flag, COUNT(1) AS continue_day30 FROM (SELECT user_id, DATE_SUB(dt, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY dt), DAY) AS flag, dt FROM (SELECT dt, user_id FROM dwm.dwm_watch_user_reel_play_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' GROUP BY 1, 2) AS t1) AS t2 GROUP BY 1, 2) AS t3 GROUP BY 1"
+    },
+    {
+      "cte_name": "ad_impressions",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND type = 'rewards'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "show_cnt",
+            "dt",
+            "type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, SUM(show_cnt) AS show_cnt FROM dwm.dwm_ad_user_ad_impressions_1d WHERE dt = '${date_var}' AND type = 'rewards' GROUP BY 1"
+    },
+    {
+      "cte_name": "episode_unlock_success",
+      "sources": [
+        {
+          "table": "dwm.dwm_csum_user_episode_unlock_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "unlock_cnt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, SUM(unlock_cnt) AS unlock_cnt FROM dwm.dwm_csum_user_episode_unlock_success_1d WHERE dt = '${date_var}' GROUP BY 1"
+    },
+    {
+      "cte_name": "recharege_show",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_recharge_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "recharge_show_cnt",
+            "dt",
+            "scene"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, SUM(recharge_show_cnt) AS recharge_show_cnt, SUM(CASE WHEN scene = 'ads_coins' THEN recharge_show_cnt ELSE NULL END) AS unlock_pop_cnt FROM dwm.dwm_trade_user_recharge_show_1d WHERE dt = '${date_var}' GROUP BY 1"
+    },
+    {
+      "cte_name": "order_cancel",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_wide_order_create_info_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "order_create_cancel_cnt",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('unlockbox_order_create_cancel') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_id",
+            "event_name",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, MAX(order_cancel_cnt) AS order_cancel_cnt, MAX(unlockbox_order_cancel_cnt) AS unlockbox_order_cancel_cnt FROM (SELECT user_id, SUM(order_create_cancel_cnt) AS order_cancel_cnt, 0 AS unlockbox_order_cancel_cnt FROM dwm.dwm_trade_wide_order_create_info_1d WHERE dt = '${date_var}' GROUP BY 1 UNION ALL SELECT user_id, 0 AS order_create_cancel_cnt, COUNT(1) AS unlockbox_order_cancel_cnt FROM (SELECT dt, user_id, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('unlockbox_order_create_cancel') AND NOT user_id IS NULL) AS t1 WHERE rn = 1 GROUP BY 1) AS t2 GROUP BY 1"
+    },
+    {
+      "cte_name": "incentive",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_incentive_ad_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = DATE_SUB('${date_var}', '1', DAY)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "ad_today_times",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 激励广告曝光 */ SELECT user_id, MAX(incentive_ad_cnt_yesterday) AS incentive_ad_cnt_yesterday, MAX(ad_total_times) AS ad_total_times, MAX(ad3_day_times) AS ad3_day_times, MAX(ad7_day_times) AS ad7_day_times, MAX(ad30_day_times) AS ad30_day_times FROM (SELECT user_id, 0 AS incentive_ad_cnt_yesterday, ad_total_times, ad3_day_times, ad7_day_times, ad30_day_times FROM (SELECT user_id, ad_total_times, ad3_day_times, ad7_day_times, ad30_day_times, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY dt DESC) AS rn FROM dwd.dwd_ad_incentive_ad_view WHERE is_last = 1) AS t1 WHERE rn = 1 UNION ALL SELECT user_id, MAX(ad_today_times) AS incentive_ad_cnt_yesterday, 0 AS ad_total_times, 0 AS ad3_day_times, 0 AS ad7_day_times, 0 AS ad30_day_times FROM dwd.dwd_ad_incentive_ad_view WHERE dt = DATE_SUB('${date_v"
+    },
+    {
+      "cte_name": "watch",
+      "sources": [
+        {
+          "table": "dwd.dwd_watch_user_watch_history_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "drama_id",
+            "last_watch_time",
+            "short_play_id",
+            "dt",
+            "id",
+            "watched_max_episode_num"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, lst_watch_short_play_id, SUM(watched_max_episode_num) AS watch_total_epis_nums, BITMAP_AGG(short_play_id) AS watch_short_play_ids, COUNT(DISTINCT CASE WHEN dt = '${date_var}' THEN short_play_id ELSE NULL END) AS watch_sps, COUNT(DISTINCT CASE WHEN dt = '${date_var}' AND watched_max_episode_num >= 4 THEN short_play_id ELSE NULL END) AS eff_watch_sps, MAP_FROM_ARRAYS(ARRAY_AGG(short_play_id ORDER BY short_play_id), ARRAY_AGG(watched_max_episode_num ORDER BY short_play_id)) AS watch_sp_epis, NOW() AS etl_tm FROM (SELECT user_id, lst_watch_short_play_id, drama_id, short_play_id, dt, watched_max_episode_num, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY short_play_id) AS sp_rn FROM (SELECT user_id, LAST_VALUE(short_play_id) OVER (PARTITION BY user_id ORDER BY last_watch_time,"
+    },
+    {
+      "cte_name": "inapp",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "short_play_id",
+            "order_status",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, COUNT(CASE WHEN dt = '${date_var}' THEN 1 ELSE NULL END) AS inapp_cnt, COUNT(CASE WHEN dt >= DATE_SUB('${date_var}', '7', DAY) THEN 1 ELSE NULL END) AS inapp_cnt7, COUNT(CASE WHEN dt >= DATE_SUB('${date_var}', '30', DAY) THEN 1 ELSE NULL END) AS inapp_cnt30, COUNT(1) AS inapp_cnt_td, SUM(dollar) AS inapp_amt_td, SUM(CASE WHEN dt = '${date_var}' THEN dollar ELSE 0 END) AS inapp_amt, SUM(CASE WHEN dt >= DATE_SUB('${date_var}', '7', DAY) THEN dollar ELSE 0 END) AS inapp_amt7, BITMAP_AGG(short_play_id) AS inapp_short_play_id_td FROM dwd.dwd_trade_bs_order_view WHERE order_status IN (2, 5) GROUP BY 1"
+    },
+    {
+      "cte_name": "sub",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "status",
+            "start_time",
+            "end_time",
+            "create_time",
+            "real_dollar",
+            "short_play_id",
+            "product_id",
+            "id"
+          ]
+        },
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "real_dollar",
+            "short_play_id",
+            "duration",
+            "user_id",
+            "product_id",
+            "status",
+            "end_time",
+            "id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, MAX(CASE WHEN t1.status = 1 AND CAST(t1.end_time AS DATE) >= '${date_var}' THEN 1 ELSE 0 END) AS sub_status, MAX(lst_sub_type) AS lst_sub_type, BITMAP_TO_STRING(BITMAP_AGG(CASE WHEN t1.status = 1 AND CAST(t1.end_time AS DATE) >= DATE_SUB('${date_var}', '30', DAY) THEN duration ELSE NULL END)) AS sub_type_30, COUNT(1) AS sub_cnt_td, COUNT(CASE WHEN create_time >= DATE_SUB('${date_var}', '30', DAY) THEN 1 ELSE NULL END) AS sub_cnt30, SUM(real_dollar) AS sub_amt_td, BITMAP_AGG(short_play_id) AS sub_short_play_id_td, MAX(CASE WHEN t1.status = 1 THEN end_time ELSE NULL END) AS sub_end_time, MAX(CASE WHEN t1.status = 1 AND duration = 7 THEN end_time ELSE NULL END) AS week_sub_end_time, MAX(CASE WHEN t1.status = 1 AND duration = 31 THEN end_time ELSE NULL END) AS month_sub_end_tim"
+    },
+    {
+      "cte_name": "short_play_class",
+      "sources": [
+        {
+          "table": "dim.dim_mg_short_play_class_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "class_id"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "short_play_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(b.short_play_code, '') AS short_play_code, ARRAY_DISTINCT(ARRAY_AGG(a.class_id ORDER BY a.class_id)) AS sub_class_ids FROM dim.dim_mg_short_play_class_view AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_id = b.short_play_id GROUP BY 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "acc",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "continue_t1",
+        "alias": "ct1",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = ct1.user_id AND ct1.type = 1",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "continue_t1",
+        "alias": "ct2",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = ct2.user_id AND ct2.type = 2",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "continue_t1",
+        "alias": "ct3",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = ct3.user_id AND ct3.type = 3",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ad_impressions",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = ad_impressions.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "episode_unlock_success",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = episode_unlock_success.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "recharege_show",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = recharege_show.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "order_cancel",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = order_cancel.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "incentive",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = incentive.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "watch",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = watch.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "reel_play",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = reel_play.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "inapp",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = inapp.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "sub",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = sub.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dws.dws_user_wide_active_td",
+        "alias": "active",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = active.user_id AND active.dt = '${date_var}'",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_bs_country_timezone_view",
+        "alias": "cc",
+        "join_type": "LEFT",
+        "on_condition": "active.country_code = cc.abbr_name",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dws.dws_ad_user_admatch_td",
+        "alias": "adm",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = adm.user_id AND adm.dt = '${date_var}'",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_bs_user_config_view",
+        "alias": "cf",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = cf.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "sp",
+        "join_type": "LEFT",
+        "on_condition": "adm.short_play_code = sp.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "short_play_class",
+        "alias": "sp_class",
+        "join_type": "LEFT",
+        "on_condition": "adm.short_play_code = sp_class.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "acc": [
+        "user_id",
+        "create_time",
+        "bonus",
+        "coins"
+      ],
+      "active": [
+        "country_code",
+        "app_language",
+        "platform",
+        "model",
+        "app_version",
+        "os_version",
+        "lst_active_tm",
+        "user_id",
+        "dt"
+      ],
+      "cc": [
+        "time_zone",
+        "abbr_name"
+      ],
+      "adm": [
+        "channel",
+        "campaign_name",
+        "short_play_code",
+        "user_id",
+        "dt"
+      ],
+      "sub": [
+        "sub_type_30",
+        "sub_end_time",
+        "week_sub_end_time",
+        "month_sub_end_time",
+        "sub_status",
+        "lst_sub_type",
+        "sub_cnt_td",
+        "sub_cnt30",
+        "sub_amt_td",
+        "user_id",
+        "sub_short_play_id_td"
+      ],
+      "watch": [
+        "watch_short_play_ids",
+        "watch_sp_epis",
+        "lst_watch_short_play_id",
+        "watch_sps",
+        "eff_watch_sps",
+        "watch_total_epis_nums",
+        "user_id"
+      ],
+      "sp_class": [
+        "sub_class_ids",
+        "short_play_code"
+      ],
+      "sp": [
+        "label_id",
+        "short_play_id",
+        "sub_class_id",
+        "short_play_code"
+      ],
+      "recharege_show": [
+        "recharge_show_cnt",
+        "unlock_pop_cnt",
+        "user_id"
+      ],
+      "inapp": [
+        "inapp_cnt_td",
+        "inapp_cnt",
+        "inapp_cnt7",
+        "inapp_cnt30",
+        "inapp_amt_td",
+        "inapp_amt",
+        "inapp_amt7",
+        "user_id",
+        "inapp_short_play_id_td"
+      ],
+      "cf": [
+        "renew_status",
+        "user_id"
+      ],
+      "order_cancel": [
+        "order_cancel_cnt",
+        "unlockbox_order_cancel_cnt",
+        "user_id"
+      ],
+      "ct3": [
+        "max_continue_day30",
+        "max_continue_day7",
+        "user_id",
+        "type"
+      ],
+      "ct1": [
+        "max_continue_day30",
+        "user_id",
+        "type"
+      ],
+      "ct2": [
+        "max_continue_day30",
+        "max_continue_day7",
+        "user_id",
+        "type"
+      ],
+      "incentive": [
+        "incentive_ad_cnt_yesterday",
+        "ad3_day_times",
+        "ad7_day_times",
+        "ad30_day_times",
+        "ad_total_times",
+        "user_id"
+      ],
+      "reel_play": [
+        "max_continue_day30",
+        "user_id"
+      ],
+      "episode_unlock_success": [
+        "unlock_cnt",
+        "user_id"
+      ],
+      "ad_impressions": [
+        "user_id",
+        "show_cnt"
+      ],
+      "b": [
+        "short_play_code",
+        "short_play_id",
+        "duration",
+        "product_id"
+      ],
+      "a": [
+        "short_play_id",
+        "user_id",
+        "status",
+        "start_time",
+        "end_time",
+        "create_time",
+        "class_id",
+        "product_id"
+      ],
+      "t1": [
+        "status",
+        "end_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.user_id",
+        "expression": "acc.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.country_code",
+        "expression": "active.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.app_language",
+        "expression": "active.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "cc.time_zone",
+        "expression": "cc.time_zone",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.platform",
+        "expression": "active.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.model",
+        "expression": "active.model",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.app_version",
+        "expression": "active.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.os_version",
+        "expression": "active.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.channel",
+        "expression": "adm.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id_tail",
+        "expression": "PMOD(acc.user_id, 10) AS user_id_tail",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "acc.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "active.lst_active_tm",
+        "expression": "active.lst_active_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt_td",
+        "expression": "COALESCE(inapp.inapp_amt_td, 0) + COALESCE(sub.sub_amt_td, 0) AS pay_amt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "recharge_show",
+        "expression": "COALESCE(recharege_show.recharge_show_cnt, 0) AS recharge_show",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_pop_cnt",
+        "expression": "COALESCE(recharege_show.unlock_pop_cnt, 0) AS unlock_pop_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_cnt_td",
+        "expression": "COALESCE(inapp.inapp_cnt_td, 0) AS inapp_cnt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_cnt",
+        "expression": "COALESCE(inapp.inapp_cnt, 0) AS inapp_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_cnt7",
+        "expression": "COALESCE(inapp.inapp_cnt7, 0) AS inapp_cnt7",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_cnt30",
+        "expression": "COALESCE(inapp.inapp_cnt30, 0) AS inapp_cnt30",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_amt_td",
+        "expression": "COALESCE(inapp.inapp_amt_td, 0) AS inapp_amt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_amt",
+        "expression": "COALESCE(inapp.inapp_amt, 0) AS inapp_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "inapp_amt7",
+        "expression": "COALESCE(inapp.inapp_amt7, 0) AS inapp_amt7",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_status",
+        "expression": "COALESCE(sub.sub_status, 0) AS sub_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_type",
+        "expression": "COALESCE(sub.lst_sub_type, 0) AS sub_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub.sub_type_30",
+        "expression": "sub.sub_type_30",
+        "is_aggregate": false
+      },
+      {
+        "name": "renew_status",
+        "expression": "COALESCE(cf.renew_status, 0) AS renew_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_cnt_td",
+        "expression": "COALESCE(sub.sub_cnt_td, 0) AS sub_cnt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_cnt30",
+        "expression": "COALESCE(sub.sub_cnt30, 0) AS sub_cnt30",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_amt_td",
+        "expression": "COALESCE(sub.sub_amt_td, 0) AS sub_amt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub.sub_end_time",
+        "expression": "sub.sub_end_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub.week_sub_end_time",
+        "expression": "sub.week_sub_end_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub.month_sub_end_time",
+        "expression": "sub.month_sub_end_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_cancel_cnt",
+        "expression": "COALESCE(order_cancel.order_cancel_cnt, 0) AS order_cancel_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlockbox_order_cancel_cnt",
+        "expression": "COALESCE(order_cancel.unlockbox_order_cancel_cnt, 0) AS unlockbox_order_cancel_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bonus",
+        "expression": "COALESCE(acc.bonus, 0) AS bonus",
+        "is_aggregate": false
+      },
+      {
+        "name": "coins",
+        "expression": "COALESCE(acc.coins, 0) AS coins",
+        "is_aggregate": false
+      },
+      {
+        "name": "tokens",
+        "expression": "COALESCE(acc.bonus, 0) + COALESCE(acc.coins, 0) AS tokens",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_obtain_bonus_days30",
+        "expression": "COALESCE(ct3.max_continue_day30, 0) AS continue_obtain_bonus_days30",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_sign_days30",
+        "expression": "COALESCE(ct1.max_continue_day30, 0) AS continue_sign_days30",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_watch_ad_days30",
+        "expression": "COALESCE(ct2.max_continue_day30, 0) AS continue_watch_ad_days30",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_bonus",
+        "expression": "COALESCE(ad_impressions.show_cnt, 0) - COALESCE(episode_unlock_success.unlock_cnt, 0) AS ad_bonus",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_obtain_bonus_days7",
+        "expression": "COALESCE(ct3.max_continue_day7, 0) AS continue_obtain_bonus_days7",
+        "is_aggregate": false
+      },
+      {
+        "name": "incentive_ad_cnt_yesterday",
+        "expression": "COALESCE(incentive.incentive_ad_cnt_yesterday, 0) AS incentive_ad_cnt_yesterday",
+        "is_aggregate": false
+      },
+      {
+        "name": "incentive_ad_cnt_3",
+        "expression": "COALESCE(incentive.ad3_day_times, 0) AS incentive_ad_cnt_3",
+        "is_aggregate": false
+      },
+      {
+        "name": "incentive_ad_cnt_7",
+        "expression": "COALESCE(incentive.ad7_day_times, 0) AS incentive_ad_cnt_7",
+        "is_aggregate": false
+      },
+      {
+        "name": "incentive_ad_cnt_30",
+        "expression": "COALESCE(incentive.ad30_day_times, 0) AS incentive_ad_cnt_30",
+        "is_aggregate": false
+      },
+      {
+        "name": "incentive_ad_cnt_td",
+        "expression": "COALESCE(incentive.ad_total_times, 0) AS incentive_ad_cnt_td",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_watch_days_30",
+        "expression": "COALESCE(reel_play.max_continue_day30, 0) AS continue_watch_days_30",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_unlock_cnt",
+        "expression": "COALESCE(episode_unlock_success.unlock_cnt, 0) AS ad_unlock_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "continue_watch_ad_days7",
+        "expression": "COALESCE(ct2.max_continue_day7, 0) AS continue_watch_ad_days7",
+        "is_aggregate": false
+      },
+      {
+        "name": "match_short_play_id",
+        "expression": "COALESCE(sp.short_play_id, 0) AS match_short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch.watch_short_play_ids",
+        "expression": "watch.watch_short_play_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_short_play_ids",
+        "expression": "BITMAP_ANDNOT(BITMAP_OR(COALESCE(inapp.inapp_short_play_id_td, TO_BITMAP(0)), COALESCE(sub.sub_short_play_id_td, TO_BITMAP(0))), TO_BITMAP(0)) AS pay_short_play_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_watch_short_play_id",
+        "expression": "COALESCE(watch.lst_watch_short_play_id, 0) AS lst_watch_short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_sps",
+        "expression": "COALESCE(watch.watch_sps, 0) AS watch_sps",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff_watch_sps",
+        "expression": "COALESCE(watch.eff_watch_sps, 0) AS eff_watch_sps",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_total_epis_nums",
+        "expression": "COALESCE(watch.watch_total_epis_nums, 0) AS watch_total_epis_nums",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_class_id",
+        "expression": "COALESCE(sp.sub_class_id, 0) AS sub_class_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp_class.sub_class_ids",
+        "expression": "sp_class.sub_class_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.label_id",
+        "expression": "sp.label_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "adm.campaign_name",
+        "expression": "adm.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch.watch_sp_epis",
+        "expression": "watch.watch_sp_epis",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_grant_bs_bonus_record_view",
+    "dwm.dwm_watch_user_reel_play_1d",
+    "dwm.dwm_ad_user_ad_impressions_1d",
+    "dwm.dwm_csum_user_episode_unlock_success_1d",
+    "dwm.dwm_trade_user_recharge_show_1d",
+    "dwm.dwm_trade_wide_order_create_info_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "dwd.dwd_ad_incentive_ad_view",
+    "dwd.dwd_watch_user_watch_history_view",
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dim.dim_sub_product_info_view",
+    "dim.dim_mg_short_play_class_view",
+    "dim.dim_short_play_id_info",
+    "dim.dim_user_account_view",
+    "continue_t1",
+    "ad_impressions",
+    "episode_unlock_success",
+    "recharege_show",
+    "order_cancel",
+    "incentive",
+    "watch",
+    "reel_play",
+    "inapp",
+    "sub",
+    "dws.dws_user_wide_active_td",
+    "dim.dim_bs_country_timezone_view",
+    "dws.dws_ad_user_admatch_td",
+    "dim.dim_bs_user_config_view",
+    "short_play_class"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "10": "30天内连续签到天数",
+    "20": "签到",
+    "28": "30天内连续观看广告天数",
+    "38": "广告",
+    "46": "30天内获得bonus天数",
+    "114": "激励广告曝光"
+  },
+  "business_enrichment": {
+    "summary": "统计CMS受众用户的多维行为特征（播放、广告、解锁、充值等），用于精准营销。",
+    "use_case": "运营和营销团队使用，用于圈选特定行为特征的用户群体，进行定向推送、发券或广告投放策略调整。",
+    "metric_meanings": {
+      "show_cnt": "当日激励广告曝光总次数",
+      "unlock_cnt": "当日成功解锁剧集的总次数",
+      "recharge_show_cnt": "当日充值面板的展示总次数",
+      "order_create_cancel_cnt": "当日解锁框创建订单后取消的总次数",
+      "ad_today_times": "当日观看激励广告的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_grant_bs_bonus_record_view",
+        "condition": "is_add = 1 AND gold_type = 2",
+        "meaning": "筛选获取特定奖励金币的记录"
+      },
+      {
+        "table": "dwm.dwm_ad_user_ad_impressions_1d",
+        "condition": "type = 'rewards'",
+        "meaning": "仅统计激励广告类型的曝光"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('unlockbox_order_create_cancel')",
+        "meaning": "筛选解锁框订单取消事件"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供基础用户账户维度信息",
+      "dwd.dwd_grant_bs_bonus_record_view": "提供用户获取奖励金币明细",
+      "dwm.dwm_watch_user_reel_play_1d": "提供用户短剧播放汇总数据",
+      "dwm.dwm_ad_user_ad_impressions_1d": "提供用户广告曝光汇总数据",
+      "dwm.dwm_csum_user_episode_unlock_success_1d": "提供用户剧集解锁汇总数据",
+      "dwm.dwm_trade_user_recharge_show_1d": "提供用户充值面板曝光汇总数据",
+      "dwm.dwm_trade_wide_order_create_info_1d": "提供用户订单取消汇总数据",
+      "dwd.dwd_flow_app_event_all_view": "提供用户行为事件明细",
+      "dwd.dwd_ad_incentive_ad_view": "提供激励广告明细数据"
+    }
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "file": "ads/ads_bi_short_play_retention_1d.sql",
+  "target_table": "ads.ads_bi_short_play_retention_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "platform",
+            "reg_tm",
+            "pay_amt",
+            "short_play_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "reg_tm",
+            "pay_amt",
+            "short_play_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "country_code",
+            "platform",
+            "short_play_code",
+            "reg_tm",
+            "pay_amt",
+            "dt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, CASE WHEN DATEDIFF(dt, reg_tm, DAY) = 0 THEN 1 ELSE 0 END AS is_new, COALESCE(country_code, '') AS country_code, COALESCE(platform, -99) AS platform, COALESCE(short_play_code, -99) AS short_play_code, BITMAP_AGG(user_id) AS pay_unt, SUM(pay_amt) AS pay_amt, BITMAP_AGG(CASE WHEN type = 1 THEN user_id ELSE NULL END) AS order_unt, SUM(CASE WHEN type = 1 THEN pay_amt ELSE 0 END) AS order_amt, BITMAP_AGG(CASE WHEN type = 2 THEN user_id ELSE NULL END) AS sub_unt, SUM(CASE WHEN type = 2 THEN pay_amt ELSE 0 END) AS sub_amt FROM (SELECT dt, 1 AS type, a.user_id, a.country_code, a.platform, b.short_play_code, reg_tm, pay_amt FROM dwm.dwm_trade_user_order_1d AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_id = b.short_play_id WHERE dt = '${date_var}' AND order_status IN (2, "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(a.dt, b.dt, c.dt) AS dt, COALESCE(a.is_new, b.is_new, c.is_new) AS is_new, COALESCE(a.country_code, b.country_code, c.country_code) AS country_code, COALESCE(a.platform, b.platform, c.platform) AS platform, COALESCE(a.short_play_code, b.short_play_code, c.short_play_code) AS short_play_code, watch_unt, eff_watch_unt, fst_episode_watch_unt, fst_eff_episode_watch_unt, episode_2_watch_unt, episode_3_watch_unt, episode_10_watch_unt, episode_20_watch_unt, episode_30_watch_unt, episode"
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "sp",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = sp.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "is_new",
+        "country_code",
+        "platform",
+        "short_play_code",
+        "watch_unt",
+        "eff_watch_unt",
+        "watch_duration",
+        "eff_watch_duration",
+        "fst_episode_watch_unt",
+        "fst_eff_episode_watch_unt",
+        "episode_2_watch_unt",
+        "episode_3_watch_unt",
+        "episode_10_watch_unt",
+        "episode_20_watch_unt",
+        "episode_30_watch_unt",
+        "episode_40_watch_unt",
+        "episode_50_watch_unt",
+        "episode_60_watch_unt",
+        "episode_70_watch_unt",
+        "episode_80_watch_unt",
+        "episode_90_watch_unt",
+        "episode_more100_watch_unt",
+        "pay_unt",
+        "pay_amt",
+        "order_unt",
+        "order_amt",
+        "sub_unt",
+        "sub_amt",
+        "like_unt",
+        "end_episode_watch_unt"
+      ],
+      "sp": [
+        "short_play_name",
+        "short_play_name_alias",
+        "short_play_type",
+        "class_id",
+        "sub_class_id",
+        "class_name",
+        "sub_class_name",
+        "label_id",
+        "label_name",
+        "total_episodes",
+        "pub_time",
+        "short_play_code",
+        "language_code"
+      ],
+      "c": [
+        "like_unt",
+        "dt",
+        "is_new",
+        "country_code",
+        "platform",
+        "short_play_code"
+      ],
+      "a": [
+        "dt",
+        "is_new",
+        "country_code",
+        "platform",
+        "short_play_code",
+        "user_id",
+        "event_extra",
+        "event_name",
+        "short_play_id",
+        "eff_watch_cnt",
+        "episode"
+      ],
+      "b": [
+        "dt",
+        "is_new",
+        "country_code",
+        "platform",
+        "short_play_code",
+        "user_id",
+        "short_play_id",
+        "total_episodes"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "t1.dt",
+        "expression": "t1.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.is_new",
+        "expression": "t1.is_new",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.country_code",
+        "expression": "t1.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.platform",
+        "expression": "t1.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "COALESCE(ARRAY_TO_STRING(sp.language_code, ','), '') AS language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_code",
+        "expression": "t1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_name",
+        "expression": "sp.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_name_alias",
+        "expression": "sp.short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_type",
+        "expression": "sp.short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.class_id",
+        "expression": "sp.class_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.sub_class_id",
+        "expression": "sp.sub_class_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.class_name",
+        "expression": "sp.class_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.sub_class_name",
+        "expression": "sp.sub_class_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.label_id",
+        "expression": "sp.label_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.label_name",
+        "expression": "sp.label_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.total_episodes",
+        "expression": "sp.total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.pub_time",
+        "expression": "sp.pub_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.watch_unt",
+        "expression": "t1.watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.eff_watch_unt",
+        "expression": "t1.eff_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.watch_duration",
+        "expression": "t1.watch_duration",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.eff_watch_duration",
+        "expression": "t1.eff_watch_duration",
+        "is_aggregate": false
+      },
+      {
+        "name": "complete_unt",
+        "expression": "t1.end_episode_watch_unt AS complete_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.fst_episode_watch_unt",
+        "expression": "t1.fst_episode_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.fst_eff_episode_watch_unt",
+        "expression": "t1.fst_eff_episode_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_2_watch_unt",
+        "expression": "t1.episode_2_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_3_watch_unt",
+        "expression": "t1.episode_3_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_10_watch_unt",
+        "expression": "t1.episode_10_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_20_watch_unt",
+        "expression": "t1.episode_20_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_30_watch_unt",
+        "expression": "t1.episode_30_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_40_watch_unt",
+        "expression": "t1.episode_40_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_50_watch_unt",
+        "expression": "t1.episode_50_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_60_watch_unt",
+        "expression": "t1.episode_60_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_70_watch_unt",
+        "expression": "t1.episode_70_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_80_watch_unt",
+        "expression": "t1.episode_80_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_90_watch_unt",
+        "expression": "t1.episode_90_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.episode_more100_watch_unt",
+        "expression": "t1.episode_more100_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.pay_unt",
+        "expression": "t1.pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.pay_amt",
+        "expression": "t1.pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.order_unt",
+        "expression": "t1.order_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.order_amt",
+        "expression": "t1.order_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.sub_unt",
+        "expression": "t1.sub_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.sub_amt",
+        "expression": "t1.sub_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.like_unt",
+        "expression": "t1.like_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_trade_user_order_1d",
+    "dim.dim_short_play_id_info",
+    "dwm.dwm_trade_user_subscribe_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "每日脚本"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧的用户留存及付费情况，面向短剧运营分析场景。",
+    "use_case": "短剧运营和管理层使用，用于评估各短剧的用户留存表现及变现能力，辅助内容采购和推广决策。",
+    "metric_meanings": {
+      "pay_amt": "短剧每日产生的有效支付总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选支付成功或已完成的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选处于生效或成功状态的订阅记录"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_trade_user_order_1d": "提供用户购买短剧的有效订单及金额",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅短剧的有效记录",
+      "dim.dim_short_play_id_info": "提供短剧名称、分类等基础属性维度"
+    }
+  }
+}

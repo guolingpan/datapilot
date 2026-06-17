@@ -1,0 +1,239 @@
+{
+  "file": "dwm/dwm_flow_user_reel_show_1d_new_mod2.sql",
+  "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:v)",
+        "alias": "v",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, b.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, a.short_play_code, a.scene, a.module_id, a.module_name, a.type, a.ab_test_id, a.level_type, a.level_num, a.position_id, a.resource_bit_id, a.audiences_recommend_id, a.tab_id, a.tab_name, b.create_time AS reg_tm, DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id AS "
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "scene",
+        "module_id",
+        "module_name",
+        "type",
+        "ab_test_id",
+        "level_type",
+        "level_num",
+        "position_id",
+        "resource_bit_id",
+        "audiences_recommend_id",
+        "tab_id",
+        "tab_name",
+        "user_id"
+      ],
+      "b": [
+        "user_id",
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id_mod",
+        "expression": "2 AS user_id_mod",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, short_play_code, scene, module_id, module_name, type, ab_test_id, level_type, level_num, position_id, re",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_id",
+        "expression": "module_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_name",
+        "expression": "module_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "type",
+        "expression": "type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "position_id",
+        "expression": "position_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "resource_bit_id",
+        "expression": "resource_bit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "audiences_recommend_id",
+        "expression": "audiences_recommend_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "tab_id",
+        "expression": "tab_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "tab_name",
+        "expression": "tab_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "show_cnt",
+        "expression": "show_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /*  清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "------------------------------",
+    "8": "表达式分区建表才支持 这种写法---",
+    "23": "清洗时间",
+    "48": "曝光次数",
+    "49": "当天首次曝光时间",
+    "50": "当天末次曝光时间"
+  },
+  "business_enrichment": {
+    "summary": "统计单日用户维度的短视频曝光汇总数据，用于分析流量分发与用户活跃。",
+    "use_case": "推荐算法与内容运营团队使用，用于评估短视频曝光量及用户浏览深度，辅助优化推荐分发策略。",
+    "metric_meanings": {
+      "show_cnt": "用户单日短视频总曝光次数"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

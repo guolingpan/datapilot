@@ -1,0 +1,36 @@
+CREATE VIEW `dim`.`dim_mg_campaign_info_view`
+(
+  `id` COMMENT "主键id",
+  `campaign_id` COMMENT "投放id",
+  `campaign_name` COMMENT "投放名称",
+  `app` COMMENT "产品",
+  `channel` COMMENT "渠道",
+  `invest` COMMENT "投放方式",
+  `platform` COMMENT "系统",
+  `optimizer` COMMENT "优化师",
+  `cdate` COMMENT "日期",
+  `short_play_id` COMMENT "短剧id",
+  `short_play_code` COMMENT "短剧编号",
+  `unlock_type` COMMENT "结算类型",
+  `lock_begin` COMMENT "付费卡点",
+  `episode_price` COMMENT "单集价格",
+  `feesku` COMMENT "sku模板",
+  `customize` COMMENT "自定义（campaignName最后的other数据）",
+  `remark` COMMENT "备注",
+  `ad_switch` COMMENT "广告开关 0为关/1为开",
+  `account_id` COMMENT "广告账号ID",
+  `source_code` COMMENT "来源",
+  `operation_status` COMMENT "系列操作状态：1.启用，2.禁用",
+  `campaign_create_time` COMMENT "系列创建时间",
+  `campaign_status` COMMENT "campaign状态",
+  `campaign_update_time` COMMENT "系列修改时间",
+  `start_time` COMMENT "投放开始时间",
+  `advertising_status` COMMENT "投放状态(1.投放中,2.关停,3.已排期,4.其他)",
+  `create_by` COMMENT "创建者",
+  `create_time` COMMENT "创建时间",
+  `update_by` COMMENT "更新者",
+  `update_time` COMMENT "更新时间",
+  `del_flag` COMMENT "删除标志 0-未删除 1-已删除"
+) AS
+SELECT `ods`.`ods_mg_campaign`.`id`, `ods`.`ods_mg_campaign`.`campaign_id`, `ods`.`ods_mg_campaign`.`campaign_name`, `ods`.`ods_mg_campaign`.`app`, `ods`.`ods_mg_campaign`.`channel`, `ods`.`ods_mg_campaign`.`invest`, lower(`ods`.`ods_mg_campaign`.`system`) AS `platform`, `ods`.`ods_mg_campaign`.`optimizer`, `ods`.`ods_mg_campaign`.`cdate`, `ods`.`ods_mg_campaign`.`short_play_id`, `ods`.`ods_mg_campaign`.`short_play_code`, `ods`.`ods_mg_campaign`.`unlock_type`, `ods`.`ods_mg_campaign`.`lock_begin`, `ods`.`ods_mg_campaign`.`episode_price`, `ods`.`ods_mg_campaign`.`feesku`, `ods`.`ods_mg_campaign`.`customize`, `ods`.`ods_mg_campaign`.`remark`, `ods`.`ods_mg_campaign`.`ad_switch`, `ods`.`ods_mg_campaign`.`account_id`, `ods`.`ods_mg_campaign`.`source_code`, `ods`.`ods_mg_campaign`.`operation_status`, hours_add(`ods`.`ods_mg_campaign`.`campaign_create_time`, 8) AS `campaign_create_time`, `ods`.`ods_mg_campaign`.`campaign_status`, hours_add(`ods`.`ods_mg_campaign`.`campaign_update_time`, 8) AS `campaign_update_time`, hours_add(`ods`.`ods_mg_campaign`.`start_time`, 8) AS `start_time`, `ods`.`ods_mg_campaign`.`advertising_status`, `ods`.`ods_mg_campaign`.`create_by`, hours_add(`ods`.`ods_mg_campaign`.`create_time`, 8) AS `create_time`, `ods`.`ods_mg_campaign`.`update_by`, hours_add(`ods`.`ods_mg_campaign`.`update_time`, 8) AS `update_time`, `ods`.`ods_mg_campaign`.`del_flag`
+FROM `ods`.`ods_mg_campaign`;

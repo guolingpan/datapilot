@@ -1,0 +1,111 @@
+{
+  "file": "ads/ads_wide_short_play_trailer_info_1d.sql",
+  "target_table": "ads.ads_wide_short_play_trailer_info_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------预告片 播放进度数据---------------- */ SELECT dt, short_play_code, user_id, SUM(watch_cnt) AS watch_cnt /* 预告片观看次数 */, SUM(CASE WHEN watch_progress_percent >= 30 THEN watch_cnt ELSE 0 END) AS watch_30percent_cnt /* 预告片有效观看次数 */ FROM dwm.dwm_watch_user_playback_progress_track_1d WHERE dt = '${date_var}' AND type = 'trailer' GROUP BY 1, 2, 3 UNION ALL /* --------预告片 reel_play  播放数据---------------- */ SELECT dt, short_play_code, user_id, SUM(watch_cnt) AS watch_cnt, 0 AS watch_30percent_cnt /*  r"
+      },
+      {
+        "table": "dim.dim_short_play_trailer_info_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.short_play_code = b.trailer_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "watch_cnt",
+        "watch_30percent_cnt",
+        "short_play_code"
+      ],
+      "b": [
+        "short_play_id",
+        "trailer_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id /* 剧id */",
+        "expression": "b.short_play_id /* 剧id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.trailer_id /* 预告片id */",
+        "expression": "b.trailer_id /* 预告片id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "SUM(a.watch_cnt) AS watch_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_30percent_cnt",
+        "expression": "SUM(a.watch_30percent_cnt) AS watch_30percent_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_trailer_info_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "6": "剧id",
+    "7": "预告片id",
+    "12": "--------预告片 播放进度数据----------------",
+    "14": "预告片观看次数",
+    "15": "预告片有效观看次数",
+    "22": "--------预告片 reel_play  播放数据----------------",
+    "28": "reel_play 这个事件没有播放进度记录",
+    "32": "预告片",
+    "36": "---- 预告片的剧id 信息 ----"
+  },
+  "business_enrichment": {
+    "summary": "每日短剧预告片播放统计，用于分析预告片播放量及观看留存表现。",
+    "use_case": "内容运营团队使用。通过分析预告片播放量及30%观看留存，评估预告片质量，优化短剧宣发策略与引流效果。",
+    "metric_meanings": {
+      "watch_cnt": "预告片总播放次数，按日汇总用户的播放行为。",
+      "watch_30percent_cnt": "预告片观看进度达到30%的次数，衡量有效观看。"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_playback_progress_track_1d",
+        "condition": "type = 'trailer'",
+        "meaning": "仅筛选内容类型为预告片的播放记录。"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_playback_progress_track_1d": "提供用户每日观看进度及播放次数明细。",
+      "dim.dim_short_play_trailer_info_view": "提供短剧与预告片的关联基础信息。"
+    }
+  }
+}

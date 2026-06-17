@@ -1,0 +1,490 @@
+{
+  "file": "ads/ads_wide_user_create_v3_1d.sql",
+  "target_table": "ads.ads_wide_user_create_v3_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "ad",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "platform",
+            "create_time",
+            "device_id",
+            "user_id",
+            "dt",
+            "campaign_id",
+            "cp_campaign_name",
+            "cp_short_play_code",
+            "cp_channel",
+            "cp_invest",
+            "cp_optimizer",
+            "cp_account_id",
+            "rn",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "ad",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "campaign_id",
+            "cp_campaign_name",
+            "cp_short_play_code",
+            "cp_channel",
+            "cp_invest",
+            "cp_optimizer",
+            "cp_account_id",
+            "is_valid_report_v3",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT t2.dt, t2.user_id, t2.campaign_id, t2.campaign_name, t2.short_play_code, t2.channel, t2.invest, t2.optimizer, b.country_code, t2.account_id, b.platform, b.create_time, b.device_id FROM (SELECT dt, user_id, campaign_id, cp_campaign_name AS campaign_name, cp_short_play_code AS short_play_code, cp_channel AS channel, cp_invest AS invest, cp_optimizer AS optimizer, cp_account_id AS account_id FROM (SELECT dt, user_id, campaign_id, cp_campaign_name, cp_short_play_code, cp_channel, cp_invest, cp_optimizer, cp_account_id, ROW_NUMBER() OVER (PARTITION BY dt, user_id ORDER BY create_time, campaign_id, cp_campaign_name, cp_short_play_code, cp_channel, cp_invest, cp_optimizer, cp_account_id) AS rn FROM dwd.dwd_ad_bs_ad_match_view AS ad WHERE dt = '${date_var}' AND is_valid_report_v3 = 1) AS t1"
+    },
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status = 2",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, MAX(order_user_id) AS order_user_id, MAX(subscribe_user_id) AS subscribe_user_id FROM (SELECT dt, user_id, user_id AS order_user_id, NULL AS subscribe_user_id FROM dwm.dwm_trade_user_order_1d WHERE dt = '${date_var}' AND order_status = 2 UNION ALL SELECT dt, user_id, NULL AS order_user_id, user_id AS subscribe_user_id FROM dwm.dwm_trade_user_subscribe_1d WHERE dt = '${date_var}' AND status = 1) AS order_t1 GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "register",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'register' AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "server_time",
+            "os_version",
+            "app_language",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, os_version, app_language, app_version FROM (/* 首次 */ SELECT dt, user_id, server_time, os_version, app_language, app_version, ROW_NUMBER() OVER (PARTITION BY dt, user_id ORDER BY server_time, os_version, app_language, app_version) AS rn2 FROM (/* 事件去重 */ SELECT dt, event_id, event_name, user_id, server_time, os_version, app_language, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'register' AND NOT user_id IS NULL) AS a1 WHERE rn = 1) AS a2 WHERE rn2 = 1"
+    },
+    {
+      "cte_name": "active",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "os_version",
+            "app_version",
+            "app_language",
+            "fst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, os_version, app_version, app_language FROM (SELECT dt, user_id, os_version, app_version, app_language, ROW_NUMBER() OVER (PARTITION BY dt, user_id ORDER BY fst_tm, os_version, app_version, app_language) AS rn FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}') AS active_t1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:acc)",
+        "alias": "acc",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, country_code, platform, create_time, device_id FROM dim.dim_user_account_view WHERE create_time >= '${date_var}' AND create_time < DATE_ADD('${date_var}', '1', 'DAY')"
+      },
+      {
+        "table": "ad",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "acc.user_id = ad.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "sp",
+        "join_type": "LEFT",
+        "on_condition": "ad.short_play_code = sp.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_optimizer_view",
+        "alias": "op",
+        "join_type": "LEFT",
+        "on_condition": "ad.optimizer = op.optimizer_short_name AND optimizer_short_name <> '' AND NOT optimizer_short_name IS NULL AND op.del_flag = 0",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "order_info",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "COALESCE(acc.user_id, ad.user_id) = COALESCE(order_info.order_user_id, order_info.subscribe_user_id)",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "active",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "COALESCE(acc.user_id, ad.user_id) = active.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:report)",
+        "alias": "report",
+        "join_type": "LEFT",
+        "on_condition": "COALESCE(acc.user_id, ad.user_id) = report.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id FROM dim.dim_bs_app_report_view WHERE CAST(create_time AS DATE) = '${date_var}' GROUP BY 1"
+      },
+      {
+        "table": "register",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "COALESCE(acc.user_id, ad.user_id) = register.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "acc": [
+        "user_id",
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform"
+      ],
+      "ad": [
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "channel",
+        "invest",
+        "optimizer",
+        "account_id",
+        "user_id",
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform"
+      ],
+      "sp": [
+        "short_play_name",
+        "short_play_code"
+      ],
+      "op": [
+        "optimizer_group_id",
+        "optimizer_group_name",
+        "del_flag",
+        "optimizer_short_name"
+      ],
+      "active": [
+        "os_version",
+        "app_language",
+        "app_version",
+        "user_id"
+      ],
+      "register": [
+        "os_version",
+        "app_language",
+        "app_version",
+        "user_id"
+      ],
+      "report": [
+        "user_id"
+      ],
+      "order_info": [
+        "order_user_id",
+        "subscribe_user_id"
+      ],
+      "t2": [
+        "dt",
+        "user_id",
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "channel",
+        "invest",
+        "optimizer",
+        "account_id"
+      ],
+      "b": [
+        "country_code",
+        "platform",
+        "create_time",
+        "device_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', acc.user_id, ad.user_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.user_id /* 全新新增 */",
+        "expression": "acc.user_id /* 全新新增 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "match_uid",
+        "expression": "ad.user_id AS match_uid /* 归因新增 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "COALESCE(acc.create_time, ad.create_time) AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF('${date_var}', COALESCE(acc.create_time, ad.create_time), DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "LOWER(COALESCE(acc.country_code, ad.country_code)) AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "LOWER(COALESCE(acc.platform, ad.platform)) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_id",
+        "expression": "COALESCE(acc.device_id, ad.device_id) AS device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "COALESCE(active.os_version, register.os_version) AS os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "COALESCE(active.app_language, register.app_language) AS app_language /* 可能需要个映射表, */",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "COALESCE(active.app_version, register.app_version) AS app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.campaign_id /* campaign_id */",
+        "expression": "ad.campaign_id /* campaign_id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.campaign_name /* campaign_name */",
+        "expression": "ad.campaign_name /* campaign_name */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.short_play_code /* 短剧code */",
+        "expression": "ad.short_play_code /* 短剧code */",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_name /* 短剧名 */",
+        "expression": "sp.short_play_name /* 短剧名 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.channel /* 渠道 */",
+        "expression": "ad.channel /* 渠道 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.invest /* 投放方式 */",
+        "expression": "ad.invest /* 投放方式 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.optimizer /* 优化师 */",
+        "expression": "ad.optimizer /* 优化师 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.account_id /* 账号Id */",
+        "expression": "ad.account_id /* 账号Id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "op.optimizer_group_id /* 优化师组id */",
+        "expression": "op.optimizer_group_id /* 优化师组id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "op.optimizer_group_name /* 优化师组名 */",
+        "expression": "op.optimizer_group_name /* 优化师组名 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_app_report",
+        "expression": "CASE WHEN NOT report.user_id IS NULL THEN 1 ELSE 0 END AS is_app_report",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_subscribe",
+        "expression": "CASE WHEN NOT order_info.subscribe_user_id IS NULL THEN 1 ELSE 0 END AS is_subscribe /* 订阅用户 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_order",
+        "expression": "CASE WHEN NOT order_info.order_user_id IS NULL THEN 1 ELSE 0 END AS is_order /* 内购用户 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "dwm.dwm_user_wide_active_1d",
+    "ad",
+    "dim.dim_short_play_id_info",
+    "dim.dim_mg_optimizer_view",
+    "order_info",
+    "active",
+    "register"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "66": "首次",
+    "69": "事件去重",
+    "90": "全新新增",
+    "91": "归因新增",
+    "98": "可能需要个映射表,",
+    "100": "campaign_id",
+    "101": "campaign_name",
+    "102": "短剧code",
+    "103": "短剧名",
+    "104": "渠道",
+    "105": "投放方式",
+    "106": "优化师",
+    "107": "账号Id",
+    "108": "优化师组id",
+    "109": "优化师组名",
+    "111": "订阅用户",
+    "112": "内购用户"
+  },
+  "business_enrichment": {
+    "summary": "统计每日新增用户的广告归因、活跃及付费转化，用于买量效果评估。",
+    "use_case": "投放优化师和运营人员。用于分析不同广告计划、短剧的新增用户质量及首日付费转化，从而调整买量策略。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1",
+        "meaning": "仅保留有效的V3版本广告归因记录"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE dt = '${date_var}' AND order_status = 2",
+        "meaning": "仅统计已支付成功的订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "WHERE dt = '${date_var}' AND status = 1",
+        "meaning": "仅统计当前生效的订阅记录"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'register' AND NOT user_id IS NULL",
+        "meaning": "筛选有明确用户ID的注册行为"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "create_time >= '${date_var}' AND create_time < DATE_ADD('${date_var}', '1', 'DAY')",
+        "meaning": "筛选当日新创建的用户账号"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "确定当日新增用户大盘及基础属性",
+      "dwd.dwd_ad_bs_ad_match_view": "补充用户的广告归因与投放成本信息",
+      "dwm.dwm_trade_user_order_1d": "补充用户首日单买付费数据",
+      "dwm.dwm_trade_user_subscribe_1d": "补充用户首日会员订阅数据",
+      "dwd.dwd_flow_app_event_all_view": "补充用户注册事件及设备环境信息",
+      "dwm.dwm_user_wide_active_1d": "补充用户首日活跃及版本语言信息",
+      "dim.dim_short_play_id_info": "补充归因对应的短剧维度信息",
+      "dim.dim_mg_optimizer_view": "补充广告计划对应的优化师信息"
+    }
+  }
+}

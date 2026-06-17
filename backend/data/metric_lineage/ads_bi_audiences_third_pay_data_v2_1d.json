@@ -1,0 +1,833 @@
+{
+  "file": "ads/ads_bi_audiences_third_pay_data_v2_1d.sql",
+  "target_table": "ads.ads_bi_audiences_third_pay_data_v2_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "au",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_audiences_event_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' /* and user_id in(13750613  ,37886329) */",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "audience_id",
+            "event_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, audience_id FROM (SELECT dt, user_id, audience_id, event_time, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time DESC) AS rn FROM dwd.dwd_flow_app_audiences_event_view WHERE dt = '${date_var}' /* and user_id in(13750613  ,37886329) */) AS a WHERE rn = 1"
+    },
+    {
+      "cte_name": "base_data",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.order_status IN (2, 5) /* and user_id=20480169 */",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_type",
+            "pay_time",
+            "dollar",
+            "country_code",
+            "app_language",
+            "platform",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= '2026-01-09' AND dt <= '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5) /*  and user_id=20480169 order by dt */",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_type",
+            "create_time",
+            "real_dollar",
+            "country_code",
+            "app_language",
+            "platform",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 内购的---------- */ SELECT dt, user_id, order_type, pay_time AS create_time, dollar AS pay_amt, 1 AS tps, COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.platform, 0) AS platform FROM dwd.dwd_trade_bs_order_view AS a WHERE dt <= '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.order_status IN (2, 5) /* and user_id=20480169 */ UNION ALL /* --------订阅的------------- */ SELECT dt, user_id, order_type, create_time, a.real_dollar AS pay_amt, 2 AS tps, COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.platform, 0) AS platform FROM dwd.dwd_trade_subscription_user_view AS a WHERE a.dt >= '2026-01-09' AND dt <= '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.status"
+    },
+    {
+      "cte_name": "fst_pay",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_type",
+            "country_code",
+            "app_language",
+            "platform",
+            "user_id",
+            "pay_amt",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT d.dt, d.order_type, d.country_code, d.app_language, d.platform, d.user_id AS fst_pay_user, d.pay_amt AS fst_pay_amt FROM base_data AS d INNER JOIN (SELECT user_id, order_type, country_code, app_language, platform, create_time FROM base_data QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY create_time) = 1) AS f ON d.user_id = f.user_id AND f.create_time = d.create_time AND d.order_type = f.order_type /*  关联条件==》时间精确到时分秒以及支付类型 */ AND d.country_code = f.country_code AND d.app_language = f.app_language AND d.platform = f.platform"
+    },
+    {
+      "cte_name": "fst_sub",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.tps = 2",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_type",
+            "user_id",
+            "pay_amt",
+            "tps",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT d.dt, d.order_type, d.user_id AS fst_sub_user, d.pay_amt AS fst_sub_amt FROM base_data AS d INNER JOIN (SELECT user_id, order_type, create_time FROM base_data WHERE tps = 2 QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY create_time) = 1) AS f ON d.user_id = f.user_id AND f.create_time = d.create_time AND d.order_type = f.order_type WHERE d.tps = 2"
+    },
+    {
+      "cte_name": "fst_inapp",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.tps = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_type",
+            "user_id",
+            "pay_amt",
+            "tps",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT d.dt, d.order_type, d.user_id AS fst_inapp_user, d.pay_amt AS fst_inapp_amt FROM base_data AS d INNER JOIN (SELECT user_id, order_type, create_time FROM base_data WHERE tps = 1 QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY create_time) = 1) AS f ON d.user_id = f.user_id AND f.create_time = d.create_time AND d.order_type = f.order_type WHERE d.tps = 1"
+    },
+    {
+      "cte_name": "renew",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.tps = 2",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_type",
+            "user_id",
+            "pay_amt",
+            "tps",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT d.dt, d.user_id AS renew_user, d.order_type, SUM(d.pay_amt) AS renew_amt, 'subscription' AS product_type FROM base_data AS d INNER JOIN (SELECT user_id, order_type, dt AS fst_any_dt FROM base_data WHERE tps = 2 QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY create_time) = 1) AS f ON d.user_id = f.user_id AND d.order_type = f.order_type AND f.fst_any_dt < d.dt WHERE d.tps = 2 GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "continued_inapp",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.tps = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_type",
+            "user_id",
+            "pay_amt",
+            "tps",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT d.dt, d.user_id AS continued_user, d.order_type, SUM(d.pay_amt) AS continued_amt, 'inapp' AS product_type FROM base_data AS d INNER JOIN (SELECT user_id, order_type, dt AS fst_any_dt FROM base_data WHERE tps = 1 QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY create_time) = 1) AS f ON d.user_id = f.user_id AND d.order_type = f.order_type AND f.fst_any_dt < d.dt WHERE d.tps = 1 GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "order_data",
+      "sources": [
+        {
+          "table": "fst_inapp",
+          "alias": "e",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "re_pay_unt",
+            "re_pay_cnt",
+            "re_pay_amt",
+            "fst_inapp_amt",
+            "fst_inapp_user",
+            "order_type",
+            "dt"
+          ]
+        },
+        {
+          "table": "continued_inapp",
+          "alias": "g",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "re_pay_unt",
+            "re_pay_cnt",
+            "re_pay_amt",
+            "continued_amt",
+            "continued_user",
+            "order_type",
+            "dt"
+          ]
+        },
+        {
+          "table": "fst_sub",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "fst_sub_amt",
+            "order_type",
+            "dt",
+            "fst_sub_user"
+          ]
+        },
+        {
+          "table": "renew",
+          "alias": "f",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "renew_amt",
+            "renew_user",
+            "order_type",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "order_type",
+            "pay_cnt",
+            "pay_amt",
+            "reg_days",
+            "order_status"
+          ]
+        },
+        {
+          "table": "ads.ads_bi_audiences_third_pay_data_1d_mid",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "user_type",
+            "order_type",
+            "pay_cnt",
+            "pay_amt",
+            "1_sub_unt",
+            "2_sub_unt",
+            "3_sub_unt",
+            "4_sub_unt",
+            "5_sub_unt",
+            "6_sub_unt",
+            "7_sub_unt",
+            "8_sub_unt",
+            "9_sub_unt",
+            "10_sub_unt",
+            "over_10_sub_unt",
+            "re_pay_unt",
+            "re_pay_cnt",
+            "re_pay_amt",
+            "2_reten_unt",
+            "3_reten_unt",
+            "4_reten_unt",
+            "5_reten_unt",
+            "6_reten_unt",
+            "7_reten_unt",
+            "8_reten_unt",
+            "9_reten_unt",
+            "10_reten_unt",
+            "over_10_reten_unt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* ----------------------内购与订阅的数据汇总 ------------------------------ */ SELECT a.dt, a.user_id, COALESCE(a.country_code, 'other') AS country_code, COALESCE(a.app_language, 'other') AS app_language, COALESCE(a.platform, 0) AS platform, a.user_type, a.order_type, SUM(a.pay_cnt) AS pay_cnt, SUM(a.pay_amt) AS pay_amt, SUM(\"1_sub_unt\") AS \"1_sub_unt\" /* 首订人数 */, SUM(\"2_sub_unt\") AS \"2_sub_unt\" /* 2订人数 */, SUM(\"3_sub_unt\") AS \"3_sub_unt\" /* 3订人数 */, SUM(\"4_sub_unt\") AS \"4_sub_unt\" /* 4订人数 */, SUM(\"5_sub_unt\") AS \"5_sub_unt\" /* 5订人数 */, SUM(\"6_sub_unt\") AS \"6_sub_unt\" /* 6订人数 */, SUM(\"7_sub_unt\") AS \"7_sub_unt\" /* 7订人数 */, SUM(\"8_sub_unt\") AS \"8_sub_unt\" /* 8订人数 */, SUM(\"9_sub_unt\") AS \"9_sub_unt\" /* 9订人数 */, SUM(\"10_sub_unt\") AS \"10_sub_unt\" /* 10订人数 */, SUM(over_10_sub_unt) AS over_10_sub_unt /* "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_data",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "au",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = b.dt AND a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "fst_pay",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = c.dt AND a.user_id = c.fst_pay_user AND a.order_type = c.order_type AND a.country_code = c.country_code AND a.app_language = c.app_language AND a.platform = c.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_type",
+        "order_type",
+        "pay_cnt",
+        "pay_amt",
+        "user_id",
+        "real_dollar",
+        "order_status",
+        "status",
+        "1_sub_unt",
+        "2_sub_unt",
+        "3_sub_unt",
+        "4_sub_unt",
+        "5_sub_unt",
+        "6_sub_unt",
+        "7_sub_unt",
+        "8_sub_unt",
+        "9_sub_unt",
+        "10_sub_unt",
+        "over_10_sub_unt",
+        "re_sub_unt",
+        "re_sub_cnt",
+        "re_pay_amt",
+        "2_reten_unt",
+        "3_reten_unt",
+        "4_reten_unt",
+        "5_reten_unt",
+        "6_reten_unt",
+        "7_reten_unt",
+        "8_reten_unt",
+        "9_reten_unt",
+        "10_reten_unt",
+        "over_10_reten_unt",
+        "re_pay_unt",
+        "re_pay_cnt",
+        "reg_days"
+      ],
+      "b": [
+        "audience_id",
+        "dt",
+        "user_id"
+      ],
+      "c": [
+        "fst_pay_amt",
+        "fst_pay_user",
+        "platform",
+        "app_language",
+        "country_code",
+        "order_type",
+        "dt"
+      ],
+      "d": [
+        "dt",
+        "order_type",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_id",
+        "pay_amt",
+        "tps",
+        "create_time",
+        "fst_sub_amt",
+        "fst_sub_user"
+      ],
+      "f": [
+        "platform",
+        "order_type",
+        "fst_any_dt",
+        "app_language",
+        "user_id",
+        "create_time",
+        "country_code",
+        "renew_amt",
+        "renew_user",
+        "dt"
+      ],
+      "e": [
+        "fst_inapp_amt",
+        "fst_inapp_user",
+        "order_type",
+        "dt"
+      ],
+      "g": [
+        "continued_amt",
+        "continued_user",
+        "order_type",
+        "dt"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.audience_id",
+        "expression": "b.audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_type",
+        "expression": "a.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.order_type",
+        "expression": "a.order_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "COUNT(DISTINCT a.user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "SUM(a.pay_cnt) AS pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(a.pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "1_sub_unt",
+        "expression": "SUM(\"1_sub_unt\") AS \"1_sub_unt\" /* 首订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "2_sub_unt",
+        "expression": "SUM(\"2_sub_unt\") AS \"2_sub_unt\" /* 2订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "3_sub_unt",
+        "expression": "SUM(\"3_sub_unt\") AS \"3_sub_unt\" /* 3订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "4_sub_unt",
+        "expression": "SUM(\"4_sub_unt\") AS \"4_sub_unt\" /* 4订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "5_sub_unt",
+        "expression": "SUM(\"5_sub_unt\") AS \"5_sub_unt\" /* 5订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "6_sub_unt",
+        "expression": "SUM(\"6_sub_unt\") AS \"6_sub_unt\" /* 6订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "7_sub_unt",
+        "expression": "SUM(\"7_sub_unt\") AS \"7_sub_unt\" /* 7订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "8_sub_unt",
+        "expression": "SUM(\"8_sub_unt\") AS \"8_sub_unt\" /* 8订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "9_sub_unt",
+        "expression": "SUM(\"9_sub_unt\") AS \"9_sub_unt\" /* 9订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "10_sub_unt",
+        "expression": "SUM(\"10_sub_unt\") AS \"10_sub_unt\" /* 10订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "over_10_sub_unt",
+        "expression": "SUM(over_10_sub_unt) AS over_10_sub_unt /* 大于10订人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "re_pay_unt",
+        "expression": "SUM(re_pay_unt) AS re_pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "re_pay_cnt",
+        "expression": "SUM(re_pay_cnt) AS re_pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "re_pay_amt",
+        "expression": "SUM(re_pay_amt) AS re_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "2_reten_unt",
+        "expression": "SUM(\"2_reten_unt\") AS \"2_reten_unt\" /* 留存指标 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "3_reten_unt",
+        "expression": "SUM(\"3_reten_unt\") AS \"3_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "4_reten_unt",
+        "expression": "SUM(\"4_reten_unt\") AS \"4_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "5_reten_unt",
+        "expression": "SUM(\"5_reten_unt\") AS \"5_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "6_reten_unt",
+        "expression": "SUM(\"6_reten_unt\") AS \"6_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "7_reten_unt",
+        "expression": "SUM(\"7_reten_unt\") AS \"7_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "8_reten_unt",
+        "expression": "SUM(\"8_reten_unt\") AS \"8_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "9_reten_unt",
+        "expression": "SUM(\"9_reten_unt\") AS \"9_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "10_reten_unt",
+        "expression": "SUM(\"10_reten_unt\") AS \"10_reten_unt\"",
+        "is_aggregate": true
+      },
+      {
+        "name": "over_10_reten_unt",
+        "expression": "SUM(over_10_reten_unt) AS over_10_reten_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_pay_unt",
+        "expression": "COUNT(DISTINCT c.fst_pay_user) AS fst_pay_unt /* --------新增的指标首次付费的 --------- */",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_pay_amt",
+        "expression": "SUM(c.fst_pay_amt) AS fst_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_inapp_unt",
+        "expression": "SUM(fst_inapp_unt) AS fst_inapp_unt /* 内购的 --------- */",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_inapp_amt",
+        "expression": "SUM(fst_inapp_amt) AS fst_inapp_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "continued_unt",
+        "expression": "SUM(continued_unt) AS continued_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "continued_amt",
+        "expression": "SUM(continued_amt) AS continued_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_sub_amt",
+        "expression": "SUM(fst_sub_amt) AS fst_sub_amt /* -----------订阅的 ---------------- */",
+        "is_aggregate": true
+      },
+      {
+        "name": "renew_unt",
+        "expression": "SUM(renew_unt) AS renew_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "renew_amt",
+        "expression": "SUM(renew_amt) AS renew_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_audiences_event_view",
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "base_data",
+    "fst_inapp",
+    "continued_inapp",
+    "fst_sub",
+    "renew",
+    "dwm.dwm_trade_user_order_1d",
+    "ads.ads_bi_audiences_third_pay_data_1d_mid",
+    "order_data",
+    "au",
+    "fst_pay"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "受众用户 -----------",
+    "8": "and user_id in(13750613  ,37886329)",
+    "14": "--------------收入数据合并--------------",
+    "16": "内购的----------",
+    "20": "and user_id=20480169",
+    "23": "--------订阅的-------------",
+    "28": "and user_id=20480169 order by dt",
+    "33": "计算首次付费指标（当天首次收入,不管是内购还是订阅）",
+    "46": "关联条件==》时间精确到时分秒以及支付类型",
+    "49": "首次订阅收入---",
+    "65": "首次内购收入---",
+    "81": "计算续费指标（当天有订阅且非首次）",
+    "101": "计算持续内购指标（当天有内购且非首次）",
+    "124": "----------------------内购与订阅的数据汇总 ------------------------------",
+    "130": "首订人数",
+    "131": "2订人数",
+    "132": "3订人数",
+    "133": "4订人数",
+    "134": "5订人数",
+    "135": "6订人数",
+    "136": "7订人数",
+    "137": "8订人数",
+    "138": "9订人数",
+    "139": "10订人数",
+    "140": "大于10订人数",
+    "145": "留存指标",
+    "157": "--------新增的指标---------",
+    "162": "-----------订阅的 ----------------",
+    "169": "内购的-------------",
+    "172": "首订人数",
+    "173": "2订人数",
+    "174": "3订人数",
+    "175": "4订人数",
+    "176": "5订人数",
+    "177": "6订人数",
+    "178": "7订人数",
+    "179": "8订人数",
+    "180": "9订人数",
+    "181": "10订人数",
+    "182": "大于10订人数",
+    "183": "退款人数",
+    "184": "退款次数",
+    "185": "退款金额",
+    "186": "首订完,二次订阅人数",
+    "196": "0305新增的指标---内购的 ------",
+    "201": "-----------订阅的 ----------------",
+    "207": "内购的-------------",
+    "210": "退款人数",
+    "211": "退款次数",
+    "212": "退款金额",
+    "215": "and a.user_id=10959399",
+    "219": "首次内购收入---",
+    "222": "计算持续内购指标（当天有内购且非首次）",
+    "226": "-------订阅的------------------",
+    "231": "支付成功次数",
+    "232": "支付收入",
+    "233": "首订人数",
+    "234": "2订人数",
+    "235": "3订人数",
+    "236": "4订人数",
+    "237": "5订人数",
+    "238": "6订人数",
+    "239": "7订人数",
+    "240": "8订人数",
+    "241": "9订人数",
+    "242": "10订人数",
+    "243": "大于10订人数",
+    "244": "退款人数",
+    "245": "退款次数",
+    "246": "退款金额",
+    "247": "首订完,二次订阅人数",
+    "261": "-----------订阅的 ----------------",
+    "269": "支付成功次数",
+    "270": "支付收入",
+    "271": "首订人数",
+    "272": "2订人数",
+    "273": "3订人数",
+    "274": "4订人数",
+    "275": "5订人数",
+    "276": "6订人数",
+    "277": "7订人数",
+    "278": "8订人数",
+    "279": "9订人数",
+    "280": "10订人数",
+    "281": "大于10订人数",
+    "282": "退款人数",
+    "283": "退款次数",
+    "284": "退款金额",
+    "285": "首订完,二次订阅人数",
+    "301": "首次订阅收入---",
+    "304": "计算续费指标（当天有订阅且非首次）",
+    "317": "首订人数",
+    "318": "2订人数",
+    "319": "3订人数",
+    "320": "4订人数",
+    "321": "5订人数",
+    "322": "6订人数",
+    "323": "7订人数",
+    "324": "8订人数",
+    "325": "9订人数",
+    "326": "10订人数",
+    "327": "大于10订人数",
+    "332": "留存指标",
+    "344": "--------新增的指标首次付费的 ---------",
+    "347": "内购的 ---------",
+    "352": "-----------订阅的 ----------------",
+    "362": "计算首次付费指标（当天首次任意收入）",
+    "364": "where a.user_id=20480169"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各受众群体的支付与各阶订阅转化情况，用于变现分析。",
+    "use_case": "商业化和运营团队使用。用于评估不同受众包的付费意愿及各阶订阅转化率，从而优化投放与变现策略。",
+    "metric_meanings": {
+      "pay_unt": "去重后的支付总人数",
+      "pay_cnt": "累计支付总次数",
+      "pay_amt": "累计支付总金额",
+      "1_sub_unt": "完成首次订阅的去重人数",
+      "2_sub_unt": "完成第2次订阅的去重人数",
+      "3_sub_unt": "完成第3次订阅的去重人数",
+      "4_sub_unt": "完成第4次订阅的去重人数",
+      "5_sub_unt": "完成第5次订阅的去重人数",
+      "6_sub_unt": "完成第6次订阅的去重人数",
+      "7_sub_unt": "完成第7次订阅的去重人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "a.order_type IN (3, 4, 5, 6) AND a.order_status IN (2, 5)",
+        "meaning": "筛选特定类型且支付成功的订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5)",
+        "meaning": "筛选特定类型且状态有效的订阅"
+      },
+      {
+        "table": "base_data",
+        "condition": "WHERE d.tps = 2",
+        "meaning": "筛选交易类型为连续订阅的记录"
+      },
+      {
+        "table": "base_data",
+        "condition": "WHERE d.tps = 1",
+        "meaning": "筛选交易类型为单次内购的记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_audiences_event_view": "提供每日受众触达的用户明细",
+      "dwd.dwd_trade_bs_order_view": "提供基础订单交易及金额明细",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅状态及周期明细"
+    }
+  }
+}

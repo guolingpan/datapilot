@@ -1,0 +1,244 @@
+{
+  "file": "ads/ads_bi_short_play_base_data_1d.sql",
+  "target_table": "ads.ads_bi_short_play_base_data_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_wide_short_play_base_data_1d",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.short_play_code, a.label_name, MAX(lock_begin) AS lock_begin FROM dim.dim_short_play_id_info AS a LEFT JOIN dim.dim_short_play_config_view AS b ON a.short_play_id = b.short_play_id GROUP BY 1, 2"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "short_play_code",
+        "label_name",
+        "short_play_id"
+      ],
+      "b": [
+        "label_name",
+        "lock_begin",
+        "short_play_code",
+        "short_play_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "channel",
+        "expression": "channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_name",
+        "expression": "language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_episodes",
+        "expression": "total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "release_time",
+        "expression": "release_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name_alias",
+        "expression": "short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_type",
+        "expression": "short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "class_id",
+        "expression": "class_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_class_id",
+        "expression": "sub_class_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "class_name",
+        "expression": "class_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_class_name",
+        "expression": "sub_class_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "content_type",
+        "expression": "content_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.label_name",
+        "expression": "b.label_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.lock_begin",
+        "expression": "b.lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "iap_amt",
+        "expression": "iap_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_amt",
+        "expression": "sub_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_amt",
+        "expression": "ad_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_amt",
+        "expression": "new_user_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_amt",
+        "expression": "total_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "cost_amt",
+        "expression": "cost_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_short_play_base_data_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "79": "`language_name` varchar(65533) NULL COMMENT \"短剧语言中文\",",
+    "109": "优先来源账户表，然后是ad_match表",
+    "110": "优先来源账户表，然后是ad_match表",
+    "113": "1：归因，0：自然",
+    "118": "and( user_id in(10452500 ,10008758)or  match_id in(10452500,10008758))",
+    "120": "AND short_play_code IN (   '107118','100922','111887','120617'  )",
+    "125": "-----------------------收入数据 --------------------------",
+    "128": "2）内购收入",
+    "140": "3）订阅收入",
+    "149": "4）广告收入",
+    "154": "sum(if(fix.rate is null,ad.ecpm,ad.ecpm * fix.rate))",
+    "155": "当日广告收入",
+    "174": "归因类型",
+    "178": "归因剧",
+    "179": "媒体值",
+    "192": "内购",
+    "193": "订阅",
+    "194": "广告",
+    "195": "总收入",
+    "199": "算自然用户的----",
+    "231": "-------------算归因用户的---------------------",
+    "259": "关联归因用户信息 ------------",
+    "270": "投放消耗",
+    "303": "v3逻辑的--------------",
+    "312": "优先来源账户表，然后是ad_match表",
+    "313": "优先来源账户表，然后是ad_match表",
+    "316": "1：归因，0：自然",
+    "321": "and( user_id in(10452500 ,10008758)or  match_id in(10452500,10008758))",
+    "323": "AND short_play_code IN (   '107118','100922','111887','120617'  )",
+    "324": "where rank_1<=2",
+    "328": "-----------------------收入数据 --------------------------",
+    "331": "2）内购收入",
+    "343": "3）订阅收入",
+    "352": "4）广告收入",
+    "357": "sum(if(fix.rate is null,ad.ecpm,ad.ecpm * fix.rate))",
+    "358": "当日广告收入",
+    "377": "归因类型",
+    "381": "归因剧",
+    "382": "媒体值",
+    "395": "内购",
+    "396": "订阅",
+    "397": "广告",
+    "398": "总收入",
+    "402": "算自然用户的----",
+    "434": "-------------算归因用户的---------------------",
+    "462": "关联归因用户信息 ------------此处归因用户存在多次归因，一个用户一天一条数据",
+    "463": ",row_number()over(partition by user_id order by dt) rk",
+    "466": "用户充值时间大于等于归因时间小于下一次归因时间",
+    "470": "投放消耗"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧基础信息及标签数据的日级报表，用于短剧业务日常分析。",
+    "use_case": "短剧运营和数据分析师使用，用于查看短剧基础属性与标签分类，辅助短剧排播及内容评估。",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_wide_short_play_base_data_1d": "提供短剧基础宽表数据及标签信息。",
+      "dim.dim_short_play_id_info": "补充短剧ID相关的基础维度属性信息。"
+    }
+  }
+}

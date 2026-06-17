@@ -1,0 +1,91 @@
+{
+  "file": "ads/ads_bi_user_latest_active_1d.sql",
+  "target_table": "ads.ads_bi_user_latest_active_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.user_id, a.server_time FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = 'app_start' QUALIFY ROW_NUMBER() OVER (PARTITION BY a.user_id ORDER BY a.server_time DESC) = 1"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "server_time",
+        "dt",
+        "event_name"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_user_latest_active_1d (",
+    "2": "`dt` date NOT NULL COMMENT \"每天\",",
+    "3": "`user_id` bigint NOT NULL COMMENT \"用户user_id\",",
+    "4": "`last_active_time` datetime comment \"最后一次app_start的时间\",",
+    "5": "`etl_tm` datetime NULL COMMENT \"清洗时间\"",
+    "6": ") ENGINE=OLAP",
+    "7": "DUPLICATE KEY(`dt`, `user_id`)",
+    "8": "COMMENT \"每日活跃用户数据表\"",
+    "9": "PARTITION BY date_trunc('day', dt)",
+    "10": "DISTRIBUTED BY HASH(`user_id`) BUCKETS 1",
+    "11": "PROPERTIES (",
+    "12": "\"fast_schema_evolution\" = \"true\",",
+    "13": "\"replicated_storage\" = \"true\",",
+    "14": "\"replication_num\" = \"3\"",
+    "15": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户的最近一次启动信息，用于分析用户活跃度。",
+    "use_case": "运营和产品团队使用，用于监控日活用户规模，分析活跃时间分布，制定促活策略。",
+    "metric_meanings": {
+      "latest_active_time": "用户当日最后一次打开APP的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name = 'app_start'",
+        "meaning": "筛选APP启动事件代表用户活跃"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "QUALIFY ROW_NUMBER() OVER (PARTITION BY a.user_id",
+        "meaning": "获取每个用户当日最后一次活跃记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供用户APP端行为事件明细数据"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "file": "ads/ads_ad_scene_metrics.sql",
+  "target_table": "ads.ads_ad_scene_metrics",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT HOUR(server_time) AS hours, platform, user_id, event_name, event_extra FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('ad_real_impressions', 'ad_placement_show')"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "hours",
+        "platform",
+        "user_id",
+        "event_name",
+        "event_extra"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.hours",
+        "expression": "a.hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "ads_type",
+        "expression": "'appopen' AS ads_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ads_scene_show_count",
+        "expression": "COUNT(CASE WHEN a.event_name = 'ad_real_impressions' AND GET_JSON_OBJECT(a.event_extra, '$.type') = 'appopen' THEN a.user_id ELSE NULL END) AS ads_scene_show_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "ads_scene_count",
+        "expression": "COUNT(CASE WHEN a.event_name = 'ad_placement_show' AND GET_JSON_OBJECT(a.event_extra, '$.type') = 'appopen' THEN a.user_id ELSE NULL END) AS ads_scene_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计APP开屏广告场景的展示与真实曝光指标，用于广告效果分析。",
+    "use_case": "商业化运营和产品经理使用，用于监控开屏广告的展示漏斗，评估广告触达效果及排查展示异常。",
+    "metric_meanings": {
+      "ads_scene_show_count": "开屏广告真实曝光次数（筛选开屏类型及真实曝光事件）",
+      "ads_scene_count": "开屏广告位展示次数（筛选开屏类型及广告位展示事件）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('ad_real_impressions', 'ad_placement_show')",
+        "meaning": "仅筛选广告真实曝光和广告位展示事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为事件的底层明细数据"
+    }
+  }
+}

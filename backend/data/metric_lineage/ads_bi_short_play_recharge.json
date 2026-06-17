@@ -1,0 +1,184 @@
+{
+  "file": "ads/ads_bi_short_play_recharge.sql",
+  "target_table": "ads.ads_bi_short_play_recharge",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay_info",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.short_play_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "dollar",
+            "user_id",
+            "campaign_id",
+            "short_play_id",
+            "pay_amt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "campaign_id",
+            "short_play_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "campaign_id",
+            "short_play_id",
+            "pay_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT b.country_code AS country_code, a.short_play_id AS short_play_id, SUM(dollar) AS all_pay FROM (SELECT user_id, pay_amt AS dollar, campaign_id, short_play_id FROM dwm.dwm_trade_user_order_1d WHERE order_status IN (2, 5) UNION ALL SELECT user_id, pay_amt AS dollar, campaign_id, short_play_id FROM dwm.dwm_trade_user_subscribe_1d WHERE status IN (1, 2, 5)) AS a LEFT JOIN dim.dim_user_account_view AS b ON b.user_id = a.user_id WHERE NOT a.short_play_id IS NULL GROUP BY b.country_code, a.short_play_id"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "pay_info",
+        "alias": "pi",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE NOT sp.short_play_id IS NULL AND NOT sp.fst_language_code IS NULL AND NOT pi.country_code IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "sp",
+        "join_type": "LEFT",
+        "on_condition": "pi.short_play_id = sp.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "sp": [
+        "short_play_id",
+        "fst_language_code",
+        "short_play_code"
+      ],
+      "pi": [
+        "country_code",
+        "all_pay",
+        "short_play_id"
+      ],
+      "b": [
+        "country_code",
+        "user_id"
+      ],
+      "a": [
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_id",
+        "expression": "sp.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.fst_language_code",
+        "expression": "sp.fst_language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "pi.country_code",
+        "expression": "pi.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "sp.short_play_code",
+        "expression": "sp.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "pi.all_pay",
+        "expression": "pi.all_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "pay_info",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各国家及语言的短剧充值与订阅总营收，用于营收分析。",
+    "use_case": "运营与管理层使用，分析各国家及语言的短剧营收表现，评估盈利能力，指导内容采购与投放策略。",
+    "metric_meanings": {
+      "all_pay": "短剧总营收，包含成功的单次订单充值与订阅金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "WHERE NOT a.short_play_id IS NULL",
+        "meaning": "剔除未关联具体短剧的账户数据"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE order_status IN (2, 5)",
+        "meaning": "仅统计支付成功或已完成的订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "WHERE status IN (1, 2, 5)",
+        "meaning": "仅统计生效或成功的订阅记录"
+      },
+      {
+        "table": "pay_info",
+        "condition": "WHERE NOT sp.short_play_id IS NULL AND NOT sp.fst_language_code IS NULL AND NOT pi.country_code IS NULL",
+        "meaning": "剔除短剧、语言或国家缺失的脏数据"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供用户账户及基础属性信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次充值订单的金额数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅带来的营收数据",
+      "pay_info": "汇总订单与订阅的有效支付基础数据",
+      "dim.dim_short_play_id_info": "提供短剧的语言和编码等维度信息"
+    }
+  }
+}

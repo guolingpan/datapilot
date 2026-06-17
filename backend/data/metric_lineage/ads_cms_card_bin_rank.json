@@ -1,0 +1,74 @@
+{
+  "file": "ads/ads_cms_card_bin_rank.sql",
+  "target_table": "ads.ads_cms_card_bin_rank",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_trade_third_pay_order_view",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "card_bin",
+        "expression": "COALESCE(card_bin, '') AS card_bin",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(order_country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "success_pay_cnt",
+        "expression": "COUNT(CASE WHEN order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) AS success_pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refuse_pay_cnt",
+        "expression": "COUNT(CASE WHEN dispute_status > 0 AND order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) AS refuse_pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "rate",
+        "expression": "COALESCE(ROUND(COUNT(CASE WHEN dispute_status > 0 AND order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) / NULLIF(COUNT(CASE WHEN order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END), 0), 4), 0) A",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_third_pay_order_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各银行卡BIN的支付成功与拒付情况，用于评估卡BIN质量排行。",
+    "use_case": "风控与支付运营人员使用，通过监控各卡BIN的支付成功量与拒付率，优化支付路由策略或拦截高风险卡BIN。",
+    "metric_meanings": {
+      "success_pay_cnt": "支付成功订单数（指定成功状态的订单总数）",
+      "refuse_pay_cnt": "拒付订单数（支付成功且发生争议的订单数）",
+      "rate": "拒付率（拒付订单数占支付成功订单数的比例）"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwd.dwd_trade_third_pay_order_view": "提供第三方支付订单明细及状态数据"
+    }
+  }
+}

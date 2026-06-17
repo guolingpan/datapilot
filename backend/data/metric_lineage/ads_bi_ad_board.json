@@ -1,0 +1,467 @@
+{
+  "file": "ads/ads_bi_ad_board.sql",
+  "target_table": "ads.ads_bi_ad_board",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "dimension",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "short_play_code",
+            "short_play_name",
+            "channel",
+            "invest",
+            "optimizer",
+            "optimizer_group_id",
+            "optimizer_group_name",
+            "user_id",
+            "match_id",
+            "reg_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt AS dt, user_id, CASE WHEN a.country_code IS NULL OR TRIM(a.country_code) = '' THEN 'other' ELSE a.country_code END AS country_code, COALESCE(a.platform, 0) AS platform, CASE WHEN a.platform = 1 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('Android', ' ', SPLIT(a.os_version, '.')[0]) WHEN a.platform = 2 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('iOS', ' ', SPLIT(a.os_version, '.')[0]) ELSE 'other' END AS os_version, CASE WHEN a.app_language IS NULL OR TRIM(a.app_language) = '' THEN 'other' ELSE a.app_language END AS app_language, CASE WHEN a.app_version IS NULL OR TRIM(a.app_version) = '' THEN 'other' ELSE a.app_version END AS app_version, CASE WHEN a.channel IS NULL OR TRIM(a.channel) = '' THEN 'other' ELSE a.channel END AS channel, CASE WHEN (a.reg_day"
+    },
+    {
+      "cte_name": "active",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "app_language",
+            "app_version",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, app_language, app_version FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive') GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "ad",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_placement_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_real_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "rev",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE rev.dt = '${date_var}' AND rev.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "user_id",
+            "ad_placement",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "fix",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE rev.dt = '${date_var}' AND rev.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "rate",
+            "dt",
+            "ad_unit",
+            "country_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, CASE WHEN ad_placement IN ('app_open') THEN '开屏广告' WHEN ad_placement IN ('ads_unlock', 'daily_reward', 'check_in_double', 'continuous_ad_pop', 'continuous_ad_retention_pop', 'ads_retention_popup', 'unlock_choose_popup') THEN '激励广告' WHEN ad_placement IN ('exit_immersion_page', 'immersion_unlock_int', 'immersion_free_int') THEN '插页广告' WHEN ad_placement IN ('home_feed', 'list_feed', 'shorts_native') THEN '原生广告' ELSE 'other' END AS ad_placement_type, ad_placement, SUM(ecpm) AS ecpm, SUM(impressions_cnt) AS impressions_cnt, SUM(impressions_cnt2) AS impressions_cnt2, SUM(show_cnt) AS show_cnt FROM (SELECT dt, user_id, LOWER(ad_placement) AS ad_placement, ecpm, 0 AS impressions_cnt, 0 AS impressions_cnt2, 0 AS show_cnt FROM (SELECT rev.dt, rev.country_code, rev.ad_unit_id, rev"
+    },
+    {
+      "cte_name": "dimension_v3",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "short_play_code",
+            "short_play_name",
+            "channel",
+            "invest",
+            "optimizer",
+            "optimizer_group_id",
+            "optimizer_group_name",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt AS dt, user_id, CASE WHEN a.country_code IS NULL OR TRIM(a.country_code) = '' THEN 'other' ELSE a.country_code END AS country_code, COALESCE(a.platform, 0) AS platform, CASE WHEN a.platform = 1 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('Android', ' ', SPLIT(a.os_version, '.')[0]) WHEN a.platform = 2 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('iOS', ' ', SPLIT(a.os_version, '.')[0]) ELSE 'other' END AS os_version, CASE WHEN a.app_language IS NULL OR TRIM(a.app_language) = '' THEN 'other' ELSE a.app_language END AS app_language, CASE WHEN a.app_version IS NULL OR TRIM(a.app_version) = '' THEN 'other' ELSE a.app_version END AS app_version, CASE WHEN a.channel IS NULL OR TRIM(a.channel) = '' THEN 'other' ELSE a.channel END AS channel, CASE WHEN (a.reg_day"
+    },
+    {
+      "cte_name": "ad_v3",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_placement_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "app_language",
+            "app_version",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "app_language",
+            "app_version",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_real_impressions_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "app_language",
+            "app_version",
+            "show_cnt",
+            "ad_placement"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "rev",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE rev.dt = '${date_var}' AND rev.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "user_id",
+            "ad_placement",
+            "app_language",
+            "app_version",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "fix",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE rev.dt = '${date_var}' AND rev.ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "rate",
+            "dt",
+            "ad_unit",
+            "country_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, app_language, app_version, CASE WHEN ad_placement IN ('app_open') THEN '开屏广告' WHEN ad_placement IN ('ads_unlock', 'daily_reward', 'check_in_double', 'continuous_ad_pop', 'continuous_ad_retention_pop', 'ads_retention_popup', 'unlock_choose_popup') THEN '激励广告' WHEN ad_placement IN ('exit_immersion_page', 'immersion_unlock_int', 'immersion_free_int') THEN '插页广告' WHEN ad_placement IN ('home_feed', 'list_feed', 'shorts_native') THEN '原生广告' ELSE 'other' END AS ad_placement_type, ad_placement, SUM(ecpm) AS ecpm, SUM(impressions_cnt) AS impressions_cnt, SUM(impressions_cnt2) AS impressions_cnt2, SUM(show_cnt) AS show_cnt FROM (SELECT dt, user_id, app_language, app_version, LOWER(ad_placement) AS ad_placement, ecpm, 0 AS impressions_cnt, 0 AS impressions_cnt2, 0 AS show_cnt FROM"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(a.dt, b.dt) AS dt, COALESCE(a.user_id, b.user_id) AS user_id, b.ad_placement_type, b.ad_placement, MAX(CASE WHEN NOT a.user_id IS NULL THEN 1 ELSE 0 END) AS is_active, SUM(b.ecpm) AS ecpm, SUM(b.impressions_cnt) AS impressions_cnt, SUM(b.impressions_cnt2) AS impressions_cnt2, SUM(b.show_cnt) AS show_cnt FROM (SELECT dt, user_id FROM active GROUP BY 1, 2) AS a /*  去重-------------- */ FULL JOIN ad AS b ON a.dt = b.dt AND a.user_id = b.user_id GROUP BY 1, 2, 3, 4"
+      },
+      {
+        "table": "dimension",
+        "alias": "acc",
+        "join_type": "LEFT",
+        "on_condition": "t1.user_id = acc.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "ad_placement_type",
+        "ad_placement",
+        "ecpm",
+        "impressions_cnt",
+        "impressions_cnt2",
+        "user_id",
+        "is_active",
+        "show_cnt"
+      ],
+      "acc": [
+        "user_type",
+        "country_code",
+        "platform",
+        "app_language",
+        "app_version",
+        "user_id"
+      ],
+      "b": [
+        "ad_placement_type",
+        "ad_placement",
+        "dt",
+        "user_id",
+        "ecpm",
+        "impressions_cnt",
+        "impressions_cnt2",
+        "show_cnt"
+      ],
+      "a": [
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "output_metrics": [
+      {
+        "name": "t1.dt",
+        "expression": "t1.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', acc.user_type, acc.country_code, acc.platform, acc.app_language, acc.app_version, t1.ad_placement_type, t1.ad_placement, 'V2')) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.user_type",
+        "expression": "acc.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.country_code",
+        "expression": "acc.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.platform",
+        "expression": "acc.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.app_language",
+        "expression": "acc.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc.app_version",
+        "expression": "acc.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.ad_placement_type",
+        "expression": "t1.ad_placement_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.ad_placement",
+        "expression": "t1.ad_placement",
+        "is_aggregate": false
+      },
+      {
+        "name": "flag",
+        "expression": "'V2' AS flag",
+        "is_aggregate": false
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_AGG(CASE WHEN t1.is_active = 1 THEN t1.user_id ELSE NULL END) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "ecpm",
+        "expression": "SUM(t1.ecpm) AS ecpm",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions_cnt",
+        "expression": "SUM(t1.impressions_cnt) AS impressions_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions_unt",
+        "expression": "BITMAP_AGG(CASE WHEN t1.impressions_cnt > 0 THEN t1.user_id ELSE NULL END) AS impressions_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions_cnt2",
+        "expression": "SUM(t1.impressions_cnt2) AS impressions_cnt2",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions_unt2",
+        "expression": "BITMAP_AGG(CASE WHEN t1.impressions_cnt2 > 0 THEN t1.user_id ELSE NULL END) AS impressions_unt2",
+        "is_aggregate": true
+      },
+      {
+        "name": "show_cnt",
+        "expression": "SUM(show_cnt) AS show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "show_unt",
+        "expression": "BITMAP_AGG(CASE WHEN t1.show_cnt > 0 THEN t1.user_id ELSE NULL END) AS show_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_create_v3_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "dwm.dwm_ad_user_ad_placement_show_1d",
+    "dwm.dwm_ad_user_ad_impressions_1d",
+    "dwm.dwm_ad_user_ad_real_impressions_1d",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dimension"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "93": "-----------reg_days 修改user_type 口径与 ads_bi_core_data_base_1d 表的user_type 一致 ----------------",
+    "168": "去重--------------"
+  },
+  "business_enrichment": {
+    "summary": "统计每日广告变现核心指标，面向商业化广告收益与展示分析场景。",
+    "use_case": "商业化产品和运营使用，用于监控广告收益、展示转化漏斗，评估各渠道变现效率，优化广告策略。",
+    "metric_meanings": {
+      "dau": "日活跃用户数，触发启动或互动事件的去重用户",
+      "ecpm": "广告总收益，基于有效广告展示计算",
+      "impressions_cnt": "广告展示总次数",
+      "impressions_unt": "产生广告展示的去重用户数",
+      "impressions_cnt2": "广告真实展示总次数",
+      "impressions_unt2": "产生广告真实展示的去重用户数",
+      "show_cnt": "广告位展示总次数",
+      "show_unt": "产生广告位展示的去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('app_start', 'app_launch', 'interactive')",
+        "meaning": "定义活跃用户：包含启动或互动行为"
+      },
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "rev.ecpm > 0",
+        "meaning": "仅统计产生实际广告收益的记录"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_create_v3_1d": "提供用户基础属性与买量渠道维度",
+      "dwm.dwm_user_wide_active_1d": "提供用户每日活跃状态",
+      "dwm.dwm_ad_user_ad_placement_show_1d": "提供广告位展示数据",
+      "dwm.dwm_ad_user_ad_impressions_1d": "提供广告实际展示数据",
+      "dwm.dwm_ad_user_ad_real_impressions_1d": "提供广告真实有效展示数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供广告变现收益数据",
+      "dim.dim_admob_amt_fix_rate_info": "提供广告收益汇率或修正系数"
+    }
+  }
+}

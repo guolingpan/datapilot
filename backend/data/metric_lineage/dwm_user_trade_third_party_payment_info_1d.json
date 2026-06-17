@@ -1,0 +1,258 @@
+{
+  "file": "dwm/dwm_user_trade_third_party_payment_info_1d.sql",
+  "target_table": "dwm.dwm_user_trade_third_party_payment_info_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "third_user",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('third_party_payment_show', 'third_party_payment_click', 'third_party_payment_page_request', 'third_party_payment_page_show', 'third_party_payment_pay_now_click')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "user_id",
+            "event_id",
+            "event_name",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.user_id, a.event_id, a.event_name, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('third_party_payment_show', 'third_party_payment_click', 'third_party_payment_page_request', 'third_party_payment_page_show', 'third_party_payment_pay_now_click') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.event_name, a.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.scene') AS TEXT) AS \"scene\" /* */, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.from') AS TEXT) AS \"page_from\" /*  string \t\t   */, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.product_id') AS INT) AS product_id /*  */, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.sku') AS TEXT) AS \"sku\" /*  string \t\t   */, CAST(JSON_EXTRAC"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "event_name",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_id",
+        "event_extra",
+        "server_time"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', event_name, user_id, platform, os_version, sys_language, app_language, country_code, app_version, scene, page_from, product_id, sku, template_id, sort, payment_method)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "event_name",
+        "expression": "event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku",
+        "expression": "sku",
+        "is_aggregate": false
+      },
+      {
+        "name": "template_id",
+        "expression": "template_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sort",
+        "expression": "sort",
+        "is_aggregate": false
+      },
+      {
+        "name": "payment_method",
+        "expression": "payment_method",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "16": "------------------------------",
+    "19": "表达式分区建表才支持 这种写法---",
+    "20": "要先去重",
+    "32": "数据上报时间",
+    "37": "事件id相同的数据保留当天上报的第一条 数据去重的排序",
+    "57": "",
+    "58": "string",
+    "59": "",
+    "60": "string",
+    "61": "string",
+    "62": "",
+    "63": "string",
+    "64": "用户注册时间",
+    "65": "活跃时间与注册时间差",
+    "70": "",
+    "77": "关联账户表---"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户第三方支付行为，用于分析支付转化漏斗。",
+    "use_case": "支付产品经理与分析师。用于监控第三方支付各环节转化漏斗，定位流失节点，优化支付流程以提升支付转化率。",
+    "metric_meanings": {
+      "third_party_payment_show": "第三方支付入口曝光次数或人数",
+      "third_party_payment_click": "第三方支付入口点击次数或人数",
+      "third_party_payment_page_request": "第三方支付页面请求次数或人数",
+      "third_party_payment_page_show": "第三方支付页面展示次数或人数",
+      "third_party_payment_pay_now_click": "第三方支付页点击立即支付的次数或人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('third_party_payment_show', 'third_party_payment_click', 'third_party_payment_page_request', 'third_party_payment_page_show', 'third_party_payment_pay_now_click')",
+        "meaning": "筛选第三方支付相关的核心埋点事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供用户App端的基础行为埋点明细数据"
+    }
+  }
+}

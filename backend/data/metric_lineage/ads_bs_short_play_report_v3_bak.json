@@ -1,0 +1,854 @@
+{
+  "file": "ads/ads_bs_short_play_report_v3_bak.sql",
+  "target_table": "ads.ads_bs_short_play_report_v3",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t1",
+      "sources": [
+        {
+          "table": "ods.ods_bs_order",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND a.order_status IN (2, 5) AND a.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "user_id",
+            "dollar",
+            "campaign_id",
+            "is_test",
+            "order_type",
+            "order_status",
+            "pay_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND a.order_status IN (2, 5) AND a.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND a.order_status IN (2, 5) AND a.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "campaign_id",
+            "short_play_id"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_white_device",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(a.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND a.order_status IN (2, 5) AND a.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.short_play_id, 0) AS short_play_id, SUM(CASE WHEN (a.campaign_id IS NULL OR a.campaign_id = '') AND (a.order_type IS NULL OR a.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_natural, SUM(CASE WHEN (a.campaign_id <> '' AND (c.short_play_id IS NULL OR c.short_play_id <> a.short_play_id)) AND (a.order_type IS NULL OR a.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_other, SUM(CASE WHEN (a.campaign_id IS NULL OR a.campaign_id = '') AND a.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_natural, SUM(CASE WHEN (a.campaign_id <> '' AND (c.short_play_id IS NULL OR c.short_play_id <> a.short_play_id)) AND a.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_other FROM ods.ods_bs_order AS a LEFT JOIN ods.ods_bs_user AS b ON b.user_id = a.user_id LEFT JOIN ods.ods_"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t2",
+      "sources": [
+        {
+          "table": "ods.ods_bs_order",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND ods_bs_order.order_status IN (2, 5) AND ods_bs_order.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "campaign_id",
+            "is_test",
+            "order_type",
+            "order_status",
+            "pay_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND ods_bs_order.order_status IN (2, 5) AND ods_bs_order.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND ods_bs_order.order_status IN (2, 5) AND ods_bs_order.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dollar",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_white_device",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < TO_DATE('${date_var}' + INTERVAL '1' DAY) AND ods_bs_order.order_status IN (2, 5) AND ods_bs_order.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(ods_mg_campaign.short_play_id, 0) AS short_play_id, SUM(CASE WHEN ods_bs_order.campaign_id <> '' AND (ods_bs_order.order_type IS NULL OR ods_bs_order.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_match, SUM(CASE WHEN ods_bs_order.campaign_id <> '' AND ods_bs_order.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_match FROM ods.ods_bs_order LEFT JOIN ods.ods_bs_user ON ods_bs_user.user_id = ods_bs_order.user_id LEFT JOIN ods.ods_mg_campaign ON COALESCE(ods_bs_order.campaign_id, '') = COALESCE(ods_mg_campaign.campaign_id, '') LEFT JOIN ods.ods_bs_white_device AS d ON ods_bs_user.device_code = d.device_code OR ods_bs_user.user_id = d.user_id WHERE CAST(ods_bs_order.pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= TO_DATE('${date_var}') AND CA"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t3",
+      "sources": [
+        {
+          "table": "ods.ods_bs_subscription_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "user_id",
+            "dollar",
+            "campaign_id",
+            "is_test",
+            "status",
+            "create_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "campaign_id",
+            "short_play_id"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_white_device",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(ods_bs_subscription_user.short_play_id, 0) AS short_play_id, SUM(CASE WHEN ods_bs_subscription_user.campaign_id IS NULL OR ods_bs_subscription_user.campaign_id = '' THEN dollar ELSE 0 END) AS subscription_income_natural, SUM(CASE WHEN ods_bs_subscription_user.campaign_id <> '' AND (ods_mg_campaign.short_play_id IS NULL OR ods_mg_campaign.short_play_id <> ods_bs_subscription_user.short_play_id) THEN dollar ELSE 0 END) AS subscription_income_other FROM ods.ods_bs_subscription_user LEFT JOIN ods.ods_bs_user ON ods_bs_user.user_id = ods_bs_subscription_user.user_id LEFT JOIN ods.ods_mg_campaign ON COALESCE(ods_bs_subscription_user.campaign_id, '') = COALESCE(ods_mg_campaign.campaign_id, '') LEFT JOIN ods.ods_bs_white_device AS d ON ods_bs_user.device_code = d.device_code OR ods"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t4",
+      "sources": [
+        {
+          "table": "ods.ods_bs_subscription_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "campaign_id",
+            "is_test",
+            "status",
+            "create_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dollar",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_white_device",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(ods_mg_campaign.short_play_id, 0) AS short_play_id, SUM(CASE WHEN ods_bs_subscription_user.campaign_id <> '' THEN dollar ELSE 0 END) AS subscription_income_match FROM ods.ods_bs_subscription_user LEFT JOIN ods.ods_bs_user ON ods_bs_user.user_id = ods_bs_subscription_user.user_id LEFT JOIN ods.ods_mg_campaign ON COALESCE(ods_bs_subscription_user.campaign_id, '') = COALESCE(ods_mg_campaign.campaign_id, '') LEFT JOIN ods.ods_bs_white_device AS d ON ods_bs_user.device_code = d.device_code OR ods_bs_user.user_id = d.user_id WHERE TO_DATE(CAST(ods_bs_subscription_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND ods_bs_subscription_user.status IN (1, 2, 5) AND ods_bs_subscription_user.is_test = 2 AND (d.device_code IS NULL"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t5",
+      "sources": [
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "hc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "user_id",
+            "country_code",
+            "rate",
+            "id",
+            "event_extra",
+            "short_play_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_short_play",
+          "alias": "hsp",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "short_play_code",
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "user_id",
+            "country_code",
+            "rate",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_income_rate_1d",
+          "alias": "rate",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "user_id",
+            "country_code",
+            "ad_unit",
+            "rate",
+            "id",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_app_event_ad_income_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name = 'ad_impressions' AND dt = TO_DATE('${date_var}') AND GET_JSON_OBJECT(event_extra, 'ecpm') > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "country_code",
+            "id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(hsp.id, 0) AS short_play_id, SUM(CASE WHEN hel.campaign_id IS NULL OR hel.campaign_id = '' THEN hel.dollar ELSE 0 END) AS iaa_income_natural, SUM(CASE WHEN hel.campaign_id <> '' AND (hc.short_play_id IS NULL OR hc.short_play_id = 0 OR hc.short_play_id <> hsp.id) THEN hel.dollar ELSE 0 END) AS iaa_income_other, SUM(CASE WHEN hel.campaign_id IS NULL OR hel.campaign_id = '' THEN hel.dollar * COALESCE(rate.rate, 1) ELSE 0 END) AS iaa_income_natural_fix, SUM(CASE WHEN hel.campaign_id <> '' AND (hc.short_play_id IS NULL OR hc.short_play_id = 0 OR hc.short_play_id <> hsp.id) THEN hel.dollar * rate * rate ELSE 0 END) AS iaa_income_other_fix FROM (SELECT DISTINCT dt, event_id, GET_JSON_OBJECT(event_extra, '$.ecpm') AS dollar, GET_JSON_OBJECT(event_extra, '$.ad_unit_id') AS ad_unit_i"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t6",
+      "sources": [
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "hc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "user_id",
+            "country_code",
+            "id",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_income_rate_1d",
+          "alias": "rate",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "user_id",
+            "country_code",
+            "ad_unit",
+            "id",
+            "rate",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwd.dwd_app_event_ad_income_1d",
+          "alias": "final",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE event_name = 'ad_impressions' AND dt = TO_DATE('${date_var}') AND GET_JSON_OBJECT(event_extra, '$.ecpm') > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "campaign_id",
+            "uid",
+            "event_extra",
+            "event_name"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "country_code",
+            "id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(hc.short_play_id, 0) AS short_play_id, SUM(CASE WHEN hel.campaign_id <> '' THEN hel.dollar ELSE 0 END) AS iaa_income_match, SUM(CASE WHEN hel.campaign_id <> '' THEN hel.dollar * COALESCE(rate.rate, 1) ELSE 0 END) AS iaa_income_match_fix FROM (SELECT DISTINCT dt, event_id, GET_JSON_OBJECT(event_extra, '$.ecpm') AS dollar, GET_JSON_OBJECT(event_extra, '$.ad_unit_id') AS ad_unit_id, GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code, campaign_id, uid FROM dwd.dwd_app_event_ad_income_1d AS final WHERE event_name = 'ad_impressions' AND dt = TO_DATE('${date_var}') AND GET_JSON_OBJECT(event_extra, '$.ecpm') > 0) AS hel LEFT JOIN (SELECT DISTINCT id AS uid, user_id, country_code FROM ods.ods_bs_user) AS hu ON hel.uid = hu.user_id LEFT JOIN ods.ods_mg_campaign AS hc ON COA"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t7",
+      "sources": [
+        {
+          "table": "ods.ods_mg_campaign",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "all_pay",
+            "all_ad_income_fix",
+            "spend",
+            "campaign_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "ads.ads_bs_day_report_v3",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = TO_DATE('${date_var}') AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "all_pay",
+            "all_ad_income_fix",
+            "spend",
+            "campaign_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(ods_mg_campaign.short_play_id, 0) AS short_play_id, SUM(report.all_pay) AS invest_pay_income, SUM(report.all_ad_income_fix) AS invest_ad_income, SUM(report.spend) AS spend FROM (SELECT all_pay, all_ad_income_fix, spend, campaign_id FROM ads.ads_bs_day_report_v3 WHERE dt = TO_DATE('${date_var}') AND campaign_id <> '') AS report LEFT JOIN ods.ods_mg_campaign ON COALESCE(report.campaign_id, '') = COALESCE(ods_mg_campaign.campaign_id, '') GROUP BY COALESCE(ods_mg_campaign.short_play_id, 0)"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "tmp_bs_short_play_report_v3_t1",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t2",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t2.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t3",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t3.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t4",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t4.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t5",
+        "alias": "t5",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t5.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t6",
+        "alias": "t6",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t6.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t7",
+        "alias": "t7",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t7.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_id",
+        "iap_income_natural",
+        "iap_income_other",
+        "h5_income_natural",
+        "h5_income_other"
+      ],
+      "t2": [
+        "short_play_id",
+        "iap_income_match",
+        "h5_income_match"
+      ],
+      "t3": [
+        "short_play_id",
+        "subscription_income_natural",
+        "subscription_income_other"
+      ],
+      "t4": [
+        "short_play_id",
+        "subscription_income_match"
+      ],
+      "t5": [
+        "short_play_id",
+        "iaa_income_natural",
+        "iaa_income_other"
+      ],
+      "t6": [
+        "short_play_id",
+        "iaa_income_match"
+      ],
+      "t7": [
+        "short_play_id",
+        "invest_pay_income",
+        "invest_ad_income",
+        "spend"
+      ],
+      "a": [
+        "short_play_id",
+        "user_id",
+        "campaign_id",
+        "is_test",
+        "order_type",
+        "order_status",
+        "pay_time"
+      ],
+      "b": [
+        "user_id",
+        "device_code"
+      ],
+      "ods_mg_campaign": [
+        "short_play_id",
+        "campaign_id"
+      ],
+      "ods_bs_user": [
+        "user_id",
+        "device_code"
+      ],
+      "ods_bs_order": [
+        "user_id",
+        "campaign_id",
+        "is_test",
+        "order_type",
+        "order_status",
+        "pay_time"
+      ],
+      "ods_bs_subscription_user": [
+        "short_play_id",
+        "user_id",
+        "campaign_id",
+        "is_test",
+        "status",
+        "create_time"
+      ],
+      "hsp": [
+        "id",
+        "short_play_code"
+      ],
+      "hel": [
+        "uid",
+        "short_play_code",
+        "dollar",
+        "campaign_id",
+        "ad_unit_id",
+        "dt"
+      ],
+      "hu": [
+        "user_id",
+        "country_code"
+      ],
+      "hc": [
+        "short_play_id",
+        "campaign_id"
+      ],
+      "report": [
+        "all_pay",
+        "all_ad_income_fix",
+        "spend",
+        "campaign_id"
+      ],
+      "c": [
+        "campaign_id",
+        "short_play_id"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ],
+      "rate": [
+        "ad_unit",
+        "dt",
+        "country_code",
+        "rate"
+      ]
+    },
+    "group_by": [
+      "COALESCE(t1.short_play_id, t2.short_play_id, t3.short_play_id, t4.short_play_id, t5.short_play_id, t6.short_play_id, t7.short_play_id, 0)"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "TO_DATE('${date_var}') AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "COALESCE(t1.short_play_id, t2.short_play_id, t3.short_play_id, t4.short_play_id, t5.short_play_id, t6.short_play_id, t7.short_play_id, 0) AS short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(MAX(t2.iap_income_match), 0)",
+        "expression": "COALESCE(MAX(t2.iap_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.iap_income_natural), 0)",
+        "expression": "COALESCE(MAX(t1.iap_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.iap_income_other), 0)",
+        "expression": "COALESCE(MAX(t1.iap_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t6.iaa_income_match), 0)",
+        "expression": "COALESCE(MAX(t6.iaa_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t5.iaa_income_natural), 0)",
+        "expression": "COALESCE(MAX(t5.iaa_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t5.iaa_income_other), 0)",
+        "expression": "COALESCE(MAX(t5.iaa_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t4.subscription_income_match), 0)",
+        "expression": "COALESCE(MAX(t4.subscription_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t3.subscription_income_natural), 0)",
+        "expression": "COALESCE(MAX(t3.subscription_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t3.subscription_income_other), 0)",
+        "expression": "COALESCE(MAX(t3.subscription_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t2.h5_income_match), 0)",
+        "expression": "COALESCE(MAX(t2.h5_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.h5_income_natural), 0)",
+        "expression": "COALESCE(MAX(t1.h5_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.h5_income_other), 0)",
+        "expression": "COALESCE(MAX(t1.h5_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.invest_pay_income), 0)",
+        "expression": "COALESCE(MAX(t7.invest_pay_income), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.invest_ad_income), 0)",
+        "expression": "COALESCE(MAX(t7.invest_ad_income), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.spend), 0)",
+        "expression": "COALESCE(MAX(t7.spend), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_count",
+        "expression": "NULL AS pay_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "'2024-09-06 14:21:00' AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_order",
+    "ods.ods_bs_user",
+    "ods.ods_mg_campaign",
+    "ods.ods_bs_white_device",
+    "ods.ods_bs_subscription_user",
+    "ods.ods_mg_short_play",
+    "dwd.dwd_ad_income_rate_1d",
+    "dwd.dwd_app_event_ad_income_1d",
+    "ads.ads_bs_day_report_v3",
+    "tmp_bs_short_play_report_v3_t1",
+    "tmp_bs_short_play_report_v3_t2",
+    "tmp_bs_short_play_report_v3_t3",
+    "tmp_bs_short_play_report_v3_t4",
+    "tmp_bs_short_play_report_v3_t5",
+    "tmp_bs_short_play_report_v3_t6",
+    "tmp_bs_short_play_report_v3_t7"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "CREATE TABLE `hi_short_play_report_v3` (",
+    "4": "`id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',",
+    "5": "`dt` date NOT NULL COMMENT '日期',",
+    "6": "`short_play_id` bigint DEFAULT NULL COMMENT '短剧Id',",
+    "7": "`iap_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入（归因到该剧的用户在该端内的所有收入）',",
+    "8": "`iap_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入（自然用户在该剧中的收入）',",
+    "9": "`iap_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入(归因到其它剧的用户在该剧中的收入)',",
+    "10": "`iaa_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入（归因到该剧的用户在该端内的所有收入）',",
+    "11": "`iaa_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入(自然用户在该剧中的收入）',",
+    "12": "`iaa_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入 (归因到其它剧的用户在该剧中的收入)',",
+    "13": "`subscription_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入（归因到该剧的用户在该端内的所有收入）',",
+    "14": "`subscription_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入（自然用户在该剧中的收入）',",
+    "15": "`subscription_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入(归因到其它剧的用户在该剧中的收入)',",
+    "16": "`h5_income_match` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入（归因到该剧的用户在该端内的所有收入）',",
+    "17": "`h5_income_natural` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入（自然用户在该剧中的收入）',",
+    "18": "`h5_income_other` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入 (归因到其它剧的用户在该剧中的收入)',",
+    "19": "`invest_pay_income` decimal(20,10) DEFAULT NULL COMMENT '投放充值收入',",
+    "20": "`invest_ad_income` decimal(20,10) DEFAULT NULL COMMENT '投放广告收入',",
+    "21": "`spend` decimal(20,10) NOT NULL DEFAULT '0.0000000000' COMMENT '投放消耗',",
+    "22": "`pay_user_count` int NOT NULL DEFAULT '0' COMMENT '充值人数',",
+    "23": "`create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',",
+    "24": "`update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',",
+    "25": "PRIMARY KEY (`id`),",
+    "26": "UNIQUE KEY `idx_dt_short_play_id` (`dt`,`short_play_id`) USING BTREE,",
+    "27": "KEY `hi_short_play_report_v3_dt_IDX` (`dt`) USING BTREE,",
+    "28": "KEY `hi_short_play_report_v3_short_play_id_IDX` (`short_play_id`) USING BTREE",
+    "29": ") ENGINE=InnoDB AUTO_INCREMENT=252441 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='剧集统计报表v3'",
+    "247": "CREATE TABLE ads.`ads_bs_short_play_report_v3` (",
+    "248": "`dt`                   date       NOT NULL COMMENT '日期',",
+    "249": "`short_play_id`               bigint     NOT NULL COMMENT '短剧Id',",
+    "250": "`iap_income_match`            double         NULL COMMENT '端内IAP收入（归因到该剧的用户在该端内的所有收入）',",
+    "251": "`iap_income_natural`          double         NULL COMMENT '端内IAP收入（自然用户在该剧中的收入）',",
+    "252": "`iap_income_other`            double         NULL COMMENT '端内IAP收入(归因到其它剧的用户在该剧中的收入)',",
+    "253": "`iaa_income_match`            double         NULL COMMENT '端内IAA收入（归因到该剧的用户在该端内的所有收入）',",
+    "254": "`iaa_income_natural`          double         NULL COMMENT '端内IAA收入(自然用户在该剧中的收入）',",
+    "255": "`iaa_income_other`            double         NULL COMMENT '端内IAA收入 (归因到其它剧的用户在该剧中的收入)',",
+    "256": "`subscription_income_match`   double         NULL COMMENT '端内订阅收入（归因到该剧的用户在该端内的所有收入）',",
+    "257": "`subscription_income_natural` double         NULL COMMENT '端内订阅收入（自然用户在该剧中的收入）',",
+    "258": "`subscription_income_other`   double         NULL COMMENT '端内订阅收入(归因到其它剧的用户在该剧中的收入)',",
+    "259": "`h5_income_match`             double         NULL COMMENT 'H5支付收入（归因到该剧的用户在该端内的所有收入）',",
+    "260": "`h5_income_natural`           double         NULL COMMENT 'H5支付收入（自然用户在该剧中的收入）',",
+    "261": "`h5_income_other`             double         NULL COMMENT 'H5支付收入 (归因到其它剧的用户在该剧中的收入)',",
+    "262": "`invest_pay_income`           double         NULL COMMENT '投放充值收入',",
+    "263": "`invest_ad_income`            double         NULL COMMENT '投放广告收入',",
+    "264": "`spend`                       double         NULL COMMENT '投放消耗',",
+    "265": "`pay_user_count`              int            NULL COMMENT '充值人数',",
+    "266": "`create_time`                 datetime       NULL COMMENT '创建时间',",
+    "267": "`update_time`                 datetime       NULL COMMENT '更新时间'",
+    "268": ")",
+    "269": "PRIMARY KEY(`dt`,`short_play_id`)",
+    "270": "PARTITION BY date_trunc('day', dt)",
+    "271": "DISTRIBUTED BY HASH(dt, short_play_id);"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧维度的内购、广告、订阅等各项收入，用于短剧营收分析。",
+    "use_case": "运营和投放团队使用，评估各短剧的自然与归因变现能力，优化投放策略。",
+    "metric_meanings": {
+      "COALESCE(MAX(t2.iap_income_match), 0)": "归因到广告计划的短剧内购收入",
+      "COALESCE(MAX(t1.iap_income_natural), 0)": "自然流量产生的短剧内购收入",
+      "COALESCE(MAX(t1.iap_income_other), 0)": "其他未明确渠道的短剧内购收入",
+      "COALESCE(MAX(t6.iaa_income_match), 0)": "归因到广告计划的短剧广告变现收入",
+      "COALESCE(MAX(t5.iaa_income_natural), 0)": "自然流量产生的短剧广告变现收入",
+      "COALESCE(MAX(t5.iaa_income_other), 0)": "其他未明确渠道的短剧广告变现收入",
+      "COALESCE(MAX(t4.subscription_income_match), 0)": "归因到广告计划的短剧订阅收入",
+      "COALESCE(MAX(t3.subscription_income_natural), 0)": "自然流量产生的短剧订阅收入",
+      "COALESCE(MAX(t3.subscription_income_other), 0)": "其他未明确渠道的短剧订阅收入",
+      "COALESCE(MAX(t2.h5_income_match), 0)": "归因到广告计划的H5端短剧收入"
+    },
+    "filter_meanings": [
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "a.order_status IN (2, 5)",
+        "meaning": "筛选支付成功或已完成的有效订单"
+      },
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "a.is_test = 2",
+        "meaning": "排除测试订单，仅保留真实订单"
+      },
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "(d.device_code IS NULL OR d.user_id IS NULL)",
+        "meaning": "排除内部白名单测试设备的数据"
+      },
+      {
+        "table": "dwd.dwd_app_event_ad_income_1d",
+        "condition": "event_name = 'ad_impressions'",
+        "meaning": "筛选广告曝光事件以计算广告收入"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_bs_order": "提供用户内购订单明细及金额",
+      "ods.ods_bs_user": "提供用户基础信息及设备关联",
+      "ods.ods_mg_campaign": "提供广告投放计划信息用于归因",
+      "ods.ods_bs_white_device": "用于过滤内部测试设备数据",
+      "ods.ods_bs_subscription_user": "提供用户订阅记录及金额",
+      "dwd.dwd_app_event_ad_income_1d": "提供用户观看广告的曝光事件及收入",
+      "dwd.dwd_ad_income_rate_1d": "提供广告收入的汇率或分成比例",
+      "ods.ods_mg_short_play": "提供短剧基础信息"
+    }
+  }
+}

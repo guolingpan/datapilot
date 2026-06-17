@@ -1,0 +1,883 @@
+{
+  "file": "ads/ads_ad_perspective_v5.sql",
+  "target_table": "ads.ads_ad_perspective_v5",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "ad_amtch",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v5 = 1 /* 注意条件，v5的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "campaign_id",
+            "cp_channel",
+            "cp_short_play_id",
+            "cp_invest",
+            "cp_campaign_name",
+            "cp_account_id",
+            "cp_optimizer",
+            "is_valid_report_v5"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, 0 AS hours, user_id, campaign_id, cp_channel AS channel, cp_short_play_id AS short_play_id, cp_invest AS invest, cp_campaign_name AS campaign_name, cp_account_id AS account_id, cp_optimizer AS optimizer /*  row_number()over(partition by dt,user_id order by create_time ) as rank_asc */ FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v5 = 1 /* 注意条件，v5的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> ''"
+    },
+    {
+      "cte_name": "new_user",
+      "sources": [
+        {
+          "table": "ad_amtch",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "channel",
+            "short_play_id",
+            "invest",
+            "campaign_name",
+            "account_id",
+            "optimizer",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "country_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 归因用户--- */ SELECT a.dt, 0 AS hours, COALESCE(b.country_code, '') AS country_code, a.campaign_id, b.platform, a.channel, a.short_play_id, a.invest, a.campaign_name, a.account_id, a.optimizer, BITMAP_AGG(a.user_id) AS new_user_count FROM ad_amtch AS a INNER JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 UNION ALL /*  自然用户 */ SELECT a.dt, 0 AS hours, a.country_code, '' AS campaign_id, a.platform, '' AS channel, '' AS short_play_id, '' AS invest, '' AS campaign_name, '' AS account_id, '' AS optimizer, BITMAP_AGG(a.user_id) AS new_user_count FROM dim.dim_user_account_view AS a LEFT JOIN ad_amtch AS b /* dwd.dwd_ad_bs_ad_match_view b */ ON b.user_id = a.user_id AND b.dt <= '${date_var}' WHERE a.dt = '${date_var}' AND b.campaign_id IS NU"
+    },
+    {
+      "cte_name": "pay_date",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "user_id",
+            "dt",
+            "platform",
+            "status",
+            "device_code",
+            "pay_amt",
+            "order_status",
+            "campaign_id_v5"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "e",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "channel",
+            "short_play_id",
+            "invest",
+            "campaign_name",
+            "account_id",
+            "optimizer",
+            "campaign_id",
+            "user_id",
+            "dt",
+            "platform",
+            "status",
+            "pay_amt",
+            "order_status",
+            "campaign_id_v5"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "device_code",
+            "platform",
+            "status",
+            "pay_amt",
+            "order_status",
+            "campaign_id_v5"
+          ]
+        },
+        {
+          "table": "ad_amtch",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "pay_amt",
+            "order_status",
+            "campaign_id_v5"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 4, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "status",
+            "pay_amt",
+            "campaign_id_v5"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, 0 AS hours, b.country_code, a.campaign_id, a.platform, e.channel /*   投放信息主要通过充值表的 campaign_id取关联维度表获取才是准确的------ */, e.short_play_id, e.invest, e.campaign_name, e.account_id, e.optimizer, BITMAP_AGG(CASE WHEN (a.dt = b.dt OR NOT c.dt IS NULL) AND a.status IN (2, 5) AND a.tps = 1 THEN a.user_id END) AS new_user_order_count /* ---------------内购的指标 -------------------- */, SUM(CASE WHEN (a.dt = b.dt OR NOT c.dt IS NULL) AND a.status IN (2, 5) AND a.tps = 1 THEN a.dollar END) AS new_order_income, SUM(CASE WHEN a.status IN (2, 5) AND a.tps = 1 THEN a.dollar END) AS in_app_amt /* 2025-07-31 新增字段：当日内购收入-- */ /*  内购收入 */, BITMAP_AGG(CASE WHEN (a.dt = b.dt OR NOT c.dt IS NULL) AND a.status IN (1, 2, 5) AND a.tps = 2 THEN a.user_id END) AS new_user_subscription_count /* ---------------"
+    },
+    {
+      "cte_name": "ad_amt",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "country_code",
+            "user_id",
+            "dt",
+            "ad_unit_id",
+            "ecpm",
+            "platform",
+            "campaign_id_v5",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "fix",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "country_code",
+            "platform",
+            "ad_unit",
+            "rate",
+            "campaign_id_v5",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "channel",
+            "short_play_id",
+            "invest",
+            "campaign_name",
+            "account_id",
+            "optimizer",
+            "campaign_id",
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "country_code",
+            "platform",
+            "campaign_id_v5",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ad_unit_id",
+            "ecpm",
+            "country_code",
+            "platform",
+            "campaign_id_v5",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "ad_amtch",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT ad.dt, 0 AS hours, acc.country_code /*  维度选取与 ads_bs_day_report_v3 保持一致 */, ad.campaign_id, ad.platform /*  维度选取与 ads_bs_day_report_v3 保持一致 */, d.channel, d.short_play_id, d.invest, d.campaign_name, d.account_id, d.optimizer, SUM(CASE WHEN ad.reg_tm = ad.dt OR adm.dt = ad.dt THEN COALESCE(ad.ecpm * fix.rate, ad.ecpm) ELSE 0 END) AS new_ad_income, SUM(COALESCE(ad.ecpm * fix.rate, ad.ecpm)) /* 2025-07-31 新增字段：  当日广告收入 */ AS ad_amt /*  当日广告收入 */ FROM (SELECT dt, user_id, ad_unit_id, ecpm, CAST(reg_tm AS DATE) AS reg_tm, campaign_id_v5 AS campaign_id, country_code, platform FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt = '${date_var}' AND ecpm > 0) AS ad LEFT JOIN dim.dim_user_account_view AS acc ON ad.user_id = acc.user_id LEFT JOIN (/* ------归因表去重处理,仅用来判断当天是否是归因用户  ------- */ SELECT use"
+    },
+    {
+      "cte_name": "bitmap_dau",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "country_code",
+            "user_id"
+          ]
+        },
+        {
+          "table": "ads.ads_wide_user_create_v5_1d",
+          "alias": "au",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "match_id",
+            "campaign_name",
+            "channel",
+            "optimizer",
+            "invest",
+            "account_id",
+            "campaign_id_v5",
+            "short_play_code"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "dt",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, 0 AS hours, a.country_code, b.campaign_id, a.platform, b.channel, b.short_play_id, b.invest, b.campaign_name, b.account_id, b.optimizer, BITMAP_AGG(a.user_id) AS dau FROM (SELECT dt, platform, country_code, user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}') AS a LEFT JOIN (SELECT au.dt, au.user_id, au.match_id, au.campaign_id_v5 AS campaign_id, au.campaign_name, au.channel, c.short_play_id, au.optimizer, au.invest, au.account_id FROM ads.ads_wide_user_create_v5_1d AS au LEFT JOIN dim.dim_short_play_id_info AS c ON au.short_play_code = c.short_play_code WHERE dt <= '${date_var}' QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id) ORDER BY dt DESC) = 1) AS b ON a.user_id = COALESCE(b.user_id, b.match_id) GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(a1.dt, a2.dt, a3.dt, a4.dt, a5.dt, a6.dt) AS dt, 0 AS hours, COALESCE(COALESCE(a1.country_code, a2.country_code, a3.country_code, a4.country_code, a5.country_code, a6.country_code), '') AS country_code, COALESCE(COALESCE(a1.campaign_id, a2.campaign_id, a3.campaign_id, a4.campaign_id, a5.campaign_id, a6.campaign_id), '') AS campaign_id, COALESCE(COALESCE(a1.platform, a2.platform, a3.platform, a4.platform, a5.platform, a6.platform), '') AS platform, COALESCE(COALESCE(a1.channel, a2"
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "b.short_play_id = c.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:d)",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "b.optimizer = d.optimizer_short_name /*  报表指标 */ /* 新增roi = 充值订阅+广告收入 /投放花费 */",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT optimizer_short_name, optimizer_group_id FROM dim.dim_mg_optimizer_view WHERE del_flag = 0 AND NOT optimizer_short_name IS NULL AND optimizer_short_name <> ''"
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "dt",
+        "hours",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "new_user_count",
+        "new_all_income",
+        "spend",
+        "new_user_pay_count",
+        "new_user_order_count",
+        "new_user_subscription_count",
+        "new_user_subscription_refund_count",
+        "new_pay_cns",
+        "new_pay_income",
+        "new_order_income",
+        "new_subscription_income",
+        "new_ad_income",
+        "impressions",
+        "clicks",
+        "pv",
+        "button_clicks",
+        "spend_net",
+        "in_app_amt",
+        "sub_amt",
+        "ad_amt",
+        "dau",
+        "short_play_id",
+        "user_id",
+        "match_id",
+        "device_code"
+      ],
+      "d": [
+        "optimizer_group_id",
+        "optimizer_short_name",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "campaign_id",
+        "device_code",
+        "user_id"
+      ],
+      "c": [
+        "fst_language_code",
+        "short_play_code",
+        "short_play_id",
+        "user_id",
+        "dt"
+      ],
+      "a": [
+        "dt",
+        "campaign_id",
+        "platform",
+        "country_code",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "user_id",
+        "dollar",
+        "tps",
+        "status"
+      ],
+      "e": [
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "campaign_id"
+      ],
+      "ad": [
+        "dt",
+        "campaign_id",
+        "platform",
+        "user_id",
+        "ecpm",
+        "ad_unit_id",
+        "reg_tm",
+        "country_code"
+      ],
+      "acc": [
+        "country_code",
+        "user_id"
+      ],
+      "a1": [
+        "dt",
+        "cost_amt",
+        "impress_cnt",
+        "click_cnt",
+        "cost_net_amt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "a2": [
+        "dt",
+        "new_user_count",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "a3": [
+        "dt",
+        "new_user_pay_count",
+        "new_user_order_count",
+        "new_user_subscription_count",
+        "new_user_subscription_refund_count",
+        "new_pay_cns",
+        "new_pay_income",
+        "new_order_income",
+        "new_subscription_income",
+        "in_app_amt",
+        "sub_amt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "a4": [
+        "dt",
+        "new_ad_income",
+        "ad_amt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "a5": [
+        "dt",
+        "pv_cnt",
+        "click_cnt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "a6": [
+        "dt",
+        "dau",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "channel",
+        "short_play_id",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "hours"
+      ],
+      "adm": [
+        "user_id",
+        "dt"
+      ],
+      "fix": [
+        "ad_unit",
+        "rate",
+        "dt",
+        "country_code"
+      ],
+      "au": [
+        "dt",
+        "user_id",
+        "match_id",
+        "campaign_name",
+        "channel",
+        "optimizer",
+        "invest",
+        "account_id",
+        "campaign_id_v5",
+        "short_play_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "b.dt",
+        "expression": "b.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.hours",
+        "expression": "b.hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', b.country_code, b.campaign_id, b.platform, b.channel, c.fst_language_code, c.short_play_code, b.invest, b.campaign_name, b.account_id, b.optimizer, d.optimizer_group_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.country_code",
+        "expression": "b.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_id",
+        "expression": "b.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.platform",
+        "expression": "b.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.channel",
+        "expression": "b.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "c.fst_language_code AS language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "c.short_play_code AS short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.invest",
+        "expression": "b.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.account_id",
+        "expression": "b.account_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer",
+        "expression": "b.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "d.optimizer_group_id",
+        "expression": "d.optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_count",
+        "expression": "b.new_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_all_income",
+        "expression": "b.new_all_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.spend",
+        "expression": "b.spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_pay_count",
+        "expression": "b.new_user_pay_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_order_count",
+        "expression": "b.new_user_order_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_subscription_count",
+        "expression": "b.new_user_subscription_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_subscription_refund_count",
+        "expression": "b.new_user_subscription_refund_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_pay_cns",
+        "expression": "b.new_pay_cns",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_pay_income",
+        "expression": "b.new_pay_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_order_income",
+        "expression": "b.new_order_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_subscription_income",
+        "expression": "b.new_subscription_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_ad_income",
+        "expression": "b.new_ad_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.impressions",
+        "expression": "b.impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.clicks",
+        "expression": "b.clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.pv",
+        "expression": "b.pv",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.button_clicks",
+        "expression": "b.button_clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.spend_net /*  新增字段 */",
+        "expression": "b.spend_net /*  新增字段 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.in_app_amt",
+        "expression": "b.in_app_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.sub_amt",
+        "expression": "b.sub_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.ad_amt",
+        "expression": "b.ad_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.dau",
+        "expression": "b.dau",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_bs_ad_match_view",
+    "ad_amtch",
+    "dim.dim_user_account_view",
+    "dim.dim_mg_campaign_info_view",
+    "dim.dim_white_device_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "ads.ads_wide_user_create_v5_1d",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "1.投放广告小时表 dwm_ad_advert_place_cost_1h",
+    "2": "2.落地页广告点击小时表 dwm_ad_click_ad_lp_1h",
+    "3": "3.dim_short_play_id_info 获取 fst_language_code 字段",
+    "9": "一天中一个用户会有多条归因记录，都保留着-------------------",
+    "19": "row_number()over(partition by dt,user_id order by create_time ) as rank_asc",
+    "22": "注意条件，v5的规则",
+    "27": "--------------- 2. 第二部分 ， 归因为主表，且归因日期来算的新增用户和自然用户 -------------------",
+    "28": "归因用户---",
+    "47": "自然用户",
+    "61": "dwd.dwd_ad_bs_ad_match_view b",
+    "68": "------------3.第三部分，充值数据 ------------------------",
+    "76": "投放信息主要通过充值表的 campaign_id取关联维度表获取才是准确的------",
+    "83": "---------------内购的指标 --------------------",
+    "86": "2025-07-31 新增字段：当日内购收入--",
+    "87": "内购收入",
+    "89": "---------------订阅的指标 --------------------",
+    "93": "2025-07-31 新增字段： 当日订阅收入",
+    "94": "订阅收入",
+    "95": "总收入",
+    "101": "--------------内购 + 订阅的数据 合并一起",
+    "104": "内购充值",
+    "109": "订阅",
+    "114": "-----当日新增的 --------------",
+    "117": "------归因表去重处理,仅用来判断当天是否是归因用户  -------",
+    "120": "获取归因信息 ---------------",
+    "135": "维度选取与 ads_bs_day_report_v3 保持一致",
+    "137": "维度选取与 ads_bs_day_report_v3 保持一致",
+    "145": "2025-07-31 新增字段：  当日广告收入",
+    "146": "当日广告收入",
+    "155": "------归因表去重处理,仅用来判断当天是否是归因用户  -------",
+    "160": "获取归因信息 ---------------",
+    "168": "-----新增dau字段 -----------------",
+    "203": "新增字段",
+    "237": "新增字段",
+    "273": "新增的字段",
+    "284": "if(platform in (-1,1),1,2) as platform,",
+    "300": "此表的 hours 小时是 1-24的",
+    "335": "---新增dau字段",
+    "349": "获取优化师分组ID------",
+    "376": "=================验证数据 =====================",
+    "377": "投放的数据  impressions clicks 两个指标有问题",
+    "383": "此表的 hours 小时是 1-24的",
+    "398": "-------------------新增归因人数也对的上 --------------------",
+    "418": "注意条件，v3的规则",
+    "420": "按天的 取归因首条",
+    "424": "--------------- 2. 第二部分 ， 归因为主表，且归因日期来算的新增用户 -------------------",
+    "450": "===============付费的 验证数据对的上 ==================",
+    "461": "内购充值",
+    "465": "订阅",
+    "480": "---------落地页点击,验证指标没有问题 ------------",
+    "496": "---------广告收入 数据验证没有问题  -----------------",
+    "498": "4.第四部分 广告收入数据  -----",
+    "525": "具体匹配ad_match 归因表 ，用户上一次归因",
+    "543": "报表指标",
+    "544": "新增roi = 充值订阅+广告收入 /投放花费",
+    "548": "'fb' ,'tt'",
+    "565": "and campaign_name='app-ff_channel-tt_invest-w2a_system-all_optimist-gcq_date-0601_shortid-100922_unlocktype-auto_paypoint-auto_epprice-auto_feesku-auto_adswitch-0_gcq-6'",
+    "566": "and optimizer  in ('byrd') -- ('andy','austin','breee')",
+    "567": "and invest ='w2a'",
+    "568": "and  optimizer_group_id in (1)",
+    "571": "AND  account_id=7498305717141848082",
+    "574": "and channel in ('fb')",
+    "584": "与report_v3 表对比数据 -----------------------",
+    "604": "sum(b.new_pay_cns) 付费次数,",
+    "626": "sum(new_user_pay_count) 付费人数,",
+    "627": "sum( new_user_order_count) 内购人数,",
+    "628": "sum(new_user_subscription_count) 订阅人数,"
+  },
+  "business_enrichment": {
+    "summary": "统计广告投放视角下的新增、活跃、充值与变现数据，用于ROI评估。",
+    "use_case": "投放优化师和运营人员使用，用于评估各广告计划、渠道的获客成本与回收效果，指导投放预算分配。",
+    "metric_meanings": {
+      "new_user_cnt": "广告归因带来的新增用户数",
+      "pay_amt": "剔除测试用户后的有效订单与订阅充值总金额",
+      "ad_revenue": "用户观看广告产生的有效变现总收益",
+      "dau": "广告归因的每日活跃用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v5 = 1 AND NOT campaign_id IS NULL AND campaign_id <> ''",
+        "meaning": "筛选v5版有效且有广告计划的归因数据"
+      },
+      {
+        "table": "dim.dim_white_device_view",
+        "condition": "d.device_code IS NULL AND d.user_id IS NULL",
+        "meaning": "排除内部测试白名单设备和用户"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选支付成功的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 4, 5)",
+        "meaning": "筛选处于生效状态的订阅记录"
+      },
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "ecpm > 0",
+        "meaning": "筛选产生实际收益的广告变现记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告归因匹配明细",
+      "dim.dim_user_account_view": "提供用户国家、平台等基础属性",
+      "dim.dim_mg_campaign_info_view": "提供广告计划、渠道等维度信息",
+      "dim.dim_white_device_view": "用于识别并排除内部测试用户",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次购买充值金额",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅扣费金额",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户看广告产生的变现收益",
+      "dwm.dwm_user_wide_active_1d": "提供用户活跃明细",
+      "dim.dim_short_play_id_info": "提供短剧基础信息"
+    }
+  }
+}

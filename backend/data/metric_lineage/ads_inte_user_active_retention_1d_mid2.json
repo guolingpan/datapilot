@@ -1,0 +1,256 @@
+{
+  "file": "ads/ads_inte_user_active_retention_1d_mid2.sql",
+  "target_table": "ads.ads_inte_user_active_retention_1d_mid2",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "a1",
+      "sources": [
+        {
+          "table": "ads.ads_inte_user_active_retention_1d_mid1",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '180', DAY) AND a.dt < DATE_ADD('${date_var}', '1', 'DAY')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "short_play_code",
+            "short_play_name",
+            "channel",
+            "invest",
+            "optimizer",
+            "optimizer_group_id",
+            "user_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt AS active_dt, DATEDIFF(b.dt, a.dt, DAY) AS retention_day, CASE WHEN a.country_code IS NULL OR TRIM(a.country_code) = '' THEN 'other' ELSE a.country_code END AS country_code, COALESCE(a.platform, 0) AS platform, CASE WHEN a.app_language IS NULL OR TRIM(a.app_language) = '' THEN 'other' ELSE a.app_language END AS app_language, CASE WHEN a.app_version IS NULL OR TRIM(a.app_version) = '' THEN 'other' ELSE a.app_version END AS app_version, CASE WHEN a.campaign_id IS NULL OR TRIM(a.campaign_id) = '' THEN 'other' ELSE a.campaign_id END AS campaign_id, CASE WHEN a.campaign_name IS NULL OR TRIM(a.campaign_name) = '' THEN 'other' ELSE a.campaign_name END AS campaign_name, CASE WHEN a.short_play_code IS NULL OR TRIM(a.short_play_code) = '' THEN 'other' ELSE a.short_play_code END AS short_"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "a1",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:a2)",
+        "alias": "a2",
+        "join_type": "LEFT",
+        "on_condition": "a1.active_dt = a2.active_dt AND a1.country_code = a2.country_code AND a1.platform = a2.platform AND a1.app_language = a2.app_language AND a1.app_version = a2.app_version AND a1.campaign_id = a2.campaign_id AND a1.campaign_name = a2.campaign_name AND a1.short_play_code = a2.short_play_code AND a1.short_play_name = a2.short_play_name AND a1.channel = a2.channel AND a1.invest = a2.invest AND a1.optimizer = a2.optimizer AND a1.optimizer_set_id = a2.optimizer_set_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT active_dt, country_code, platform, app_language, app_version, campaign_id, campaign_name, short_play_code, short_play_name, channel, invest, optimizer, optimizer_set_id, BITMAP_UNION(active_user_unt) AS active_user_unt FROM a1 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13"
+      }
+    ],
+    "fields_used": {
+      "a1": [
+        "active_dt",
+        "retention_day",
+        "country_code",
+        "platform",
+        "app_language",
+        "app_version",
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "short_play_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "optimizer_set_id",
+        "retention_user_unt"
+      ],
+      "a2": [
+        "active_user_unt",
+        "optimizer_set_id",
+        "optimizer",
+        "invest",
+        "channel",
+        "short_play_name",
+        "short_play_code",
+        "campaign_name",
+        "campaign_id",
+        "app_version",
+        "app_language",
+        "platform",
+        "active_dt",
+        "country_code"
+      ],
+      "a": [
+        "dt",
+        "country_code",
+        "platform",
+        "app_language",
+        "app_version",
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "short_play_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "optimizer_group_id",
+        "user_id"
+      ],
+      "b": [
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.active_dt",
+        "expression": "a1.active_dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', a1.retention_day, a1.country_code, a1.platform, a1.app_language, a1.app_version, a1.campaign_id, a1.campaign_name, a1.short_play_code, a1.short_play_name, a1.channel, a1.invest, a1.",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.retention_day",
+        "expression": "a1.retention_day",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.country_code",
+        "expression": "a1.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.platform",
+        "expression": "a1.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.app_language",
+        "expression": "a1.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.app_version",
+        "expression": "a1.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.campaign_id",
+        "expression": "a1.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.campaign_name",
+        "expression": "a1.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_code",
+        "expression": "a1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_name",
+        "expression": "a1.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.channel",
+        "expression": "a1.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.invest",
+        "expression": "a1.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.optimizer",
+        "expression": "a1.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.optimizer_set_id",
+        "expression": "a1.optimizer_set_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a2.active_user_unt",
+        "expression": "a2.active_user_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.retention_user_unt",
+        "expression": "a1.retention_user_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_inte_user_active_retention_1d_mid1",
+    "dwm.dwm_user_wide_active_1d",
+    "a1"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计国际化业务近180天用户的每日活跃留存情况，用于留存率分析。",
+    "use_case": "运营和投放团队使用，用于评估各渠道、短剧、App版本的用户粘性，辅助优化投放策略和产品体验。",
+    "metric_meanings": {
+      "retention_user_unt": "留存用户数，即历史活跃用户在当天再次活跃的人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('app_start', 'app_launch', 'interactive')",
+        "meaning": "定义活跃行为：App启动或产生互动"
+      },
+      {
+        "table": "ads.ads_inte_user_active_retention_1d_mid1",
+        "condition": "a.dt >= DATE_SUB('${date_var}', '180', DAY) AND a.dt < DATE_ADD('${date_var}', '1', 'DAY')",
+        "meaning": "限定分析过去180天内的历史活跃用户"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_inte_user_active_retention_1d_mid1": "提供历史活跃用户的多维属性及基础数据",
+      "dwm.dwm_user_wide_active_1d": "提供用户当天的实际活跃行为明细",
+      "a1": "关联历史与当日活跃，计算留存的基础集"
+    }
+  }
+}

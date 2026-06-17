@@ -1,0 +1,311 @@
+{
+  "file": "ads/ads_bi_ad_daily_report_v5_1d.sql",
+  "target_table": "ads.ads_bi_ad_daily_report_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay_info",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id_v5",
+            "order_amt",
+            "subscription_amt",
+            "new_user_order_amt",
+            "new_user_subscription_amt",
+            "subscription_net_amt",
+            "new_user_subscription_net_amt",
+            "ad_amt",
+            "ad_amt_fix",
+            "new_user_ad_amt",
+            "new_user_ad_amt_fix",
+            "ad_match_id",
+            "dt",
+            "user_id",
+            "order_net_amt",
+            "new_user_order_net_amt",
+            "is_order_user",
+            "is_subscription_user",
+            "is_new_order_user",
+            "is_new_subscription_user",
+            "is_ad_user",
+            "is_new_ad_user"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "ad_id",
+            "order_amt",
+            "subscription_amt",
+            "new_user_order_amt",
+            "new_user_subscription_amt",
+            "subscription_net_amt",
+            "new_user_subscription_net_amt",
+            "ad_amt",
+            "ad_amt_fix",
+            "new_user_ad_amt",
+            "new_user_ad_amt_fix",
+            "id",
+            "order_net_amt",
+            "new_user_order_net_amt",
+            "is_order_user",
+            "is_subscription_user",
+            "is_new_order_user",
+            "is_new_subscription_user",
+            "is_ad_user",
+            "is_new_ad_user"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.campaign_id_v5, '') AS campaign_id_v5, COALESCE(b.ad_id, '') AS ad_id, COALESCE(SUM(order_amt), 0) + COALESCE(SUM(subscription_amt), 0) AS all_pay, SUM(order_amt) AS all_order, SUM(subscription_amt) AS all_subscription, COALESCE(SUM(new_user_order_amt), 0) + COALESCE(SUM(new_user_subscription_amt), 0) AS new_user_pay, SUM(new_user_order_amt) AS new_user_order, SUM(new_user_subscription_amt) AS new_user_subscription, COUNT(DISTINCT CASE WHEN is_order_user = 1 OR is_subscription_user = 1 THEN a.user_id ELSE NULL END) AS pay_user_count, COUNT(DISTINCT CASE WHEN is_order_user = 1 THEN a.user_id ELSE NULL END) AS order_user_count, COUNT(DISTINCT CASE WHEN is_subscription_user = 1 THEN a.user_id ELSE NULL END) AS subscription_user_count, COUNT(DISTINCT CASE WHEN is_new_order_us"
+    },
+    {
+      "cte_name": "user_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "campaign_id_v5",
+            "ad_id",
+            "dt",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(campaign_id_v5, '') AS campaign_id_v5, COALESCE(ad_id, '') AS ad_id, COUNT(DISTINCT user_id) AS new_user_count FROM (SELECT user_id, MAX(campaign_id_v5) AS campaign_id_v5, MAX(ad_id) AS ad_id FROM (SELECT user_id, campaign_id_v5, ad_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 UNION ALL SELECT user_id, NULL, NULL FROM dim.dim_user_account_view WHERE dt = '${date_var}') AS t GROUP BY 1) AS w GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "click_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_mg_click_ad_lp_view",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id_v5",
+            "ad_id",
+            "dt",
+            "event_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(t.campaign_id_v5, '') AS campaign_id_v5, COALESCE(ad_id, '') AS ad_id, COUNT(CASE WHEN event_type = 1 THEN 1 ELSE NULL END) AS pv, COUNT(CASE WHEN event_type = 2 THEN 1 ELSE NULL END) AS button_clicks FROM dwd.dwd_ad_mg_click_ad_lp_view AS t WHERE t.dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "material_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_mg_material_daily_report_view",
+          "alias": "w1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE start_time_day = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id_v5",
+            "ad_id",
+            "spend",
+            "clicks",
+            "impressions",
+            "start_time_day"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(campaign_id_v5, '') AS campaign_id_v5, COALESCE(ad_id, '') AS ad_id, SUM(spend) AS spend, SUM(clicks) AS clicks, SUM(impressions) AS impressions FROM dwd.dwd_ad_mg_material_daily_report_view AS w1 WHERE start_time_day = '${date_var}' GROUP BY 1, 2"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.campaign_id_v5, t2.campaign_id_v5, t3.campaign_id_v5, t4.campaign_id_v5, '') AS campaign_id_v5, COALESCE(t1.ad_id, t2.ad_id, t3.ad_id, t4.ad_id, '') AS ad_id, MAX(t1.all_pay) AS all_pay, MAX(t1.all_order) AS all_order, MAX(t1.all_subscription) AS all_subscription, MAX(t1.new_user_pay) AS new_user_pay, MAX(t1.new_user_order) AS new_user_order, MAX(t1.new_user_subscription) AS new_user_subscription, MAX(t1.pay_user_count) AS pay_user_count, MAX(t1.order_user_count) AS order_user"
+      },
+      {
+        "table": "dim.dim_mg_video_ad_view",
+        "alias": "ad",
+        "join_type": "LEFT",
+        "on_condition": "t.campaign_id_v5 = ad.campaign_id_v5 AND t.ad_id = ad.ad_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t": [
+        "*",
+        "campaign_id_v5",
+        "ad_id",
+        "dt"
+      ],
+      "ad": [
+        "ad_group_id",
+        "ad_group_name",
+        "ad_name",
+        "media_type",
+        "campaign_id_v5",
+        "ad_id"
+      ],
+      "t1": [
+        "campaign_id_v5",
+        "ad_id",
+        "all_pay",
+        "all_order",
+        "all_subscription",
+        "new_user_pay",
+        "new_user_order",
+        "new_user_subscription",
+        "pay_user_count",
+        "order_user_count",
+        "subscription_user_count",
+        "new_user_pay_count",
+        "new_user_order_count",
+        "new_user_subscription_count",
+        "all_subscription_net",
+        "new_user_subscription_net",
+        "pay_net_amt",
+        "new_user_pay_net_amt",
+        "all_ad_income",
+        "all_ad_income_fix",
+        "user_ad_count",
+        "new_ad_income",
+        "new_ad_income_fix",
+        "new_user_ad_count",
+        "all_income",
+        "all_income_fix",
+        "new_user_income",
+        "new_user_income_fix"
+      ],
+      "t2": [
+        "campaign_id_v5",
+        "ad_id",
+        "new_user_count"
+      ],
+      "t3": [
+        "campaign_id_v5",
+        "ad_id",
+        "pv",
+        "button_clicks"
+      ],
+      "t4": [
+        "campaign_id_v5",
+        "ad_id"
+      ],
+      "a": [
+        "campaign_id_v5",
+        "ad_match_id",
+        "dt",
+        "user_id"
+      ],
+      "b": [
+        "ad_id",
+        "id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t.*",
+        "expression": "t.*",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_group_id",
+        "expression": "ad.ad_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_group_name",
+        "expression": "ad.ad_group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_name",
+        "expression": "ad.ad_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "utm_source",
+        "expression": "ad.media_type AS utm_source",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_user_account_view",
+    "dwd.dwd_ad_mg_click_ad_lp_view",
+    "dwd.dwd_ad_mg_material_daily_report_view",
+    "dim.dim_mg_video_ad_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日广告投放的点击、转化及收入效果，用于广告ROI分析。",
+    "use_case": "广告投放师和运营人员使用。用于评估各广告计划和素材的转化效果与ROI，从而优化投放策略和预算分配。",
+    "metric_meanings": {
+      "order_amt": "广告带来的总订单金额",
+      "subscription_amt": "广告带来的总订阅金额",
+      "new_user_order_amt": "广告带来的新用户订单金额",
+      "subscription_net_amt": "广告带来的订阅净收入金额",
+      "ad_amt": "广告带来的总金额",
+      "order_net_amt": "广告带来的订单净收入金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1",
+        "meaning": "仅统计有效的广告匹配上报数据"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_order_subscrible_ad_v5_1d": "提供用户订单与订阅的转化金额数据",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告与用户的匹配及有效触达明细",
+      "dim.dim_user_account_view": "提供用户账户基础维度信息",
+      "dwd.dwd_ad_mg_click_ad_lp_view": "提供广告落地页的点击行为数据",
+      "dwd.dwd_ad_mg_material_daily_report_view": "提供广告素材维度的日常表现数据",
+      "dim.dim_mg_video_ad_view": "提供视频广告的基础属性维度"
+    }
+  }
+}

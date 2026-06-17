@@ -1,0 +1,173 @@
+{
+  "file": "ads/ads_user_active_retention_1d_bak.sql",
+  "target_table": "ads.ads_user_active_retention_1d_bak",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_user_active_retention_1d_mid",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE reg_dt >= DATE_SUB(TIMESTAMP_TRUNC('${date_var}', MONTH), '12', MONTH) AND reg_dt <= DATE_ADD('${date_var}', '1', 'DAY') AND reg_dt < DATE_ADD(TIMESTAMP_TRUNC('${date_var}', MONTH), '1', 'MONTH')",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "reg_dt AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention_day",
+        "expression": "MAX(retention_day) AS retention_day",
+        "is_aggregate": true
+      },
+      {
+        "name": "country_code",
+        "expression": "MAX(country_code) AS country_code",
+        "is_aggregate": true
+      },
+      {
+        "name": "platform",
+        "expression": "MAX(platform) AS platform",
+        "is_aggregate": true
+      },
+      {
+        "name": "os_version",
+        "expression": "MAX(os_version) AS os_version",
+        "is_aggregate": true
+      },
+      {
+        "name": "app_language",
+        "expression": "MAX(app_language) AS app_language",
+        "is_aggregate": true
+      },
+      {
+        "name": "app_version",
+        "expression": "MAX(app_version) AS app_version",
+        "is_aggregate": true
+      },
+      {
+        "name": "channel",
+        "expression": "MAX(channel) AS channel",
+        "is_aggregate": true
+      },
+      {
+        "name": "short_play_code",
+        "expression": "MAX(short_play_code) AS short_play_code",
+        "is_aggregate": true
+      },
+      {
+        "name": "short_play_name",
+        "expression": "MAX(short_play_name) AS short_play_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_id",
+        "expression": "MAX(campaign_id) AS campaign_id",
+        "is_aggregate": true
+      },
+      {
+        "name": "campaign_name",
+        "expression": "MAX(campaign_name) AS campaign_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "optimizer",
+        "expression": "MAX(optimizer) AS optimizer",
+        "is_aggregate": true
+      },
+      {
+        "name": "optimizer_set_id",
+        "expression": "MAX(optimizer_set_id) AS optimizer_set_id",
+        "is_aggregate": true
+      },
+      {
+        "name": "invest",
+        "expression": "MAX(invest) AS invest",
+        "is_aggregate": true
+      },
+      {
+        "name": "subscription",
+        "expression": "MAX(subscription) AS subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "inapp",
+        "expression": "MAX(inapp) AS inapp",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_cnt",
+        "expression": "BITMAP_UNION(new_user_cnt) AS new_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "retention_user_cnt",
+        "expression": "BITMAP_UNION(retention_user_cnt) AS retention_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_user_active_retention_1d_mid"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "46": "按月分区",
+    "72": "处理在不同天数，retention_day多次为null的情况导致md5_key一样"
+  },
+  "business_enrichment": {
+    "summary": "统计近12个月新用户的次日活跃留存及相关转化指标。",
+    "use_case": "运营和投放团队用于分析不同国家、渠道、短剧的次日留存率及ROI，优化投放策略。",
+    "metric_meanings": {
+      "retention_day": "留存天数（通常为1，即次日留存）",
+      "country_code": "用户所属国家代码",
+      "platform": "操作系统平台（如iOS/Android）",
+      "os_version": "操作系统版本号",
+      "app_language": "App使用的语言",
+      "app_version": "App版本号",
+      "channel": "获客渠道",
+      "short_play_code": "关联的短剧唯一编码",
+      "short_play_name": "关联的短剧名称",
+      "campaign_id": "广告投放计划ID",
+      "campaign_name": "广告投放计划名称",
+      "optimizer": "广告投放优化师名称",
+      "optimizer_set_id": "广告投放优化师团队/组ID",
+      "invest": "广告投放消耗金额",
+      "subscription": "订阅带来的收入或转化数",
+      "inapp": "App内购带来的收入或转化数",
+      "new_user_cnt": "注册新用户去重总数",
+      "retention_user_cnt": "触发次日活跃的留存用户去重总数"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_user_active_retention_1d_mid",
+        "condition": "WHERE reg_dt >= DATE_SUB(TIMESTAMP_TRUNC('${date_var}', MONTH), '12', MONTH) AND reg_dt <= DATE_ADD('${date_var}', '1', 'DAY') AND reg_dt < DATE_ADD(TIMESTAMP_TRUNC('${date_var}', MONTH), '1', 'MONTH')",
+        "meaning": "限定注册时间为近12个月内至当前查询月"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_user_active_retention_1d_mid": "提供基础的留存、投放及转化明细数据"
+    }
+  }
+}

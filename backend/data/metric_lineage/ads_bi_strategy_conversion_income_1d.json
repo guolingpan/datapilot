@@ -1,0 +1,422 @@
+{
+  "file": "ads/ads_bi_strategy_conversion_income_1d.sql",
+  "target_table": "ads.ads_bi_strategy_conversion_income_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "base_user",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_audiences_event_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "user_id",
+            "event_time",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.user_id, country_code, app_language, app_version FROM (SELECT a.dt, a.monetization_id, a.audience_id, a.user_id, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.countryCode') AS TEXT), '') AS country_code, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.language') AS TEXT), '') AS app_language, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.version') AS TEXT), '') AS app_version, event_time FROM dwd.dwd_flow_app_audiences_event_view AS a WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}') AS a QUALIFY ROW_NUMBER() OVER (PARTITION BY dt, monetization_id, audience_id, user_id, country_code, app_language, app_version ORDER BY event_time DESC) = 1"
+    },
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "base_user",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "country_code",
+            "app_language",
+            "app_version",
+            "user_id",
+            "pay_amt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "pay_amt",
+            "order_status",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= DATE_ADD('${date_var}', 30, 'DAY') AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= DATE_ADD('${date_var}', 30, 'DAY') AND status IN (1, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.country_code, a.app_language, a.app_version, COUNT(DISTINCT CASE WHEN a.dt = b.dt THEN a.user_id ELSE NULL END) AS reg_unt, COUNT(DISTINCT CASE WHEN a.dt = c.dt THEN c.user_id ELSE NULL END) AS pay_unt /*  当日付费人数 */, SUM(CASE WHEN a.dt = c.dt THEN c.pay_amt ELSE 0 END) AS pay_amt /* 当日收入 */, COUNT(DISTINCT CASE WHEN a.dt = c.dt AND c.is_new = 1 THEN c.user_id ELSE NULL END) AS D0_reg_pay_unt /*   当日策略下的新增用户带来的收入---- */, SUM(CASE WHEN a.dt = c.dt AND c.is_new = 1 THEN c.pay_amt ELSE NULL END) AS D0_reg_pay_amt, CASE WHEN DATEDIFF('${date_var}', a.dt) > 0 THEN SUM(CASE WHEN c.dt <= DATE_ADD(a.dt, 1, 'DAY') AND c.is_new = 1 THEN c.pay_amt ELSE 0 END) ELSE 0 END AS D1_reg_pay_amt, CASE WHEN DATEDIFF('${date_var}', a.dt) > 1 THEN SUM(CASE WHEN c."
+    },
+    {
+      "cte_name": "cost",
+      "sources": [
+        {
+          "table": "base_user",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "country_code",
+            "app_language",
+            "app_version",
+            "user_id",
+            "campaign_id",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "campaign_id",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "cost_amt"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "campaign_id",
+            "is_valid_report_v3"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.country_code, a.app_language, a.app_version, SUM(c.cost_amt) AS cost_amt FROM (SELECT a.dt, a.monetization_id, a.audience_id, a.country_code, a.app_language, a.app_version, b.campaign_id /* a.user_id, */ FROM base_user AS a INNER JOIN dim.dim_user_account_view AS acc ON a.dt = acc.dt AND a.user_id = acc.user_id LEFT JOIN (SELECT dt, user_id, campaign_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND is_valid_report_v3 = 1 GROUP BY 1, 2, 3) AS b ON a.dt = b.dt AND a.user_id = b.user_id /* where a.user_id in  (13590753,13653843) */ GROUP BY 1, 2, 3, 4, 5, 6, 7) AS a LEFT JOIN (/* */ SELECT dt, campaign_id, SUM(cost_amt) AS cost_amt FROM dwm.dwm_ad_advert_place_cost_1d WHERE dt >= DA"
+    },
+    {
+      "cte_name": "page",
+      "sources": [
+        {
+          "table": "base_user",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "country_code",
+            "app_language",
+            "app_version",
+            "recharge_show_cnt",
+            "pay_cnt",
+            "recharge_temple_show_cnt",
+            "inapp_pay_cnt",
+            "subscribe_temple_show_cnt",
+            "subscribe_pay_cnt",
+            "user_id",
+            "event_name",
+            "sort",
+            "scene"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_recharge_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND event_name = 'recharge_show'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "user_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}' AND NOT scene IN ('third_party_payment')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "user_id",
+            "sort",
+            "scene"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_recharge_subscribe_temple_show_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "user_id",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.country_code, a.app_language, a.app_version, COUNT(DISTINCT a.user_id) AS request_config_unt /*  请求配置人数 */, SUM(recharge_show_cnt) AS recharge_show_cnt /* 充值页面展示次数 */, SUM(pay_cnt) AS pay_cnt /* 付费成功次数 */, SUM(recharge_temple_show_cnt) AS recharge_temple_show_cnt /* sum(pay_cnt) / sum(recharge_show_cnt) 付费成功率 */ /* 内购模板展示次数 */, SUM(inapp_pay_cnt) AS inapp_pay_cnt /* 内购成功次数 */, SUM(subscribe_temple_show_cnt) AS subscribe_temple_show_cnt /* sum(inapp_pay_cnt) /sum(recharge_temple_show_cnt) 内购成功率 */ /* 订阅模板展示次数 */, SUM(subscribe_pay_cnt) AS subscribe_pay_cnt, NOW() AS etl_mt /* sum(subscribe_pay_cnt)/sum(subscribe_temple_show_cnt)  订阅成功率 */ FROM base_user AS a /* 1.充值页面展示次数 ---- */ LEFT JOIN (SELECT dt, monetization_id, audience_id, user_id, CO"
+    },
+    {
+      "cte_name": "sub",
+      "sources": [
+        {
+          "table": "base_user",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "monetization_id",
+            "audience_id",
+            "country_code",
+            "app_language",
+            "app_version",
+            "user_id",
+            "first_subscription",
+            "renewal_count"
+          ]
+        },
+        {
+          "table": "`",
+          "alias": "dwd",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "first_subscription",
+            "renewal_count"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.country_code, a.app_language, a.app_version, COUNT(DISTINCT b.user_id) AS sub_unt /*  每天的订阅人数 */, COUNT(DISTINCT CASE WHEN b.renewal_count >= 1 THEN b.user_id ELSE NULL END) AS renewal_sub_unt /* 有续订的人数 */ FROM base_user AS a INNER JOIN (SELECT dt, user_id, first_subscription, renewal_count FROM ` AS dwd) AS `"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.monetization_id, a.audience_id, a.user_id, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.countryCode') AS TEXT), '') AS country_code, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.language') AS TEXT), '') AS app_language, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(a.event_extra), '$.version') AS TEXT), '') AS app_version, event_time FROM dwd.dwd_flow_app_audiences_event_view AS a WHERE dt >= DATE_ADD('${date_var}', -30, 'DAY') AND dt <= '${date_var}'"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "monetization_id",
+        "audience_id",
+        "user_id",
+        "event_extra"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.monetization_id",
+        "expression": "a.monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.audience_id",
+        "expression": "a.audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_audiences_event_view",
+    "base_user",
+    "dim.dim_user_account_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwm.dwm_trade_user_recharge_show_1d",
+    "dwm.dwm_trade_user_pay_success_1d",
+    "dwm.dwm_trade_user_recharge_subscribe_temple_show_1d",
+    "`"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "37": "收入以及新增注册用户数",
+    "46": "当日付费人数",
+    "47": "当日收入",
+    "48": "当日策略下的新增用户带来的收入----",
+    "86": "计算内购+订阅收入 区分是否新用户 -----",
+    "103": "计算消耗",
+    "122": "a.user_id,",
+    "134": "where a.user_id in  (13590753,13653843)",
+    "137": "",
+    "156": "请求配置人数",
+    "157": "充值页面展示次数",
+    "158": "付费成功次数",
+    "159": "sum(pay_cnt) / sum(recharge_show_cnt) 付费成功率",
+    "160": "内购模板展示次数",
+    "161": "内购成功次数",
+    "162": "sum(inapp_pay_cnt) /sum(recharge_temple_show_cnt) 内购成功率",
+    "163": "订阅模板展示次数",
+    "165": "sum(subscribe_pay_cnt)/sum(subscribe_temple_show_cnt)  订阅成功率",
+    "170": "1.充值页面展示次数 ----",
+    "171": "充值页面展示次数",
+    "178": "2.付费成功",
+    "180": "付费成功次数",
+    "181": "内购成功次数",
+    "182": "订阅成功次数",
+    "189": "---- 3.充值模板展示数据 ---------",
+    "191": "内购模板展示次数",
+    "192": "订阅模板展示次数",
+    "200": "当天订阅的以及30天内续订的人数",
+    "209": "每天的订阅人数",
+    "210": "有续订的人数",
+    "214": "renewal_count",
+    "219": "order by 1 ,2,3,4,5,6",
+    "231": "请求配置人数",
+    "232": "充值页面展示次数",
+    "233": "付费成功次数",
+    "234": "内购模板展示次数",
+    "235": "内购成功次数",
+    "236": "订阅模板展示次数",
+    "239": "当日付费人数",
+    "240": "当日收入",
+    "274": "订阅人数",
+    "275": "续订的人数",
+    "286": "and a.audience_id !=''",
+    "376": "yanzheng xinyonghushu",
+    "415": "renewal_count"
+  },
+  "business_enrichment": {
+    "summary": "统计近30天各受众策略的广告成本与转化收入，用于ROI分析。",
+    "use_case": "商业化运营和投放优化师使用，用于评估不同受众策略的投入产出比(ROI)，优化广告投放和变现策略。",
+    "metric_meanings": {
+      "pay_amt": "策略带来的总支付与订阅收入金额",
+      "cost_amt": "策略消耗的广告投放总成本金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "仅统计已支付或已完成的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 5)",
+        "meaning": "仅统计生效或续订的有效订阅记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_audiences_event_view": "提供基础受众流量及事件明细",
+      "dim.dim_user_account_view": "提供用户账户基础维度信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次购买订单收入数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户连续订阅收入数据",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供广告投放成本数据",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告归因与匹配明细",
+      "dwm.dwm_trade_user_recharge_show_1d": "提供充值页面曝光数据",
+      "dwm.dwm_trade_user_pay_success_1d": "提供支付成功事件数据"
+    }
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "file": "ads/ads_bi_short_play_member_1d.sql",
+  "target_table": "ads.ads_bi_short_play_member_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}', a.short_play_code, SUM(a.real_dollar) AS first_subscrible_dollar, BITMAP_UNION(TO_BITMAP(a.user_id)) AS first_subscrible_user_cnt FROM dwd.dwd_trade_subscription_user_view AS a WHERE a.dt = '${date_var}' AND a.first_subscription = 1 AND status IN (1, 2, 5) GROUP BY 1, 2"
+      },
+      {
+        "table": "(subquery:t2)",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t2.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}', a.short_play_code, SUM(a.dollar) AS order_dollar, BITMAP_UNION(TO_BITMAP(a.user_id)) AS order_user_cnt FROM dwd.dwd_trade_bs_order_view AS a WHERE a.dt = '${date_var}' AND order_status IN (2, 5) GROUP BY 1, 2"
+      },
+      {
+        "table": "(subquery:t3)",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t3.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, short_play_code, SUM(CASE WHEN type = 'reward' THEN ecpm ELSE 0 END) AS reward_ad_income FROM dwm.dwm_ad_user_ad_revenue_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2"
+      },
+      {
+        "table": "(subquery:t4)",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t4.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, short_play_code, SUM(seconds) AS seconds, SUM(b.member_value * a.seconds / NULLIF(a.total_seconds, 0)) AS member_split FROM (SELECT dt, user_id, short_play_code, SUM(eff_watch_times) AS seconds, MAX(total_seconds) AS total_seconds FROM (SELECT *, SUM(eff_watch_times) OVER (PARTITION BY user_id) AS total_seconds FROM dwm.dwm_watch_user_play_time_real_1d WHERE dt = '${date_var}') AS t GROUP BY 1, 2, 3) AS a LEFT JOIN (SELECT user_id, SUM(real_dollar * member_seconds / NULLIF(def_member_"
+      },
+      {
+        "table": "(subquery:t5)",
+        "alias": "t5",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t5.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, short_play_code, SUM(CASE WHEN source = 11 THEN coin_amt ELSE 0 END) / NULLIF(100, 0) AS coin_value, SUM(CASE WHEN source = 11 THEN boin_amt ELSE 0 END) AS boin_amt, SUM(CASE WHEN source = 11 THEN boin_cnt ELSE 0 END) AS boin_cnt, SUM(CASE WHEN source = 11 THEN coin_amt ELSE 0 END) AS coin_amt, SUM(CASE WHEN source = 11 THEN coin_cnt ELSE 0 END) AS coin_cnt, SUM(CASE WHEN source = 23 THEN coin_amt ELSE 0 END) AS refund_coin_amt, SUM(CASE WHEN source = 23 THEN coin_cnt ELSE 0 END) AS r"
+      },
+      {
+        "table": "(subquery:t6)",
+        "alias": "t6",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t6.short_play_code OR t2.short_play_code = t6.short_play_code OR t3.short_play_code = t6.short_play_code OR t4.short_play_code = t6.short_play_code OR t5.short_play_code = t6.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT short_play_code, short_play_name, short_play_name_alias, CASE short_play_type WHEN 1 THEN '自制剧' WHEN 2 THEN '解说剧' WHEN 3 THEN '翻译剧' WHEN 4 THEN '字幕剧' WHEN 5 THEN '版权剧' WHEN 6 THEN '测试剧' WHEN 7 THEN 'AI翻译剧' WHEN 8 THEN '自制字幕翻译剧' WHEN 9 THEN '自制配音翻译剧' WHEN 11 THEN 'AI-配音漫' WHEN 12 THEN 'AI-字幕漫' ELSE '' END AS short_play_type, ARRAY_TO_STRING(language_name, ',') AS language_name FROM dim.dim_short_play_id_info"
+      }
+    ],
+    "fields_used": {
+      "t6": [
+        "short_play_name",
+        "short_play_name_alias",
+        "short_play_type",
+        "language_name",
+        "short_play_code"
+      ],
+      "t1": [
+        "short_play_code"
+      ],
+      "t2": [
+        "short_play_code"
+      ],
+      "t3": [
+        "short_play_code"
+      ],
+      "t4": [
+        "short_play_code"
+      ],
+      "t5": [
+        "short_play_code"
+      ],
+      "a": [
+        "short_play_code",
+        "real_dollar",
+        "dollar",
+        "user_id",
+        "dt",
+        "total_seconds",
+        "first_subscription",
+        "seconds"
+      ],
+      "b": [
+        "user_id",
+        "member_value"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "COALESCE(t1.short_play_code, t2.short_play_code, t3.short_play_code, t4.short_play_code, t5.short_play_code, t6.short_play_code, 0) AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t6.short_play_name",
+        "expression": "t6.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t6.short_play_name_alias",
+        "expression": "t6.short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "t6.short_play_type",
+        "expression": "t6.short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "t6.language_name",
+        "expression": "t6.language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_pay_user_cnt",
+        "expression": "BITMAP_UNION(BITMAP_OR(COALESCE(first_subscrible_user_cnt, BITMAP_EMPTY()), COALESCE(order_user_cnt, BITMAP_EMPTY()))) AS all_pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_cnt",
+        "expression": "BITMAP_UNION(order_user_cnt) AS pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "first_pay_user_cnt",
+        "expression": "BITMAP_UNION(first_subscrible_user_cnt) AS first_pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(SUM(coin_value), 0) + COALESCE(SUM(first_subscrible_dollar), 0) + COALESCE(SUM(reward_ad_income), 0) + COALESCE(SUM(member_split), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_value",
+        "expression": "COALESCE(SUM(coin_value), 0) AS coin_value",
+        "is_aggregate": true
+      },
+      {
+        "name": "first_pay_amt",
+        "expression": "COALESCE(SUM(first_subscrible_dollar), 0) AS first_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "member_value_split",
+        "expression": "COALESCE(SUM(member_split), 0) AS member_value_split",
+        "is_aggregate": true
+      },
+      {
+        "name": "reward_ad_income",
+        "expression": "COALESCE(SUM(reward_ad_income), 0) AS reward_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_seconds",
+        "expression": "COALESCE(SUM(seconds), 0) AS all_seconds",
+        "is_aggregate": true
+      },
+      {
+        "name": "boin_amt",
+        "expression": "COALESCE(SUM(boin_amt), 0) AS boin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "boin_cnt",
+        "expression": "COALESCE(SUM(boin_cnt), 0) AS boin_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_amt",
+        "expression": "COALESCE(SUM(coin_amt), 0) AS coin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_cnt",
+        "expression": "COALESCE(SUM(coin_cnt), 0) AS coin_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_coin_amt",
+        "expression": "COALESCE(SUM(refund_coin_amt), 0) AS refund_coin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_coin_cnt",
+        "expression": "COALESCE(SUM(refund_coin_cnt), 0) AS refund_coin_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "161": "left join (",
+    "162": "select user_id",
+    "163": "from ads.ads_wide_user_create_v3_1d",
+    "164": "where dt <= '${date_var}'",
+    "165": "qualify row_number()over(partition by user_id  order by dt desc ) =1",
+    "166": ") b on a.user_id = b.user_id",
+    "195": "where coalesce(t1.short_play_code,t2.short_play_code,t3.short_play_code,t4.short_play_code,t5.short_play_code,t6.short_play_code,0) <> 0"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧每日会员订阅、订单、广告收入及播放时长，用于短剧营收分析。",
+    "use_case": "运营和管理层使用，用于评估短剧吸金能力（充值、广告、会员）和用户粘性，优化短剧投放与变现策略。",
+    "metric_meanings": {
+      "all_pay_user_cnt": "总付费用户数（含首次订阅和下单用户去重）",
+      "pay_user_cnt": "下单付费用户数（按用户去重）",
+      "first_pay_user_cnt": "首次订阅会员的用户数（按用户去重）",
+      "all_income": "总收入（含金币、首充、广告及会员分成）",
+      "coin_value": "金币消耗或充值价值总额",
+      "first_pay_amt": "首次订阅产生的美元收入总额",
+      "member_value_split": "会员观看产生的按比例分成收入总额",
+      "reward_ad_income": "用户观看激励广告产生的收入总额",
+      "all_seconds": "用户观看短剧的总播放时长（秒）",
+      "boin_amt": "赠送金币（Boin）的总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.dt = '${date_var}' AND a.first_subscription = 1 AND status IN (1, 2, 5)",
+        "meaning": "筛选当日首次订阅且状态有效的记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_trade_subscription_user_view": "提供用户首次订阅会员及金额数据",
+      "dwd.dwd_trade_bs_order_view": "提供用户下单购买及金币消耗数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户观看激励广告的收入数据",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户观看短剧的播放时长数据",
+      "dim.dim_short_play_id_info": "提供短剧基础属性维度信息"
+    }
+  }
+}

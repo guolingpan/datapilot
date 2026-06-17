@@ -1,0 +1,38 @@
+CREATE VIEW `ads`.`ads_bi_short_play_content_retention_view`
+(
+  `dt`,
+  `short_play_code`,
+  `cost_amt`,
+  `play_unt`,
+  `unlock_unt`,
+  `eff_watch_unt`,
+  `eff_watch_unt1`,
+  `eff_watch_unt2`,
+  `eff_watch_unt10`,
+  `eff_watch_unt20`,
+  `eff_watch_unt30`,
+  `eff_watch_unt40`,
+  `eff_watch_unt50`,
+  `eff_watch_unt60`,
+  `eff_watch_unt70`,
+  `eff_watch_unt80`,
+  `eff_watch_unt90`,
+  `eff_watch_unt100`,
+  `eff_watch_unt101`,
+  `eff_watch_unt1_l15`,
+  `finish_play_unt`,
+  `etl_time`,
+  `origin_release_time`,
+  `short_play_name`,
+  `short_play_name_alias`,
+  `language_name`,
+  `short_play_type`,
+  `short_play_business`,
+  `short_play_screenwriter`,
+  `short_play_chief_editor_of`,
+  `short_play_chief_editor_of_z`,
+  `short_play_content_team`,
+  `total_episodes`
+) AS
+SELECT `ads`.`a`.`dt`, `ads`.`a`.`short_play_code`, `ads`.`a`.`cost_amt`, `ads`.`a`.`play_unt`, `ads`.`a`.`unlock_unt`, `ads`.`a`.`eff_watch_unt`, `ads`.`a`.`eff_watch_unt1`, `ads`.`a`.`eff_watch_unt2`, `ads`.`a`.`eff_watch_unt10`, `ads`.`a`.`eff_watch_unt20`, `ads`.`a`.`eff_watch_unt30`, `ads`.`a`.`eff_watch_unt40`, `ads`.`a`.`eff_watch_unt50`, `ads`.`a`.`eff_watch_unt60`, `ads`.`a`.`eff_watch_unt70`, `ads`.`a`.`eff_watch_unt80`, `ads`.`a`.`eff_watch_unt90`, `ads`.`a`.`eff_watch_unt100`, `ads`.`a`.`eff_watch_unt101`, `ads`.`a`.`eff_watch_unt1_l15`, `ads`.`a`.`finish_play_unt`, `ads`.`a`.`etl_time`, `dim`.`b`.`origin_release_time`, `dim`.`b`.`short_play_name`, `dim`.`b`.`short_play_name_alias`, `dim`.`b`.`language_name`, `dim`.`b`.`short_play_type`, `dim`.`b`.`short_play_business`, `dim`.`b`.`short_play_screenwriter`, `dim`.`b`.`short_play_chief_editor_of`, `dim`.`b`.`short_play_chief_editor_of_z`, `dim`.`b`.`short_play_content_team`, `dim`.`b`.`total_episodes`
+FROM `ads`.`ads_bi_short_play_content_retention_1d` AS `a` LEFT OUTER JOIN `dim`.`dim_short_play_info_view` AS `b` ON `ads`.`a`.`short_play_code` = `dim`.`b`.`short_play_code`;

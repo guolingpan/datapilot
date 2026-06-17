@@ -1,0 +1,468 @@
+{
+  "file": "ads/ads_bi_coupon_jujuan_pay_1d.sql",
+  "target_table": "ads.ads_bi_coupon_jujuan_pay_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "reel_play",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'play_time_real' AND COALESCE(b.link_address, '') <> '' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "app_language",
+            "platform",
+            "event_extra",
+            "user_id",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_link_generation_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'play_time_real' AND COALESCE(b.link_address, '') <> '' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "link_address",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'play_time_real' AND COALESCE(b.link_address, '') <> '' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "user_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'play_time_real' AND COALESCE(b.link_address, '') <> '' AND a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "short_play_code",
+            "total_episodes"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.country_code, a.app_language, a.platform, CASE WHEN c.dt = a.dt THEN '新用户' ELSE '老用户' END AS user_type, b.id AS h5_link_id, b.link_address AS h5_address, GET_JSON_OBJECT(event_extra, '$.coupon_id') AS coupon_id, BITMAP_AGG(CASE WHEN GET_JSON_OBJECT(event_extra, '$.seconds') > 0 THEN a.user_id ELSE NULL END) AS play_uv, BITMAP_AGG(CASE WHEN GET_JSON_OBJECT(event_extra, '$.seconds') >= 5 THEN a.user_id ELSE NULL END) AS eff_play_uv, SUM(GET_JSON_OBJECT(a.event_extra, '$.seconds')) AS play_time, BITMAP_AGG(GET_JSON_OBJECT(a.event_extra, '$.reel_id')) AS play_reel, COUNT(DISTINCT CONCAT(GET_JSON_OBJECT(event_extra, '$.reel_id'), '_', GET_JSON_OBJECT(event_extra, '$.episode'))) AS episode_cnt, BITMAP_AGG(CASE WHEN GET_JSON_OBJECT(a.event_extra, '$.episode') >= d.total_episodes TH"
+    },
+    {
+      "cte_name": "order_create",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_wide_order_create_info_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND COALESCE(h5_address, '') LIKE 'https://activity.flareflow.tv/index.html#/h5Link/FULL%'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "app_language",
+            "platform",
+            "h5_address",
+            "coupon_id",
+            "user_id",
+            "order_create_cnt",
+            "reg_days"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.country_code, a.app_language, a.platform, CASE WHEN reg_days = 0 THEN '新用户' ELSE '老用户' END AS user_type, h5_address, coupon_id, BITMAP_AGG(a.user_id) AS order_uv, SUM(order_create_cnt) AS order_cnt FROM dwm.\"dwm_trade_wide_order_create_info_1d\" AS a WHERE a.dt = '${date_var}' AND COALESCE(h5_address, '') LIKE 'https://activity.flareflow.tv/index.html#/h5Link/FULL%' GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "link_coupon_name",
+      "sources": [
+        {
+          "table": "dim.dim_mg_link_generation_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE GET_JSON_OBJECT(item, '$.type') = 4",
+          "on_condition": "",
+          "fields_used": [
+            "link_address",
+            "link_title",
+            "item",
+            "content"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT link_address, link_title, GET_JSON_OBJECT(GET_JSON_OBJECT(item, '$.details'), '$.couponName') AS coupon_name FROM dim.dim_mg_link_generation_view, LATERAL UNNEST(CAST(PARSE_JSON(content) AS ARRAY<VARCHAR(65533)>)) AS t(item) WHERE GET_JSON_OBJECT(item, '$.type') = 4 GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "coupon_name_id",
+      "sources": [
+        {
+          "table": "dim.dim_mg_coupon_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "coupon_name",
+            "coupon_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT id, coupon_name, coupon_type FROM dim.dim_mg_coupon_view"
+    },
+    {
+      "cte_name": "coupon_id_pay",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.order_status IN ('2', '5') AND CAST(a.pay_time AS DATE) >= '${date_var}' AND CAST(a.pay_time AS DATE) <= '${date_var}' AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "dollar",
+            "order_status",
+            "pay_time"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.order_status IN ('2', '5') AND CAST(a.pay_time AS DATE) >= '${date_var}' AND CAST(a.pay_time AS DATE) <= '${date_var}' AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.country_code, a.app_language, a.platform, CASE WHEN b.dt = a.dt THEN '新用户' ELSE '老用户' END AS user_type, a.coupon_id, a.dollar AS amount FROM dwd.dwd_trade_bs_order_view AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.order_status IN ('2', '5') AND CAST(a.pay_time AS DATE) >= '${date_var}' AND CAST(a.pay_time AS DATE) <= '${date_var}' AND a.coupon_id > 0"
+    },
+    {
+      "cte_name": "pay_success",
+      "sources": [
+        {
+          "table": "coupon_id_pay",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "coupon_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "user_type",
+            "user_id",
+            "amount"
+          ]
+        },
+        {
+          "table": "coupon_name_id",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "coupon_name"
+          ]
+        },
+        {
+          "table": "link_coupon_name",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "link_address",
+            "coupon_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT c.link_address AS h5_address, p.dt, p.coupon_id, p.country_code, p.app_language, p.platform, p.user_type, BITMAP_AGG(p.user_id) AS pay_uv, COUNT() AS pay_cnt, SUM(p.amount) AS amount FROM coupon_id_pay AS p INNER JOIN coupon_name_id AS b ON p.coupon_id = b.id INNER JOIN link_coupon_name AS c ON b.coupon_name = c.coupon_name GROUP BY 1, 2, 3, 4, 5, 6, 7"
+    },
+    {
+      "cte_name": "temp",
+      "sources": [
+        {
+          "table": "reel_play",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "h5_address",
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "play_uv",
+            "eff_play_uv",
+            "play_reel",
+            "finish_uv",
+            "play_time",
+            "episode_cnt",
+            "dt"
+          ]
+        },
+        {
+          "table": "order_create",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "h5_address",
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "order_uv",
+            "order_cnt",
+            "dt"
+          ]
+        },
+        {
+          "table": "pay_success",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "h5_address",
+            "country_code",
+            "app_language",
+            "platform",
+            "coupon_id",
+            "user_type",
+            "pay_uv",
+            "pay_cnt",
+            "amount",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_link_generation_view",
+          "alias": "g",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "link_title",
+            "link_address"
+          ]
+        },
+        {
+          "table": "coupon_name_id",
+          "alias": "h",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "coupon_name",
+            "coupon_type",
+            "id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.h5_address, c.h5_address, d.h5_address, '') AS h5_address, COALESCE(a.country_code, c.country_code, d.country_code, '') AS country_code, COALESCE(a.app_language, c.app_language, d.app_language, '') AS app_language, COALESCE(a.platform, c.platform, d.platform, '') AS platform, COALESCE(a.coupon_id, c.coupon_id, d.coupon_id, '') AS coupon_id, COALESCE(a.user_type, c.user_type, d.user_type, '') AS user_type, g.id, g.link_title, h.coupon_name, h.coupon_type, BITMAP_UNION(a.play_uv) AS play_uv, BITMAP_UNION(a.eff_play_uv) AS eff_play_uv, COALESCE(MAX(a.play_time), 0) AS play_time, BITMAP_UNION(a.play_reel) AS play_reel, COALESCE(MAX(a.episode_cnt), 0) AS episode_cnt, BITMAP_UNION(a.finish_uv) AS finish_uv, BITMAP_UNION(c.order_uv) AS order_uv, COALESCE(MAX(c.order_cnt), 0) AS "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "temp",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_id",
+        "coupon_id",
+        "dollar",
+        "h5_address",
+        "user_type",
+        "play_uv",
+        "eff_play_uv",
+        "play_reel",
+        "finish_uv",
+        "event_extra",
+        "play_time",
+        "episode_cnt",
+        "event_name",
+        "order_status",
+        "pay_time"
+      ],
+      "p": [
+        "dt",
+        "coupon_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "user_type",
+        "user_id",
+        "amount"
+      ],
+      "g": [
+        "id",
+        "link_title",
+        "link_address"
+      ],
+      "h": [
+        "coupon_name",
+        "coupon_type",
+        "id"
+      ],
+      "b": [
+        "id",
+        "link_address",
+        "user_id",
+        "coupon_name",
+        "dt"
+      ],
+      "c": [
+        "link_address",
+        "user_id",
+        "coupon_name",
+        "h5_address",
+        "country_code",
+        "app_language",
+        "platform",
+        "coupon_id",
+        "user_type",
+        "order_uv",
+        "dt",
+        "order_cnt"
+      ],
+      "d": [
+        "short_play_code",
+        "h5_address",
+        "country_code",
+        "app_language",
+        "platform",
+        "coupon_id",
+        "user_type",
+        "pay_uv",
+        "pay_cnt",
+        "amount",
+        "total_episodes",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', h5_address, country_code, app_language, platform, coupon_id, user_type)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dim.dim_mg_link_generation_view",
+    "dim.dim_user_account_view",
+    "dim.dim_short_play_id_info",
+    "dwm.dwm_trade_wide_order_create_info_1d",
+    "dim.dim_mg_coupon_view",
+    "dwd.dwd_trade_bs_order_view",
+    "coupon_id_pay",
+    "coupon_name_id",
+    "link_coupon_name",
+    "reel_play",
+    "order_create",
+    "pay_success",
+    "temp"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计剧卷优惠券活动的播放、下单及支付转化情况的日级报表。",
+    "use_case": "运营人员使用，用于评估剧卷和优惠券活动的拉新与付费转化效果，辅助优化营销策略。",
+    "metric_meanings": {
+      "order_create_cnt": "活动引导的订单创建总数",
+      "pay_success_cnt": "活动引导的支付成功订单总数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name = 'play_time_real' AND COALESCE(b.link_address, '') <> ''",
+        "meaning": "筛选由活动链接引导的真实播放行为"
+      },
+      {
+        "table": "dwm.dwm_trade_wide_order_create_info_1d",
+        "condition": "COALESCE(h5_address, '') LIKE 'https://activity.flareflow.tv/index.html#/h5Link/FULL%'",
+        "meaning": "筛选特定H5剧卷活动的订单"
+      },
+      {
+        "table": "dim.dim_mg_link_generation_view",
+        "condition": "GET_JSON_OBJECT(item, '$.type') = 4",
+        "meaning": "筛选类型为剧卷或优惠券的活动链接"
+      },
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "a.order_status IN ('2', '5')",
+        "meaning": "筛选状态为支付成功的订单"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供用户短剧播放行为明细",
+      "dim.dim_mg_link_generation_view": "提供活动链接与优惠券配置信息",
+      "dim.dim_user_account_view": "提供用户账户基础信息",
+      "dim.dim_short_play_id_info": "提供短剧基础属性信息",
+      "dwm.dwm_trade_wide_order_create_info_1d": "提供活动相关的订单创建汇总数据",
+      "dim.dim_mg_coupon_view": "提供优惠券基础属性信息",
+      "dwd.dwd_trade_bs_order_view": "提供订单的最终支付状态明细"
+    }
+  }
+}

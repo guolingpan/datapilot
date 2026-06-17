@@ -1,0 +1,112 @@
+{
+  "file": "dws/dws_user_wide_active_td.sql",
+  "target_table": "dws.dws_user_wide_active_td",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE rank_desc = 1",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}' AS dt, user_id, platform, os_version, sys_language, country_code, app_language, app_version, model, reg_tm, reg_days, lst_active_tm, NOW() AS etl_tm, ROW_NUMBER() OVER (PARTITION BY a.user_id ORDER BY a.lst_active_tm DESC) AS rank_desc FROM (/* ----历史的数据-------------- */ SELECT user_id, platform, os_version, sys_language, country_code, app_language, app_version, model, reg_tm, reg_days, lst_active_tm FROM dws.\"dws_user_wide_active_td\" WHERE dt = DATE_SUB('${date_var}', '1', "
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "lst_active_tm"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "model",
+        "expression": "model",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_active_tm",
+        "expression": "lst_active_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "41": "----历史的数据--------------",
+    "56": "---------T-1的数据 --------------",
+    "81": "------------ 初始化的脚本 -----------------------",
+    "97": "初始化数据",
+    "139": "----历史的数据--------------",
+    "154": "---------T-1的数据 --------------"
+  },
+  "business_enrichment": {
+    "summary": "统计截至当前用户的历史累计活跃情况，面向用户画像与生命周期管理",
+    "use_case": "用户运营与增长团队使用，用于评估用户活跃度、制定分层运营策略及流失预警",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {
+      "dws.上游活跃表": "提供历史及前一日的用户活跃汇总数据用于累加计算"
+    }
+  }
+}

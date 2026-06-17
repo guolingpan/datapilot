@@ -1,0 +1,950 @@
+{
+  "file": "dwm/dwm_order_fix_decision_1d.sql",
+  "target_table": "dwm.dwm_order_fix_decision_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "params",
+      "sources": [],
+      "fields_used": {},
+      "raw_sql": "SELECT CAST('${date_var}' AS DATE) AS dt, 1.36 AS iap_income_mult, 1.15 AS new_pay_cnt_mult, '_seed' AS pick_seed"
+    },
+    {
+      "cte_name": "day_report",
+      "sources": [
+        {
+          "table": "ads.ads_bs_day_report_v3",
+          "alias": "r",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE r.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_income_fix",
+            "new_ad_income_fix",
+            "new_user_subscription",
+            "new_user_pay_count"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT r.dt AS dt, SUM(r.new_user_income_fix) AS new_user_income_fix, SUM(r.new_ad_income_fix) AS new_ad_income_fix, SUM(r.new_user_subscription) AS new_user_subscription, SUM(r.new_user_pay_count) AS new_user_pay_count FROM ads.ads_bs_day_report_v3 AS r WHERE r.dt = '${date_var}' GROUP BY r.dt"
+    },
+    {
+      "cte_name": "day_target",
+      "sources": [
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "iap_income_mult",
+            "new_pay_cnt_mult"
+          ]
+        },
+        {
+          "table": "day_report",
+          "alias": "dr",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_subscription",
+            "new_user_income_fix",
+            "new_ad_income_fix",
+            "new_user_pay_count"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT p.dt, GREATEST(dr.new_user_income_fix - dr.new_ad_income_fix - dr.new_user_subscription, 0) AS new_iap_raw, GREATEST((p.iap_income_mult - 1.0) * (dr.new_user_income_fix - dr.new_ad_income_fix - dr.new_user_subscription), 0) AS target_add_iap_amt, CAST(CEIL(GREATEST((p.new_pay_cnt_mult - 1.0) * dr.new_user_pay_count, 0)) AS BIGINT) AS target_add_payers FROM params AS p JOIN day_report AS dr ON dr.dt = p.dt"
+    },
+    {
+      "cte_name": "new_reg",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT COALESCE(user_id, match_id) IS NULL AND TRIM(CAST(COALESCE(user_id, match_id) AS TEXT)) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "match_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT CAST(dt AS DATE) AS dt, CAST(COALESCE(user_id, match_id) AS TEXT) AS new_user_id FROM ads.ads_wide_user_create_v3_1d WHERE dt = '${date_var}' AND NOT COALESCE(user_id, match_id) IS NULL AND TRIM(CAST(COALESCE(user_id, match_id) AS TEXT)) <> ''"
+    },
+    {
+      "cte_name": "paid_users_any",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT md5_key IS NULL AND order_status IN (2, 5) AND pay_amt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_amt",
+            "order_status",
+            "dt",
+            "md5_key"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT CAST(user_id AS TEXT) AS user_id FROM dwm.dwm_trade_user_order_1d WHERE dt = '${date_var}' AND NOT md5_key IS NULL AND order_status IN (2, 5) AND pay_amt > 0"
+    },
+    {
+      "cte_name": "orders_iap_paid",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT md5_key IS NULL AND order_status IN (2, 5) AND (order_type IS NULL OR order_type = 1) AND pay_amt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "pay_amt",
+            "user_id",
+            "order_status",
+            "order_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, md5_key, CAST(user_id AS TEXT) AS user_id, pay_amt FROM dwm.dwm_trade_user_order_1d WHERE dt = '${date_var}' AND NOT md5_key IS NULL AND order_status IN (2, 5) AND (order_type IS NULL OR order_type = 1) AND pay_amt > 0"
+    },
+    {
+      "cte_name": "new_users_nonpayer",
+      "sources": [
+        {
+          "table": "new_reg",
+          "alias": "nr",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE pu.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_id"
+          ]
+        },
+        {
+          "table": "paid_users_any",
+          "alias": "pu",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE pu.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT nr.dt, nr.new_user_id FROM new_reg AS nr LEFT JOIN paid_users_any AS pu ON pu.user_id = nr.new_user_id WHERE pu.user_id IS NULL"
+    },
+    {
+      "cte_name": "old_iap_orders",
+      "sources": [
+        {
+          "table": "orders_iap_paid",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE nr.new_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "pay_amt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "new_reg",
+          "alias": "nr",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE nr.new_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "new_user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt, o.md5_key, o.user_id AS raw_user_id, o.pay_amt FROM orders_iap_paid AS o LEFT JOIN new_reg AS nr ON nr.dt = o.dt AND nr.new_user_id = o.user_id WHERE nr.new_user_id IS NULL"
+    },
+    {
+      "cte_name": "old_user_agg",
+      "sources": [
+        {
+          "table": "old_iap_orders",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT raw_user_id IS NULL AND TRIM(CAST(raw_user_id AS TEXT)) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, raw_user_id, COUNT(*) AS order_cnt, SUM(pay_amt) AS total_pay_amt FROM old_iap_orders WHERE NOT raw_user_id IS NULL AND TRIM(CAST(raw_user_id AS TEXT)) <> '' GROUP BY dt, raw_user_id"
+    },
+    {
+      "cte_name": "avail",
+      "sources": [
+        {
+          "table": "day_target",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "target_add_payers",
+            "target_add_iap_amt"
+          ]
+        },
+        {
+          "table": "new_users_nonpayer",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": []
+        },
+        {
+          "table": "old_user_agg",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": []
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT t.dt, t.target_add_payers, t.target_add_iap_amt, (SELECT COUNT(*) FROM new_users_nonpayer) AS cnt_new_nonpayer, (SELECT COUNT(*) FROM old_user_agg) AS cnt_old_users FROM day_target AS t"
+    },
+    {
+      "cte_name": "final_target",
+      "sources": [
+        {
+          "table": "avail",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "target_add_iap_amt",
+            "target_add_payers",
+            "cnt_new_nonpayer",
+            "cnt_old_users"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, target_add_iap_amt, target_add_payers, LEAST(target_add_payers, cnt_new_nonpayer, cnt_old_users) AS final_add_payers FROM avail"
+    },
+    {
+      "cte_name": "picked_new_users",
+      "sources": [
+        {
+          "table": "new_users_nonpayer",
+          "alias": "n",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_id"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "pick_seed"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT n.dt, n.new_user_id, ROW_NUMBER() OVER (PARTITION BY n.dt ORDER BY CRC32(CONCAT(CAST(n.new_user_id AS TEXT), p.pick_seed)), n.new_user_id) AS rn FROM new_users_nonpayer AS n JOIN params AS p ON p.dt = n.dt"
+    },
+    {
+      "cte_name": "phase1_new_users",
+      "sources": [
+        {
+          "table": "picked_new_users",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p.rn <= ft.final_add_payers",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_id",
+            "rn"
+          ]
+        },
+        {
+          "table": "final_target",
+          "alias": "ft",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p.rn <= ft.final_add_payers",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "final_add_payers"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT p.dt, p.new_user_id, p.rn FROM picked_new_users AS p JOIN final_target AS ft ON ft.dt = p.dt WHERE p.rn <= ft.final_add_payers"
+    },
+    {
+      "cte_name": "picked_old_users",
+      "sources": [
+        {
+          "table": "old_user_agg",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "total_pay_amt",
+            "order_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.raw_user_id, a.total_pay_amt, a.order_cnt, ROW_NUMBER() OVER (PARTITION BY a.dt ORDER BY a.total_pay_amt DESC, a.raw_user_id) AS rn FROM old_user_agg AS a"
+    },
+    {
+      "cte_name": "phase1_old_users",
+      "sources": [
+        {
+          "table": "picked_old_users",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p.rn <= ft.final_add_payers",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "rn"
+          ]
+        },
+        {
+          "table": "final_target",
+          "alias": "ft",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p.rn <= ft.final_add_payers",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "final_add_payers"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT p.dt, p.raw_user_id, p.rn FROM picked_old_users AS p JOIN final_target AS ft ON ft.dt = p.dt WHERE p.rn <= ft.final_add_payers"
+    },
+    {
+      "cte_name": "phase1_user_map",
+      "sources": [
+        {
+          "table": "phase1_old_users",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "rn"
+          ]
+        },
+        {
+          "table": "phase1_new_users",
+          "alias": "n",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "new_user_id",
+            "dt",
+            "rn"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt, o.raw_user_id, n.new_user_id AS fixed_user_id, o.rn FROM phase1_old_users AS o JOIN phase1_new_users AS n ON n.dt = o.dt AND n.rn = o.rn"
+    },
+    {
+      "cte_name": "phase1_decision",
+      "sources": [
+        {
+          "table": "old_iap_orders",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "raw_user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "phase1_user_map",
+          "alias": "m",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "fixed_user_id",
+            "dt",
+            "raw_user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt, o.md5_key, o.raw_user_id, m.fixed_user_id, o.pay_amt FROM old_iap_orders AS o JOIN phase1_user_map AS m ON m.dt = o.dt AND m.raw_user_id = o.raw_user_id"
+    },
+    {
+      "cte_name": "phase1_amt",
+      "sources": [
+        {
+          "table": "phase1_decision",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, SUM(pay_amt) AS phase1_add_amt FROM phase1_decision GROUP BY dt"
+    },
+    {
+      "cte_name": "remaining_need",
+      "sources": [
+        {
+          "table": "day_target",
+          "alias": "t",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "target_add_iap_amt"
+          ]
+        },
+        {
+          "table": "phase1_amt",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "phase1_add_amt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT t.dt, t.target_add_iap_amt, COALESCE(a.phase1_add_amt, 0) AS phase1_add_amt, GREATEST(t.target_add_iap_amt - COALESCE(a.phase1_add_amt, 0), 0) AS remaining_add_amt FROM day_target AS t LEFT JOIN phase1_amt AS a ON a.dt = t.dt"
+    },
+    {
+      "cte_name": "phase2_old_user_pool",
+      "sources": [
+        {
+          "table": "old_user_agg",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p1.raw_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "total_pay_amt",
+            "order_cnt"
+          ]
+        },
+        {
+          "table": "phase1_old_users",
+          "alias": "p1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p1.raw_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "raw_user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.raw_user_id, a.total_pay_amt, a.order_cnt, ROW_NUMBER() OVER (PARTITION BY a.dt ORDER BY a.total_pay_amt DESC, a.raw_user_id) AS rn FROM old_user_agg AS a LEFT JOIN phase1_old_users AS p1 ON p1.dt = a.dt AND p1.raw_user_id = a.raw_user_id WHERE p1.raw_user_id IS NULL"
+    },
+    {
+      "cte_name": "phase2_old_users_selected",
+      "sources": [
+        {
+          "table": "remaining_need",
+          "alias": "r",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE r.remaining_add_amt > 0 AND (x.running_amt <= r.remaining_add_amt OR (x.running_amt > r.remaining_add_amt AND (x.running_amt - x.total_pay_amt) < r.remaining_add_amt))",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "remaining_add_amt"
+          ]
+        },
+        {
+          "table": "phase2_old_user_pool",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "*",
+            "dt",
+            "total_pay_amt",
+            "raw_user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT x.dt, x.raw_user_id, x.total_pay_amt, x.rn, x.running_amt FROM (SELECT p.*, SUM(p.total_pay_amt) OVER (PARTITION BY p.dt ORDER BY p.total_pay_amt DESC, p.raw_user_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_amt FROM phase2_old_user_pool AS p) AS x JOIN remaining_need AS r ON r.dt = x.dt WHERE r.remaining_add_amt > 0 AND (x.running_amt <= r.remaining_add_amt OR (x.running_amt > r.remaining_add_amt AND (x.running_amt - x.total_pay_amt) < r.remaining_add_amt))"
+    },
+    {
+      "cte_name": "phase2_need_cnt",
+      "sources": [
+        {
+          "table": "phase2_old_users_selected",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COUNT(*) AS add_cnt FROM phase2_old_users_selected GROUP BY dt"
+    },
+    {
+      "cte_name": "phase2_new_user_pool",
+      "sources": [
+        {
+          "table": "new_users_nonpayer",
+          "alias": "p",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p1.new_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_id"
+          ]
+        },
+        {
+          "table": "params",
+          "alias": "pms",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p1.new_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "pick_seed"
+          ]
+        },
+        {
+          "table": "phase1_new_users",
+          "alias": "p1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE p1.new_user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "new_user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT p.dt, p.new_user_id, ROW_NUMBER() OVER (PARTITION BY p.dt ORDER BY CRC32(CONCAT(CAST(p.new_user_id AS TEXT), pms.pick_seed, '_p2')), p.new_user_id) AS rn FROM new_users_nonpayer AS p JOIN params AS pms ON pms.dt = p.dt LEFT JOIN phase1_new_users AS p1 ON p1.dt = p.dt AND p1.new_user_id = p.new_user_id WHERE p1.new_user_id IS NULL"
+    },
+    {
+      "cte_name": "phase2_new_users_selected",
+      "sources": [
+        {
+          "table": "phase2_new_user_pool",
+          "alias": "n",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE n.rn <= c.add_cnt",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "new_user_id",
+            "rn"
+          ]
+        },
+        {
+          "table": "phase2_need_cnt",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE n.rn <= c.add_cnt",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "add_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT n.dt, n.new_user_id, n.rn FROM phase2_new_user_pool AS n JOIN phase2_need_cnt AS c ON c.dt = n.dt WHERE n.rn <= c.add_cnt"
+    },
+    {
+      "cte_name": "phase2_user_map",
+      "sources": [
+        {
+          "table": "phase2_old_users_selected",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "raw_user_id",
+            "rn"
+          ]
+        },
+        {
+          "table": "phase2_new_users_selected",
+          "alias": "n",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "new_user_id",
+            "dt",
+            "rn"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt, o.raw_user_id, n.new_user_id AS fixed_user_id FROM phase2_old_users_selected AS o JOIN phase2_new_users_selected AS n ON n.dt = o.dt AND n.rn = o.rn"
+    },
+    {
+      "cte_name": "phase2_decision",
+      "sources": [
+        {
+          "table": "old_iap_orders",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "raw_user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "phase2_user_map",
+          "alias": "m",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "fixed_user_id",
+            "dt",
+            "raw_user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT o.dt, o.md5_key, o.raw_user_id, m.fixed_user_id, o.pay_amt FROM old_iap_orders AS o JOIN phase2_user_map AS m ON m.dt = o.dt AND m.raw_user_id = o.raw_user_id"
+    },
+    {
+      "cte_name": "final_decision_raw",
+      "sources": [
+        {
+          "table": "phase1_decision",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "raw_user_id",
+            "fixed_user_id"
+          ]
+        },
+        {
+          "table": "phase2_decision",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "md5_key",
+            "raw_user_id",
+            "fixed_user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, md5_key, raw_user_id, fixed_user_id FROM phase1_decision UNION ALL SELECT dt, md5_key, raw_user_id, fixed_user_id FROM phase2_decision"
+    },
+    {
+      "cte_name": "final_decision_dedup",
+      "sources": [
+        {
+          "table": "final_decision_raw",
+          "alias": "f",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "*",
+            "dt",
+            "md5_key",
+            "fixed_user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, md5_key, raw_user_id, fixed_user_id FROM (SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.dt, f.md5_key ORDER BY f.fixed_user_id) AS rn FROM final_decision_raw AS f) AS x WHERE x.rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "final_decision_dedup",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "p": [
+        "dt",
+        "new_user_id",
+        "rn",
+        "raw_user_id",
+        "*",
+        "iap_income_mult",
+        "pick_seed",
+        "total_pay_amt",
+        "new_pay_cnt_mult"
+      ],
+      "nr": [
+        "dt",
+        "new_user_id"
+      ],
+      "o": [
+        "dt",
+        "md5_key",
+        "pay_amt",
+        "raw_user_id",
+        "rn",
+        "user_id"
+      ],
+      "t": [
+        "dt",
+        "target_add_payers",
+        "target_add_iap_amt"
+      ],
+      "n": [
+        "dt",
+        "new_user_id",
+        "rn"
+      ],
+      "a": [
+        "dt",
+        "raw_user_id",
+        "total_pay_amt",
+        "order_cnt",
+        "phase1_add_amt"
+      ],
+      "m": [
+        "fixed_user_id",
+        "dt",
+        "raw_user_id"
+      ],
+      "x": [
+        "dt",
+        "raw_user_id",
+        "total_pay_amt",
+        "rn",
+        "running_amt"
+      ],
+      "r": [
+        "dt",
+        "new_user_income_fix",
+        "new_ad_income_fix",
+        "new_user_subscription",
+        "new_user_pay_count",
+        "remaining_add_amt"
+      ],
+      "dr": [
+        "dt",
+        "new_user_subscription",
+        "new_user_income_fix",
+        "new_ad_income_fix",
+        "new_user_pay_count"
+      ],
+      "pu": [
+        "user_id"
+      ],
+      "ft": [
+        "dt",
+        "final_add_payers"
+      ],
+      "p1": [
+        "raw_user_id",
+        "new_user_id",
+        "dt"
+      ],
+      "pms": [
+        "dt",
+        "pick_seed"
+      ],
+      "c": [
+        "dt",
+        "add_cnt"
+      ],
+      "f": [
+        "*",
+        "dt",
+        "md5_key",
+        "fixed_user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "raw_user_id",
+        "expression": "raw_user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "fixed_user_id",
+        "expression": "fixed_user_id",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_bs_day_report_v3",
+    "params",
+    "day_report",
+    "ads.ads_wide_user_create_v3_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "new_reg",
+    "paid_users_any",
+    "orders_iap_paid",
+    "old_iap_orders",
+    "day_target",
+    "new_users_nonpayer",
+    "old_user_agg",
+    "avail",
+    "picked_new_users",
+    "final_target",
+    "picked_old_users",
+    "phase1_old_users",
+    "phase1_new_users",
+    "phase1_user_map",
+    "phase1_decision",
+    "phase1_amt",
+    "remaining_need",
+    "phase2_old_user_pool",
+    "phase2_old_users_selected",
+    "phase2_new_user_pool",
+    "phase2_need_cnt",
+    "phase2_new_users_selected",
+    "phase2_user_map",
+    "phase2_decision",
+    "final_decision_raw",
+    "final_decision_dedup"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日订单收入与付费人数的修正决策数据，用于校准业务报表。",
+    "use_case": "数据分析师和财务人员使用，用于调整和修正每日新用户内购收入及付费人数，确保最终报表数据准确。",
+    "metric_meanings": {
+      "new_user_income_fix": "新用户内购收入的修正目标值",
+      "new_ad_income_fix": "新用户广告收入的修正目标值",
+      "iap_income_mult": "内购收入的调整乘数或系数",
+      "new_pay_cnt_mult": "新增付费人数的调整乘数或系数"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_wide_user_create_v3_1d",
+        "condition": "NOT COALESCE(user_id, match_id) IS NULL AND TRIM(CAST(COALESCE(user_id, match_id) AS TEXT)) <> ''",
+        "meaning": "排除用户ID为空的无效注册记录"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5) AND pay_amt > 0",
+        "meaning": "筛选支付成功且金额大于0的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5) AND (order_type IS NULL OR order_type = 1) AND pay_amt > 0",
+        "meaning": "筛选支付成功的有效内购订单"
+      },
+      {
+        "table": "paid_users_any",
+        "condition": "WHERE pu.user_id IS NULL",
+        "meaning": "筛选出注册后未发生付费的新用户"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_bs_day_report_v3": "提供每日基础收入与付费报表数据",
+      "ads.ads_wide_user_create_v3_1d": "提供每日新注册用户明细",
+      "dwm.dwm_trade_user_order_1d": "提供用户订单明细用于判断付费状态"
+    }
+  }
+}

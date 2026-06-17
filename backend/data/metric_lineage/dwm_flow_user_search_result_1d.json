@@ -1,0 +1,216 @@
+{
+  "file": "dwm/dwm_flow_user_search_result_1d.sql",
+  "target_table": "dwm.dwm_flow_user_search_result_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "a",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('search_result_show', 'search_result_click') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('search_result_show', 'search_result_click') AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.user_id, a.event_name, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(a.event_extra, '$.another_name') AS another_name, GET_JSON_OBJECT(a.event_extra, '$.type') AS module_type, b.create_time AS reg_tm, DATEDIFF(a.dt, b.create_time, DAY) AS reg_days, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id AS "
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_name",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', event_name, platform, os_version, sys_language, app_language, country_code, app_version, short_play_code, another_name, module_type, reg_tm, reg_days, reg_device_id, reg_country_cod",
+        "is_aggregate": false
+      },
+      {
+        "name": "event_name",
+        "expression": "event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "another_name",
+        "expression": "another_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_type",
+        "expression": "module_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "recharge_show_cnt",
+        "expression": "recharge_show_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "40": "要先去重",
+    "89": "展示次数",
+    "90": "当天首次展示时间",
+    "91": "当天末次展示时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户搜索结果的曝光与点击汇总，用于搜索转化效果分析。",
+    "use_case": "产品经理和分析师使用，用于评估搜索结果的点击转化率及算法准确性，辅助优化搜索排序策略。",
+    "metric_meanings": {
+      "search_result_show_cnt": "每日用户搜索结果页的曝光次数汇总",
+      "search_result_click_cnt": "每日用户搜索结果页的点击次数汇总"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('search_result_show', 'search_result_click') AND NOT user_id IS NULL",
+        "meaning": "仅保留已知用户的搜索结果曝光与点击事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户的全量行为事件明细数据"
+    }
+  }
+}

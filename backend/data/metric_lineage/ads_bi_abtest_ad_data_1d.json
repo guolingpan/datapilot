@@ -1,0 +1,261 @@
+{
+  "file": "ads/ads_bi_abtest_ad_data_1d.sql",
+  "target_table": "ads.ads_bi_abtest_ad_data_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "active",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, platform FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND event_name IN ('app_start', 'app_launch', 'interactive') GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "ad_data",
+      "sources": [
+        {
+          "table": "src.l_bs_ad_event_record",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE \"day\" = '${date_var}' AND eventType IN ('ad_placement_show', 'ad_revenue', 'ad_real_impressions')",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "day",
+            "userId",
+            "unitId",
+            "audienceId",
+            "adPlacement",
+            "abTestId",
+            "strategyId",
+            "eventType",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_audiences_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE \"day\" = '${date_var}' AND eventType IN ('ad_placement_show', 'ad_revenue', 'ad_real_impressions')",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "day",
+            "userId",
+            "unitId",
+            "audienceId",
+            "audiences_name",
+            "adPlacement",
+            "abTestId",
+            "strategyId",
+            "eventType",
+            "id",
+            "ecpm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT \"day\" AS dt, userId AS user_id, unitId AS \"ad_unit_id\", audienceId AS \"audience_id\", b.audiences_name AS \"audience_name\", adPlacement AS ad_placement, \"platform\", abTestId AS \"ab_test_id\", strategyId AS \"strategy_id\", eventType AS event_type, COUNT(CASE WHEN eventType = 'ad_placement_show' THEN 1 ELSE NULL END) AS placement_show_cnt, COUNT(CASE WHEN eventType = 'ad_real_impressions' THEN 1 ELSE NULL END) AS real_impressions_cnt, SUM(CASE WHEN eventType = 'ad_revenue' THEN ecpm ELSE 0 END) AS ad_amount FROM src.l_bs_ad_event_record AS a LEFT JOIN dim.\"dim_mg_audiences_view\" AS b ON a.audienceId = b.id WHERE \"day\" = '${date_var}' AND eventType IN ('ad_placement_show', 'ad_revenue', 'ad_real_impressions') GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ad_data",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "active",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = b.dt AND a.user_id = b.user_id AND a.platform = b.platform",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "ad_unit_id",
+        "audience_id",
+        "audience_name",
+        "ad_placement",
+        "ab_test_id",
+        "strategy_id",
+        "dt",
+        "platform",
+        "placement_show_cnt",
+        "real_impressions_cnt",
+        "user_id",
+        "ad_amount",
+        "audienceId"
+      ],
+      "b": [
+        "dt",
+        "platform",
+        "user_id",
+        "audiences_name",
+        "id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "COALESCE(a.dt, b.dt) AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', a.\"ad_unit_id\", a.\"audience_id\", a.platform, a.\"audience_name\", a.ad_placement, COALESCE(a.platform, b.platform), a.\"ab_test_id\", a.strategy_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"ad_unit_id\"",
+        "expression": "a.\"ad_unit_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"audience_id\"",
+        "expression": "a.\"audience_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"audience_name\"",
+        "expression": "a.\"audience_name\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.ad_placement",
+        "expression": "a.ad_placement",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(a.platform, b.platform) AS \"platform\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"ab_test_id\"",
+        "expression": "a.\"ab_test_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.strategy_id",
+        "expression": "a.strategy_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "placement_show_cnt",
+        "expression": "SUM(CASE WHEN event_type = 'ad_placement_show' THEN a.placement_show_cnt ELSE 0 END) AS placement_show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "real_impressions_cnt",
+        "expression": "SUM(CASE WHEN event_type = 'ad_real_impressions' THEN a.real_impressions_cnt ELSE 0 END) AS real_impressions_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "real_impressions_unt",
+        "expression": "BITMAP_AGG(CASE WHEN event_type = 'ad_real_impressions' THEN a.user_id ELSE NULL END) AS real_impressions_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_amount",
+        "expression": "SUM(CASE WHEN event_type = 'ad_revenue' THEN a.ad_amount ELSE 0 END) AS ad_amount",
+        "is_aggregate": true
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_AGG(b.user_id) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_user_wide_active_1d",
+    "src.l_bs_ad_event_record",
+    "dim.dim_mg_audiences_view",
+    "ad_data",
+    "active"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "---------获取dau ------------------",
+    "83": "场景数   来源 dwm_ad_user_ad_placement_show_1d  ad_placement_show",
+    "84": "展示数，  需要问用哪个表 dwm_ad_user_ad_real_impressions_1d",
+    "85": "展示人数,   需要问用哪个表 dwm_ad_user_ad_real_impressions_1d",
+    "86": "收入 ,  --  dwm_ad_user_ad_revenue_1d",
+    "87": "dwm_user_wide_active_1d  event_name in('app_start','app_launch','interactive')",
+    "92": "收入/展示数*1000 ，ad_amount/real_impressions_cnt*1000",
+    "93": "展示数/场景数,ad_real_impressions_cnt/ placement_show_cnt",
+    "94": "展示数/展示人数,real_impressions_cnt/real_impressions_unt",
+    "95": "展示数/dau字段，real_impressions_cnt/dau"
+  },
+  "business_enrichment": {
+    "summary": "每日AB测试广告核心指标统计表，用于评估广告实验效果。",
+    "use_case": "商业化产品经理和分析师使用，通过对比不同实验组的广告曝光、收入及DAU，决策最优广告策略。",
+    "metric_meanings": {
+      "placement_show_cnt": "广告位展示总次数（基于展示事件求和）",
+      "real_impressions_cnt": "广告真实曝光总次数（基于曝光事件求和）",
+      "real_impressions_unt": "广告真实曝光去重用户数",
+      "ad_amount": "广告总收入金额（基于收入事件求和）",
+      "dau": "日活跃去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('app_start', 'app_launch', 'interactive')",
+        "meaning": "筛选启动或交互事件界定活跃用户"
+      },
+      {
+        "table": "src.l_bs_ad_event_record",
+        "condition": "eventType IN ('ad_placement_show', 'ad_revenue', 'ad_real_impressions')",
+        "meaning": "仅保留广告展示、曝光和收入事件"
+      },
+      {
+        "table": "dim.dim_mg_audiences_view",
+        "condition": "eventType IN ('ad_placement_show', 'ad_revenue', 'ad_real_impressions')",
+        "meaning": "仅保留广告展示、曝光和收入事件"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_user_wide_active_1d": "提供日活跃用户明细用于计算DAU",
+      "src.l_bs_ad_event_record": "提供广告展示、曝光、收入基础明细",
+      "dim.dim_mg_audiences_view": "提供广告受众及AB测试策略维度信息"
+    }
+  }
+}

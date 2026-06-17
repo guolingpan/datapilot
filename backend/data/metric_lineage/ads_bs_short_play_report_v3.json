@@ -1,0 +1,784 @@
+{
+  "file": "ads/ads_bs_short_play_report_v3.sql",
+  "target_table": "ads.ads_bs_short_play_report_v3",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t1",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "campaign_id",
+            "pay_amt",
+            "short_play_id"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.short_play_id, 0) AS short_play_id, SUM(CASE WHEN (a.campaign_id IS NULL OR a.campaign_id = '') AND (a.order_type IS NULL OR a.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_natural, SUM(CASE WHEN (a.campaign_id <> '' AND (c.short_play_id IS NULL OR c.short_play_id <> a.short_play_id)) AND (a.order_type IS NULL OR a.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_other, SUM(CASE WHEN (a.campaign_id IS NULL OR a.campaign_id = '') AND a.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_natural, SUM(CASE WHEN (a.campaign_id <> '' AND (c.short_play_id IS NULL OR c.short_play_id <> a.short_play_id)) AND a.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_other FROM (SELECT *, pay_amt AS dollar FROM dwm.dwm_trade_user_order_1d) AS a LEFT JOIN dim.dim_user_accou"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t2",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dollar",
+            "campaign_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(c.short_play_id, 0) AS short_play_id, SUM(CASE WHEN a.campaign_id <> '' AND (a.order_type IS NULL OR a.order_type < 3) THEN dollar ELSE 0 END) AS iap_income_match, SUM(CASE WHEN a.campaign_id <> '' AND a.order_type > 2 THEN dollar ELSE 0 END) AS h5_income_match FROM (SELECT *, pay_amt AS dollar FROM dwm.dwm_trade_user_order_1d) AS a LEFT JOIN dim.dim_user_account_view AS b ON b.user_id = a.user_id LEFT JOIN dim.dim_mg_campaign_info_view AS c ON COALESCE(a.campaign_id, '') = COALESCE(c.campaign_id, '') LEFT JOIN dim.dim_white_device_view AS d ON b.device_code = d.device_code OR b.user_id = d.user_id WHERE a.dt = TO_DATE('${date_var}') AND a.order_status IN (2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL) GROUP BY COALESCE(c.short_play_id, 0)"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t3",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "campaign_id",
+            "pay_amt",
+            "short_play_id"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(a.short_play_id, 0) AS short_play_id, SUM(CASE WHEN a.campaign_id IS NULL OR a.campaign_id = '' THEN dollar ELSE 0 END) AS subscription_income_natural, SUM(CASE WHEN a.campaign_id <> '' AND (c.short_play_id IS NULL OR c.short_play_id <> a.short_play_id) THEN dollar ELSE 0 END) AS subscription_income_other FROM (SELECT *, pay_amt AS dollar FROM dwm.dwm_trade_user_subscribe_1d) AS a LEFT JOIN dim.dim_user_account_view AS b ON b.user_id = a.user_id LEFT JOIN dim.dim_mg_campaign_info_view AS c ON COALESCE(a.campaign_id, '') = COALESCE(c.campaign_id, '') LEFT JOIN dim.dim_white_device_view AS d ON b.device_code = d.device_code OR b.user_id = d.user_id WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL) GROUP BY COALESCE("
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t4",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "device_code",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dollar",
+            "campaign_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "dollar",
+            "device_code",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(c.short_play_id, 0) AS short_play_id, SUM(CASE WHEN a.campaign_id <> '' THEN dollar ELSE 0 END) AS subscription_income_match FROM (SELECT *, pay_amt AS dollar FROM dwm.dwm_trade_user_subscribe_1d) AS a LEFT JOIN dim.dim_user_account_view AS b ON b.user_id = a.user_id LEFT JOIN dim.dim_mg_campaign_info_view AS c ON COALESCE(a.campaign_id, '') = COALESCE(c.campaign_id, '') LEFT JOIN dim.dim_white_device_view AS d ON b.device_code = d.device_code OR b.user_id = d.user_id WHERE a.dt = TO_DATE('${date_var}') AND a.status IN (1, 2, 5) AND (d.device_code IS NULL OR d.user_id IS NULL) GROUP BY COALESCE(c.short_play_id, 0)"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t5",
+      "sources": [
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "hc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "rate",
+            "ecpm",
+            "short_play_id"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "hsp",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "campaign_id",
+            "user_id",
+            "rate",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "rate",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "ad_unit",
+            "rate",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = TO_DATE('${date_var}') AND ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "ad_unit_id",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "ecpm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(hsp.short_play_id, 0) AS short_play_id, SUM(CASE WHEN hel.campaign_id IS NULL OR hel.campaign_id = '' THEN hel.dollar ELSE 0 END) AS iaa_income_natural, SUM(CASE WHEN hel.campaign_id <> '' AND (hc.short_play_id IS NULL OR hc.short_play_id = 0 OR hc.short_play_id <> hsp.short_play_id) THEN hel.dollar ELSE 0 END) AS iaa_income_other, SUM(CASE WHEN hel.campaign_id IS NULL OR hel.campaign_id = '' THEN hel.dollar * COALESCE(rate.rate, 1) ELSE 0 END) AS iaa_income_natural_fix, SUM(CASE WHEN hel.campaign_id <> '' AND (hc.short_play_id IS NULL OR hc.short_play_id = 0 OR hc.short_play_id <> hsp.short_play_id) THEN hel.dollar * rate * rate ELSE 0 END) AS iaa_income_other_fix FROM (SELECT DISTINCT dt, country_code, ecpm AS dollar, ad_unit_id, short_play_code, campaign_id, user_id FROM"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t6",
+      "sources": [
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "hc",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "dt",
+            "country_code",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "ecpm",
+            "ad_unit_id"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "rate",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "ad_unit",
+            "ecpm",
+            "ad_unit_id",
+            "rate"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "final",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = TO_DATE('${date_var}') AND ecpm > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "short_play_code",
+            "campaign_id",
+            "user_id",
+            "ecpm",
+            "ad_unit_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(hc.short_play_id, 0) AS short_play_id, SUM(CASE WHEN hel.campaign_id <> '' THEN hel.dollar ELSE 0 END) AS iaa_income_match, SUM(CASE WHEN hel.campaign_id <> '' THEN hel.dollar * COALESCE(rate.rate, 1) ELSE 0 END) AS iaa_income_match_fix FROM (SELECT DISTINCT dt, country_code, ecpm AS dollar, ad_unit_id AS ad_unit_id, short_play_code, campaign_id, user_id FROM dwm.dwm_ad_user_ad_revenue_1d AS final WHERE dt = TO_DATE('${date_var}') AND ecpm > 0) AS hel LEFT JOIN dim.dim_mg_campaign_info_view AS hc ON COALESCE(hel.campaign_id, '') = COALESCE(hc.campaign_id, '') LEFT JOIN dim.dim_admob_amt_fix_rate_info AS rate ON hel.dt = rate.dt AND hel.country_code = rate.country_code AND hel.ad_unit_id = rate.ad_unit GROUP BY COALESCE(hc.short_play_id, 0)"
+    },
+    {
+      "cte_name": "tmp_bs_short_play_report_v3_t7",
+      "sources": [
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "all_pay",
+            "all_ad_income_fix",
+            "spend",
+            "campaign_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "ads.ads_bs_day_report_v3",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = TO_DATE('${date_var}') AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "all_pay",
+            "all_ad_income_fix",
+            "spend",
+            "campaign_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(b.short_play_id, 0) AS short_play_id, SUM(report.all_pay) AS invest_pay_income, SUM(report.all_ad_income_fix) AS invest_ad_income, SUM(report.spend) AS spend FROM (SELECT all_pay, all_ad_income_fix, spend, campaign_id FROM ads.ads_bs_day_report_v3 WHERE dt = TO_DATE('${date_var}') AND campaign_id <> '') AS report LEFT JOIN dim.dim_mg_campaign_info_view AS b ON COALESCE(report.campaign_id, '') = COALESCE(b.campaign_id, '') GROUP BY COALESCE(b.short_play_id, 0)"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "tmp_bs_short_play_report_v3_t1",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t2",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t2.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t3",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t3.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t4",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t4.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t5",
+        "alias": "t5",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t5.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t6",
+        "alias": "t6",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t6.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "tmp_bs_short_play_report_v3_t7",
+        "alias": "t7",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_id = t7.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_id",
+        "iap_income_natural",
+        "iap_income_other",
+        "h5_income_natural",
+        "h5_income_other"
+      ],
+      "t2": [
+        "short_play_id",
+        "iap_income_match",
+        "h5_income_match"
+      ],
+      "t3": [
+        "short_play_id",
+        "subscription_income_natural",
+        "subscription_income_other"
+      ],
+      "t4": [
+        "short_play_id",
+        "subscription_income_match"
+      ],
+      "t5": [
+        "short_play_id",
+        "iaa_income_natural",
+        "iaa_income_other"
+      ],
+      "t6": [
+        "short_play_id",
+        "iaa_income_match"
+      ],
+      "t7": [
+        "short_play_id",
+        "invest_pay_income",
+        "invest_ad_income",
+        "spend"
+      ],
+      "a": [
+        "short_play_id",
+        "user_id",
+        "campaign_id",
+        "dt",
+        "order_status",
+        "status",
+        "order_type"
+      ],
+      "b": [
+        "user_id",
+        "short_play_id",
+        "device_code",
+        "campaign_id"
+      ],
+      "c": [
+        "short_play_id",
+        "campaign_id"
+      ],
+      "hsp": [
+        "short_play_id",
+        "short_play_code"
+      ],
+      "hel": [
+        "short_play_code",
+        "dollar",
+        "campaign_id",
+        "ad_unit_id",
+        "dt",
+        "country_code"
+      ],
+      "hc": [
+        "short_play_id",
+        "campaign_id"
+      ],
+      "report": [
+        "all_pay",
+        "all_ad_income_fix",
+        "spend",
+        "campaign_id"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ],
+      "rate": [
+        "ad_unit",
+        "dt",
+        "country_code",
+        "rate"
+      ]
+    },
+    "group_by": [
+      "COALESCE(t1.short_play_id, t2.short_play_id, t3.short_play_id, t4.short_play_id, t5.short_play_id, t6.short_play_id, t7.short_play_id, 0)"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "TO_DATE('${date_var}') AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "COALESCE(t1.short_play_id, t2.short_play_id, t3.short_play_id, t4.short_play_id, t5.short_play_id, t6.short_play_id, t7.short_play_id, 0) AS short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(MAX(t2.iap_income_match), 0)",
+        "expression": "COALESCE(MAX(t2.iap_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.iap_income_natural), 0)",
+        "expression": "COALESCE(MAX(t1.iap_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.iap_income_other), 0)",
+        "expression": "COALESCE(MAX(t1.iap_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t6.iaa_income_match), 0)",
+        "expression": "COALESCE(MAX(t6.iaa_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t5.iaa_income_natural), 0)",
+        "expression": "COALESCE(MAX(t5.iaa_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t5.iaa_income_other), 0)",
+        "expression": "COALESCE(MAX(t5.iaa_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t4.subscription_income_match), 0)",
+        "expression": "COALESCE(MAX(t4.subscription_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t3.subscription_income_natural), 0)",
+        "expression": "COALESCE(MAX(t3.subscription_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t3.subscription_income_other), 0)",
+        "expression": "COALESCE(MAX(t3.subscription_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t2.h5_income_match), 0)",
+        "expression": "COALESCE(MAX(t2.h5_income_match), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.h5_income_natural), 0)",
+        "expression": "COALESCE(MAX(t1.h5_income_natural), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t1.h5_income_other), 0)",
+        "expression": "COALESCE(MAX(t1.h5_income_other), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.invest_pay_income), 0)",
+        "expression": "COALESCE(MAX(t7.invest_pay_income), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.invest_ad_income), 0)",
+        "expression": "COALESCE(MAX(t7.invest_ad_income), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "COALESCE(MAX(t7.spend), 0)",
+        "expression": "COALESCE(MAX(t7.spend), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_count",
+        "expression": "NULL AS pay_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "'2024-09-06 14:21:00' AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "dim.dim_mg_campaign_info_view",
+    "dim.dim_white_device_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dim.dim_short_play_id_info",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "ads.ads_bs_day_report_v3",
+    "tmp_bs_short_play_report_v3_t1",
+    "tmp_bs_short_play_report_v3_t2",
+    "tmp_bs_short_play_report_v3_t3",
+    "tmp_bs_short_play_report_v3_t4",
+    "tmp_bs_short_play_report_v3_t5",
+    "tmp_bs_short_play_report_v3_t6",
+    "tmp_bs_short_play_report_v3_t7"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "CREATE TABLE `hi_short_play_report_v3` (",
+    "4": "`id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',",
+    "5": "`dt` date NOT NULL COMMENT '日期',",
+    "6": "`short_play_id` bigint DEFAULT NULL COMMENT '短剧Id',",
+    "7": "`iap_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入（归因到该剧的用户在该端内的所有收入）',",
+    "8": "`iap_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入（自然用户在该剧中的收入）',",
+    "9": "`iap_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内IAP收入(归因到其它剧的用户在该剧中的收入)',",
+    "10": "`iaa_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入（归因到该剧的用户在该端内的所有收入）',",
+    "11": "`iaa_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入(自然用户在该剧中的收入）',",
+    "12": "`iaa_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内IAA收入 (归因到其它剧的用户在该剧中的收入)',",
+    "13": "`subscription_income_match` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入（归因到该剧的用户在该端内的所有收入）',",
+    "14": "`subscription_income_natural` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入（自然用户在该剧中的收入）',",
+    "15": "`subscription_income_other` decimal(20,10) DEFAULT NULL COMMENT '端内订阅收入(归因到其它剧的用户在该剧中的收入)',",
+    "16": "`h5_income_match` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入（归因到该剧的用户在该端内的所有收入）',",
+    "17": "`h5_income_natural` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入（自然用户在该剧中的收入）',",
+    "18": "`h5_income_other` decimal(20,10) DEFAULT NULL COMMENT 'H5支付收入 (归因到其它剧的用户在该剧中的收入)',",
+    "19": "`invest_pay_income` decimal(20,10) DEFAULT NULL COMMENT '投放充值收入',",
+    "20": "`invest_ad_income` decimal(20,10) DEFAULT NULL COMMENT '投放广告收入',",
+    "21": "`spend` decimal(20,10) NOT NULL DEFAULT '0.0000000000' COMMENT '投放消耗',",
+    "22": "`pay_user_count` int NOT NULL DEFAULT '0' COMMENT '充值人数',",
+    "23": "`create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',",
+    "24": "`update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',",
+    "25": "PRIMARY KEY (`id`),",
+    "26": "UNIQUE KEY `idx_dt_short_play_id` (`dt`,`short_play_id`) USING BTREE,",
+    "27": "KEY `hi_short_play_report_v3_dt_IDX` (`dt`) USING BTREE,",
+    "28": "KEY `hi_short_play_report_v3_short_play_id_IDX` (`short_play_id`) USING BTREE",
+    "29": ") ENGINE=InnoDB AUTO_INCREMENT=252441 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='剧集统计报表v3'",
+    "236": "CREATE TABLE ads.`ads_bs_short_play_report_v3` (",
+    "237": "`dt`                   date       NOT NULL COMMENT '日期',",
+    "238": "`short_play_id`               bigint     NOT NULL COMMENT '短剧Id',",
+    "239": "`iap_income_match`            double         NULL COMMENT '端内IAP收入（归因到该剧的用户在该端内的所有收入）',",
+    "240": "`iap_income_natural`          double         NULL COMMENT '端内IAP收入（自然用户在该剧中的收入）',",
+    "241": "`iap_income_other`            double         NULL COMMENT '端内IAP收入(归因到其它剧的用户在该剧中的收入)',",
+    "242": "`iaa_income_match`            double         NULL COMMENT '端内IAA收入（归因到该剧的用户在该端内的所有收入）',",
+    "243": "`iaa_income_natural`          double         NULL COMMENT '端内IAA收入(自然用户在该剧中的收入）',",
+    "244": "`iaa_income_other`            double         NULL COMMENT '端内IAA收入 (归因到其它剧的用户在该剧中的收入)',",
+    "245": "`subscription_income_match`   double         NULL COMMENT '端内订阅收入（归因到该剧的用户在该端内的所有收入）',",
+    "246": "`subscription_income_natural` double         NULL COMMENT '端内订阅收入（自然用户在该剧中的收入）',",
+    "247": "`subscription_income_other`   double         NULL COMMENT '端内订阅收入(归因到其它剧的用户在该剧中的收入)',",
+    "248": "`h5_income_match`             double         NULL COMMENT 'H5支付收入（归因到该剧的用户在该端内的所有收入）',",
+    "249": "`h5_income_natural`           double         NULL COMMENT 'H5支付收入（自然用户在该剧中的收入）',",
+    "250": "`h5_income_other`             double         NULL COMMENT 'H5支付收入 (归因到其它剧的用户在该剧中的收入)',",
+    "251": "`invest_pay_income`           double         NULL COMMENT '投放充值收入',",
+    "252": "`invest_ad_income`            double         NULL COMMENT '投放广告收入',",
+    "253": "`spend`                       double         NULL COMMENT '投放消耗',",
+    "254": "`pay_user_count`              int            NULL COMMENT '充值人数',",
+    "255": "`create_time`                 datetime       NULL COMMENT '创建时间',",
+    "256": "`update_time`                 datetime       NULL COMMENT '更新时间'",
+    "257": ")",
+    "258": "PRIMARY KEY(`dt`,`short_play_id`)",
+    "259": "PARTITION BY date_trunc('day', dt)",
+    "260": "DISTRIBUTED BY HASH(dt, short_play_id);"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧业务的内购、广告、订阅及H5收入，区分自然与归因来源。",
+    "use_case": "供运营和投放团队评估短剧整体营收表现、广告投放ROI及各渠道变现能力。",
+    "metric_meanings": {
+      "iap_income_match": "归因到广告计划的内购总收入",
+      "iap_income_natural": "自然新增用户的内购总收入",
+      "iap_income_other": "其他来源的内购总收入",
+      "iaa_income_match": "归因到广告计划的广告变现总收入",
+      "iaa_income_natural": "自然新增用户的广告变现总收入",
+      "iaa_income_other": "其他来源的广告变现总收入",
+      "subscription_income_match": "归因到广告计划的订阅总收入",
+      "subscription_income_natural": "自然新增用户的订阅总收入",
+      "subscription_income_other": "其他来源的订阅总收入",
+      "h5_income_match": "归因到广告计划的H5端总收入"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选支付成功或已完成的订单"
+      },
+      {
+        "table": "dim.dim_white_device_view",
+        "condition": "d.device_code IS NULL OR d.user_id IS NULL",
+        "meaning": "排除内部测试白名单设备或用户"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选生效或已支付的订阅记录"
+      },
+      {
+        "table": "dwm.dwm_ad_user_ad_revenue_1d",
+        "condition": "ecpm > 0",
+        "meaning": "筛选产生实际收益的广告展示记录"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_trade_user_order_1d": "提供用户内购订单明细及金额",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅明细及金额",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户观看广告产生的变现收益",
+      "dim.dim_mg_campaign_info_view": "提供广告计划信息用于收入归因",
+      "dim.dim_white_device_view": "用于识别并排除内部测试设备",
+      "dim.dim_user_account_view": "提供用户基础账户信息",
+      "dim.dim_admob_amt_fix_rate_info": "提供广告收入的汇率或修正比例",
+      "dim.dim_short_play_id_info": "提供短剧基础信息"
+    }
+  }
+}

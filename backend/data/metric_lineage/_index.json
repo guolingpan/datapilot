@@ -1,0 +1,3417 @@
+[
+  {
+    "file": "ads/ads_ad_perspective_v4.sql",
+    "target_table": "ads.ads_ad_perspective_v4",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amtch",
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_ad_perspective_v5.sql",
+    "target_table": "ads.ads_ad_perspective_v5",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amtch",
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "ads.ads_wide_user_create_v5_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_ad_scene_metrics.sql",
+    "target_table": "ads.ads_ad_scene_metrics",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_api_user_watch_short_play_all.sql",
+    "target_table": "ads.ads_api_user_watch_short_play_all",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_abtest_ad_data_1d.sql",
+    "target_table": "ads.ads_bi_abtest_ad_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_user_wide_active_1d",
+      "src.l_bs_ad_event_record",
+      "dim.dim_mg_audiences_view",
+      "ad_data",
+      "active"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_abtest_data_1h.sql",
+    "target_table": "ads.ads_bi_abtest_data_1h",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_flow_server_event_view",
+      "base_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_active_user_sku_data_1d.sql",
+    "target_table": "ads.ads_bi_active_user_sku_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "act_user",
+      "pay_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_point_rank_1d.sql",
+    "target_table": "ads.ads_bi_activity_point_rank_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_bs_marketing_points_record_view",
+      "points_base",
+      "points_valid",
+      "dwd.dwd_bs_marketing_points_ranking_view",
+      "points_agg",
+      "show_flag",
+      "ranked_result"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_info.sql",
+    "target_table": "ads.ads_bi_activity_sku_info",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_inapp_sku_product_view",
+      "dim.dim_sub_product_info_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dim.dim_resource_recommend_view",
+      "resource_recomend"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_info_version2.sql",
+    "target_table": "ads.ads_bi_activity_sku_info_version2",
+    "layer": "ads",
+    "source_tables": [
+      "dws.dws_trade_user_first_activity_1d",
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dim.dim_inapp_sku_product_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_resource_recommend_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_ltv_info.sql",
+    "target_table": "ads.ads_bi_activity_sku_ltv_info",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bi_activity_sku_ltv_info_mid",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_ltv_info_mid.sql",
+    "target_table": "ads.ads_bi_activity_sku_ltv_info_mid",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_ltv_info_version2.sql",
+    "target_table": "ads.ads_bi_activity_sku_ltv_info_version2",
+    "layer": "ads",
+    "source_tables": [
+      "dws.dws_trade_user_first_activity_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_subscribe_info.sql",
+    "target_table": "ads.ads_bi_activity_sku_subscribe_info",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_sub_product_info_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_subscribe_info_version2.sql",
+    "target_table": "ads.ads_bi_activity_sku_subscribe_info_version2",
+    "layer": "ads",
+    "source_tables": [
+      "dws.dws_trade_user_first_activity_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_activity_sku_subscribe_info_version2_ed.sql",
+    "target_table": "ads.ads_bi_activity_sku_subscribe_info_version2_ed",
+    "layer": "ads",
+    "source_tables": [
+      "dws.dws_trade_user_first_activity_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_ad_board.sql",
+    "target_table": "ads.ads_bi_ad_board",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_ad_user_ad_placement_show_1d",
+      "dwm.dwm_ad_user_ad_impressions_1d",
+      "dwm.dwm_ad_user_ad_real_impressions_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dimension"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_ad_daily_report_1d.sql",
+    "target_table": "ads.ads_bi_ad_daily_report_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_mg_click_ad_lp_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_video_ad_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_ad_daily_report_v5_1d.sql",
+    "target_table": "ads.ads_bi_ad_daily_report_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_mg_click_ad_lp_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_video_ad_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_ad_data.sql",
+    "target_table": "ads.ads_bi_ad_data",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_ad_user_ad_placement_show_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_ad_user_ad_real_impressions_1d",
+      "dimension",
+      "active",
+      "ad"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_ad_placement_info_1d.sql",
+    "target_table": "ads.ads_bi_ad_placement_info_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audience_ad_data_1d.sql",
+    "target_table": "ads.ads_bi_audience_ad_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_user_wide_active_1d",
+      "src.l_bs_ad_event_record",
+      "dim.dim_mg_audiences_view",
+      "ad_data",
+      "active"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audience_country_1d.sql",
+    "target_table": "ads.ads_bi_audience_country_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_audiences_event_view",
+      "dim.dim_user_account_view",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_event_user_group.sql",
+    "target_table": "ads.ads_bi_audiences_event_user_group",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_inapp_sku_product_view",
+      "dim.dim_sub_product_info_view",
+      "ods.ods_mg_sku_model_config",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dwd.dwd_flow_app_audiences_event_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_event_user_group_mid0.sql",
+    "target_table": "ads.ads_bi_audiences_event_user_group_mid0",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_inapp_sku_product_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_sku_model_config_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dwd.dwd_flow_app_audiences_event_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_event_user_group_mid1.sql",
+    "target_table": "ads.ads_bi_audiences_event_user_group_mid1",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_audiences_event_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_event_user_group_mid2.sql",
+    "target_table": "ads.ads_bi_audiences_event_user_group_mid2",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_inapp_sku_product_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_sku_model_config_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_third_pay_data_1d.sql",
+    "target_table": "ads.ads_bi_audiences_third_pay_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_audiences_event_view",
+      "au"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_third_pay_data_1d_mid.sql",
+    "target_table": "ads.ads_bi_audiences_third_pay_data_1d_mid",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_user_account_view",
+      "sub_data",
+      "reten_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_third_pay_data_1d_mid_v2.sql",
+    "target_table": "ads.ads_bi_audiences_third_pay_data_1d_mid_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_user_account_view",
+      "sub_data",
+      "reten_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_third_pay_data_v2_1d.sql",
+    "target_table": "ads.ads_bi_audiences_third_pay_data_v2_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_audiences_event_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "base_data",
+      "fst_inapp",
+      "continued_inapp",
+      "fst_sub",
+      "renew",
+      "dwm.dwm_trade_user_order_1d",
+      "ads.ads_bi_audiences_third_pay_data_1d_mid",
+      "order_data",
+      "au",
+      "fst_pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_audiences_user_ltv.sql",
+    "target_table": "ads.ads_bi_audiences_user_ltv",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwd.dwd_flow_app_audiences_event_view",
+      "dim.dim_user_account_view",
+      "sc",
+      "pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_brand_ad_data_1d.sql",
+    "target_table": "ads.ads_bi_brand_ad_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_campaign_pay_1d.sql",
+    "target_table": "ads.ads_bi_campaign_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_bs_promotion_view",
+      "dim.dim_mg_distribution_team_view",
+      "campaign_match",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwd.dwd_flow_app_event_all_view",
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "order_tb",
+      "subscription",
+      "ad",
+      "pay",
+      "user",
+      "refund"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_campaign_pay_1d_new.sql",
+    "target_table": "ads.ads_bi_campaign_pay_1d_new",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_bs_promotion_view",
+      "dim.dim_mg_distribution_team_view",
+      "campaign_match",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwd.dwd_flow_app_event_all_view",
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "order_tb",
+      "subscription",
+      "ad",
+      "pay",
+      "user",
+      "refund"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_campaign_pay_report_1d.sql",
+    "target_table": "ads.ads_bi_campaign_pay_report_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_bs_promotion_view",
+      "dim.dim_mg_distribution_team_view",
+      "campaign_match",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwd.dwd_flow_app_event_all_view",
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_user_account_view",
+      "dwd.dwd_flow_short_link_url_click_view",
+      "dim.dim_mg_short_link_url_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "order_tb",
+      "subscription",
+      "ad",
+      "pay",
+      "user",
+      "url_click",
+      "refund",
+      "campaign_pay",
+      "dim.dim_mg_team_contract_view",
+      "campaign_pay2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_campaign_report_1d.sql",
+    "target_table": "ads.ads_bi_campaign_report_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dim.dim_user_account_view",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dwm.dwm_trade_user_online_subscribe_1d",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_click_task_finish_data_1d.sql",
+    "target_table": "ads.ads_bi_click_task_finish_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_click_task_group_info.sql",
+    "target_table": "ads.ads_bi_click_task_group_info",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "ads.ads_bi_click_task_group_info_mid",
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "pay",
+      "dwm.dwm_user_wide_active_1d",
+      "play_pay",
+      "retention",
+      "ltv"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_click_task_group_info_mid.sql",
+    "target_table": "ads.ads_bi_click_task_group_info_mid",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_core_data_base_1d.sql",
+    "target_table": "ads.ads_bi_core_data_base_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_trade_subscription_user_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_core_data_info_1d.sql",
+    "target_table": "ads.ads_bi_core_data_info_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_trade_subscription_user_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_core_data_info_1d_bak.sql",
+    "target_table": "ads.ads_bi_core_data_info_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_trade_subscription_user_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_core_indicators.sql",
+    "target_table": "ads.ads_bi_core_indicators",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_play"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_active_pay_1d.sql",
+    "target_table": "ads.ads_bi_coupon_active_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dwd.dwd_trade_bs_order_view",
+      "dim.dim_user_account_view",
+      "dim.dim_mg_sku_product_view",
+      "dwd.dwd_flow_app_event_all_view",
+      "temp1",
+      "temp2",
+      "order_show",
+      "pay_user",
+      "dim.dim_mg_coupon_view",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_id_pay_1d.sql",
+    "target_table": "ads.ads_bi_coupon_id_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_user_account_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "coupon_show",
+      "order_create",
+      "pay_user",
+      "dim.dim_mg_coupon_view",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_jujuan_pay_1d.sql",
+    "target_table": "ads.ads_bi_coupon_jujuan_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_mg_link_generation_view",
+      "dim.dim_user_account_view",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dim.dim_mg_coupon_view",
+      "dwd.dwd_trade_bs_order_view",
+      "coupon_id_pay",
+      "coupon_name_id",
+      "link_coupon_name",
+      "reel_play",
+      "order_create",
+      "pay_success",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_scene_pay_1d.sql",
+    "target_table": "ads.ads_bi_coupon_scene_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "temp1",
+      "temp2",
+      "order_show",
+      "pay_user",
+      "dim.dim_mg_coupon_view",
+      "dim.dim_sub_product_info_view",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_sku_subscribe_info_ed.sql",
+    "target_table": "ads.ads_bi_coupon_sku_subscribe_info_ed",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_mg_coupon_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_coupon_total_pay_1d.sql",
+    "target_table": "ads.ads_bi_coupon_total_pay_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_market_user_bf_act_entry_show_click_all_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_mg_link_generation_view",
+      "dim.dim_short_play_id_info",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dim.dim_mg_coupon_view",
+      "dwd.dwd_trade_bs_order_view",
+      "coupon_id_pay",
+      "coupon_name_id",
+      "link_coupon_name",
+      "bf_act_show",
+      "reel_play",
+      "order_create",
+      "pay_success",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_create_third_pay_data_1d.sql",
+    "target_table": "ads.ads_bi_create_third_pay_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_pay_inapp_data_1d.sql",
+    "target_table": "ads.ads_bi_pay_inapp_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "recharge"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_phoenix_project_dau_arpu_1d.sql",
+    "target_table": "ads.ads_bi_phoenix_project_dau_arpu_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_user_wide_active_1d",
+      "params",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwd.dwd_trade_subscription_user_view",
+      "active_user_day",
+      "sub_valid_span",
+      "iap_first_pay_user",
+      "sub_member_day",
+      "iap_paid_member_day",
+      "sub_order_user_day",
+      "iap_order_user_day",
+      "dau_user_flag",
+      "ad_user_day",
+      "free_rev_day",
+      "iap_rev_day",
+      "user_cnt_day",
+      "sub_rev_day",
+      "all_day"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_base_data_1d.sql",
+    "target_table": "ads.ads_bi_short_play_base_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_short_play_base_data_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_base_data_td.sql",
+    "target_table": "ads.ads_bi_short_play_base_data_td",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_campaign_v5_view.sql",
+    "target_table": "ads.ads_bi_short_play_campaign_v5_view",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bs_day_report_v5"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_content_1d.sql",
+    "target_table": "ads.ads_bi_short_play_content_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_content_retention_1d.sql",
+    "target_table": "ads.ads_bi_short_play_content_retention_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_content_retention_1d_new.sql",
+    "target_table": "ads.ads_bi_short_play_content_retention_1d_new",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_content_td.sql",
+    "target_table": "ads.ads_bi_short_play_content_td",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_csum_info.sql",
+    "target_table": "ads.ads_bi_short_play_csum_info",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_exposure_3d.sql",
+    "target_table": "ads.ads_bi_short_play_exposure_3d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_user_wide_active_1d",
+      "dim.dim_user_account_view",
+      "dwd.dwd_flow_app_event_all_view",
+      "short_play_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_hot_1d.sql",
+    "target_table": "ads.ads_bi_short_play_hot_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_member_1d.sql",
+    "target_table": "ads.ads_bi_short_play_member_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_member_td.sql",
+    "target_table": "ads.ads_bi_short_play_member_td",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_perspective_kanban_1d.sql",
+    "target_table": "ads.ads_bi_short_play_perspective_kanban_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_pop_rank_1d.sql",
+    "target_table": "ads.ads_bi_short_play_pop_rank_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dim.dim_short_play_id_info",
+      "dws.dws_watch_short_play_td",
+      "dwm.dwm_ad_user_ad_impressions_1d",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "ads.ads_wide_user_order_subscrible_ad_1d",
+      "dwm.dwm_watch_user_enter_reel_play_1d",
+      "play_time_real",
+      "play_time_real_td",
+      "ad_impressions",
+      "short_play_grow",
+      "cost",
+      "unlock",
+      "like_click",
+      "pay",
+      "search",
+      "temp1",
+      "temp2",
+      "temp3"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_popularity_1h.sql",
+    "target_table": "ads.ads_bi_short_play_popularity_1h",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_popularity_1h_mid.sql",
+    "target_table": "ads.ads_bi_short_play_popularity_1h_mid",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_user_wide_active_1d",
+      "match",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "match2",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dim.dim_short_play_id_info",
+      "cost",
+      "reel_play_td",
+      "temp"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_ranking_1d.sql",
+    "target_table": "ads.ads_bi_short_play_ranking_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_short_play_member_amt_1d",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_ranking_3d.sql",
+    "target_table": "ads.ads_bi_short_play_ranking_3d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_short_play_member_amt_1d",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_recharge.sql",
+    "target_table": "ads.ads_bi_short_play_recharge",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "pay_info",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_retention_1d.sql",
+    "target_table": "ads.ads_bi_short_play_retention_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_trade_user_order_1d",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_short_play_retention_td.sql",
+    "target_table": "ads.ads_bi_short_play_retention_td",
+    "layer": "ads",
+    "source_tables": [
+      "dws.dws_watch_user_short_play_new_episode_td",
+      "dim.dim_short_play_id_info",
+      "complete",
+      "dws.dws_watch_short_play_td",
+      "result"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_strategy_conversion_income_1d.sql",
+    "target_table": "ads.ads_bi_strategy_conversion_income_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_audiences_event_view",
+      "base_user",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_recharge_show_1d",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dwm.dwm_trade_user_recharge_subscribe_temple_show_1d",
+      "`"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_third_funnel_conversion_data_1d.sql",
+    "target_table": "ads.ads_bi_third_funnel_conversion_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "third",
+      "dim.dim_user_account_view",
+      "base_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_dau_composition_1d.sql",
+    "target_table": "ads.ads_bi_user_dau_composition_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "pay_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_event_data.sql",
+    "target_table": "ads.ads_bi_user_event_data",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_follow_up_drama_info.sql",
+    "target_table": "ads.ads_bi_user_follow_up_drama_info",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_latest_active_1d.sql",
+    "target_table": "ads.ads_bi_user_latest_active_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_latest_active_td.sql",
+    "target_table": "ads.ads_bi_user_latest_active_td",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_login_device_1d.sql",
+    "target_table": "ads.ads_bi_user_login_device_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "user_login"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_login_device_td.sql",
+    "target_table": "ads.ads_bi_user_login_device_td",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_subscrible_info_1d.sql",
+    "target_table": "ads.ads_bi_user_subscrible_info_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_trade_wide_order_create_info_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_user_watch_statistics_1d.sql",
+    "target_table": "ads.ads_bi_user_watch_statistics_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bi_watch_rate_1d.sql",
+    "target_table": "ads.ads_bi_watch_rate_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwm.dwm_watch_user_enter_reel_play_1d",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dim.dim_user_account_view",
+      "user",
+      "request",
+      "enter_reel_play",
+      "reel_play",
+      "active",
+      "playtime",
+      "reelshow",
+      "playtimereal"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_research_v3.sql",
+    "target_table": "ads.ads_bs_day_report_research_v3",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_white_device_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_research_view",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "ads.ads_bs_day_report_v3",
+      "ad_fix",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_event_all_1d",
+      "tmp_active_user",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "tmp_bs_day_report_v3_t1",
+      "tmp_bs_day_report_v3_t2",
+      "tmp_bs_day_report_v3_t3",
+      "tmp_bs_day_report_v3_t4",
+      "tmp_bs_day_report_v3_t5",
+      "tmp_bs_day_report_v3_t6",
+      "tmp_bs_day_report_v3_t9",
+      "tmp_bs_day_report_v3_t10",
+      "dau_bitmap"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_special_1d.sql",
+    "target_table": "ads.ads_bs_day_report_special_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_white_device_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_event_all_1d",
+      "tmp_active_user",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "tmp_bs_day_report_v3_t1",
+      "tmp_bs_day_report_v3_t2",
+      "tmp_bs_day_report_v3_t3",
+      "tmp_bs_day_report_v3_t4",
+      "tmp_bs_day_report_v3_t5",
+      "tmp_bs_day_report_v3_t6",
+      "tmp_bs_day_report_v3_t9",
+      "tmp_bs_day_report_v3_t10",
+      "dau_bitmap"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_v2.sql",
+    "target_table": "ads.ads_bs_day_report_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amt_data",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "fix_ad_data",
+      "pay_amt",
+      "active_data",
+      "cost_spend",
+      "lp_click",
+      "order_data",
+      "subscr_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_v2_bak.sql",
+    "target_table": "ads.ads_bs_day_report_v2_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_v3.sql",
+    "target_table": "ads.ads_bs_day_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_white_device_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "tmp_active_user",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "tmp_bs_day_report_v3_t1",
+      "tmp_bs_day_report_v3_t2",
+      "tmp_bs_day_report_v3_t3",
+      "user_create",
+      "tmp_bs_day_report_v3_t6",
+      "tmp_bs_day_report_v3_t9",
+      "tmp_bs_day_report_v3_t10",
+      "dau_bitmap"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_v3_test.sql",
+    "target_table": "ads.ads_bs_day_report_v3_test",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amtch",
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_report_v5.sql",
+    "target_table": "ads.ads_bs_day_report_v5",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+      "dim.dim_user_account_view",
+      "dwm.dwm_user_wide_active_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ads.ads_wide_user_create_v5_1d",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "dwm.dwm_ad_advert_place_cost_v5_1d",
+      "pay_info",
+      "active",
+      "user_create",
+      "ad_click",
+      "cost"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_stats_v2.sql",
+    "target_table": "ads.ads_bs_day_stats_v2",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bs_day_report_v2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_day_stats_v3.sql",
+    "target_table": "",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": "SQL parse failed"
+  },
+  {
+    "file": "ads/ads_bs_day_stats_v3_bak.sql",
+    "target_table": "ads.ads_bs_day_stats_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bs_day_report_v3"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_financial_stast_daily_rep_v2.sql",
+    "target_table": "ads.ads_bs_financial_stast_daily_rep_v2",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_financial_stast_daily_rep_v2_bak.sql",
+    "target_table": "ads.ads_bs_financial_stast_daily_rep_v2",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_research_v3.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_research_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_research_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_v2.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amt_data",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "fix_ad_data",
+      "pay_amt"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_v2_bak.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_v2_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_v3.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_v3_bak.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_white_device_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "tmp_ads_bs_income_reg_day_report_v3_t1",
+      "tmp_ads_bs_income_reg_day_report_v3_t2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_income_reg_day_report_v5.sql",
+    "target_table": "ads.ads_bs_income_reg_day_report_v5",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_order_subscrible_ad_v5_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_research_v3.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_research_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bs_day_report_v3",
+      "dim.dim_user_account_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_short_play_id_info",
+      "ad_fix",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_research_view",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_v2.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_white_device_view",
+      "dim.dim_user_account_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "tmp_natrual_user_short_play_v2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_v2_bak.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_v2_bak",
+    "layer": "ads",
+    "source_tables": [
+      "ods.ods_bs_ad_match",
+      "ods.ods_bs_white_device",
+      "ods.ods_bs_user",
+      "dwd.dwd_app_event_all_ad_impressions_1d",
+      "dwd.dwd_ad_income_rate_1d",
+      "ods.ods_bs_subscription_user",
+      "ods.ods_bs_order",
+      "tmp_natrual_user_short_play_v2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_v3.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_v3",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ad_amtch",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_v3_bak.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_v3_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_natural_user_short_play_stats_v5.sql",
+    "target_table": "ads.ads_bs_natural_user_short_play_stats_v5",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ad_amtch",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_platform_day_report_v2.sql",
+    "target_table": "ads.ads_bs_platform_day_report_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ad_amt_data",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwm.dwm_ad_click_ad_lp_1h",
+      "fix_ad_data",
+      "pay_amt",
+      "active_data",
+      "cost_spend",
+      "lp_click",
+      "order_data"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_platform_day_report_v2_bak.sql",
+    "target_table": "ads.ads_bs_platform_day_report_v2_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_platform_day_report_v3.sql",
+    "target_table": "",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": "SQL parse failed"
+  },
+  {
+    "file": "ads/ads_bs_platform_day_report_v3_bak.sql",
+    "target_table": "ads.ads_bs_platform_day_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_bs_day_report_v3"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_report_v2.sql",
+    "target_table": "ads.ads_bs_short_play_report_v2",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_impressions_1d",
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_mg_admob_income_view",
+      "real_items",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_short_play_id_info",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "pay_info",
+      "ads.ads_bs_day_report_v2",
+      "ods.ods_mg_campaign"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_report_v2_bak.sql",
+    "target_table": "ads.ads_bs_short_play_report_v2_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_report_v3.sql",
+    "target_table": "ads.ads_bs_short_play_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_short_play_id_info",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ads.ads_bs_day_report_v3",
+      "tmp_bs_short_play_report_v3_t1",
+      "tmp_bs_short_play_report_v3_t2",
+      "tmp_bs_short_play_report_v3_t3",
+      "tmp_bs_short_play_report_v3_t4",
+      "tmp_bs_short_play_report_v3_t5",
+      "tmp_bs_short_play_report_v3_t6",
+      "tmp_bs_short_play_report_v3_t7"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_report_v3_bak.sql",
+    "target_table": "ads.ads_bs_short_play_report_v3",
+    "layer": "ads",
+    "source_tables": [
+      "ods.ods_bs_order",
+      "ods.ods_bs_user",
+      "ods.ods_mg_campaign",
+      "ods.ods_bs_white_device",
+      "ods.ods_bs_subscription_user",
+      "ods.ods_mg_short_play",
+      "dwd.dwd_ad_income_rate_1d",
+      "dwd.dwd_app_event_ad_income_1d",
+      "ads.ads_bs_day_report_v3",
+      "tmp_bs_short_play_report_v3_t1",
+      "tmp_bs_short_play_report_v3_t2",
+      "tmp_bs_short_play_report_v3_t3",
+      "tmp_bs_short_play_report_v3_t4",
+      "tmp_bs_short_play_report_v3_t5",
+      "tmp_bs_short_play_report_v3_t6",
+      "tmp_bs_short_play_report_v3_t7"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_report_v5.sql",
+    "target_table": "ads.ads_bs_short_play_report_v5",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_short_play_id_info",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ads.ads_bs_day_report_v5",
+      "tmp_bs_short_play_report_v5_t1",
+      "tmp_bs_short_play_report_v5_t2",
+      "tmp_bs_short_play_report_v5_t3",
+      "tmp_bs_short_play_report_v5_t4",
+      "tmp_bs_short_play_report_v5_t5",
+      "tmp_bs_short_play_report_v5_t6",
+      "tmp_bs_short_play_report_v5_t7"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_bs_short_play_watch_count_1d.sql",
+    "target_table": "ads.ads_bs_short_play_watch_count_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_audiences_user_info.sql",
+    "target_table": "ads.ads_cms_audiences_user_info",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_grant_bs_bonus_record_view",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_ad_user_ad_impressions_1d",
+      "dwm.dwm_csum_user_episode_unlock_success_1d",
+      "dwm.dwm_trade_user_recharge_show_1d",
+      "dwm.dwm_trade_wide_order_create_info_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_ad_incentive_ad_view",
+      "dwd.dwd_watch_user_watch_history_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dim.dim_sub_product_info_view",
+      "dim.dim_mg_short_play_class_view",
+      "dim.dim_short_play_id_info",
+      "dim.dim_user_account_view",
+      "continue_t1",
+      "ad_impressions",
+      "episode_unlock_success",
+      "recharege_show",
+      "order_cancel",
+      "incentive",
+      "watch",
+      "reel_play",
+      "inapp",
+      "sub",
+      "dws.dws_user_wide_active_td",
+      "dim.dim_bs_country_timezone_view",
+      "dws.dws_ad_user_admatch_td",
+      "dim.dim_bs_user_config_view",
+      "short_play_class"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_campaign_aioptimizer_1h.sql",
+    "target_table": "ads.ads_cms_campaign_aioptimizer_1h",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "user_info1",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_flow_app_event_all_view",
+      "all_income1",
+      "dim.dim_mg_video_ad_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_short_play_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_card_bin_rank.sql",
+    "target_table": "ads.ads_cms_card_bin_rank",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_third_pay_order_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_material_daily_report.sql",
+    "target_table": "ads.ads_cms_material_daily_report",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_video_ad_view",
+      "dim.dim_mg_material_view",
+      "match_pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_material_daily_report_v5.sql",
+    "target_table": "ads.ads_cms_material_daily_report_v5",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_video_ad_view",
+      "dim.dim_mg_material_view",
+      "match_pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_material_designer_info.sql",
+    "target_table": "ads.ads_cms_material_designer_info",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_material_view",
+      "dim.dim_mg_optimizer_view",
+      "match_pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_material_designer_info_v5.sql",
+    "target_table": "ads.ads_cms_material_designer_info_v5",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_material_view",
+      "dim.dim_mg_optimizer_view",
+      "match_pay"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_payment_statistics.sql",
+    "target_table": "ads.ads_cms_payment_statistics",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dim.dim_sys_dict_data_view",
+      "dwd.dwd_trade_third_pay_order_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_cms_short_play_ai_1h.sql",
+    "target_table": "ads.ads_cms_short_play_ai_1h",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_campaign_info_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dim.dim_short_play_info_view",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwd.dwd_trade_bs_order_view",
+      "dwd.dwd_trade_subscription_user_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_core_day_metrics_monitoring_1d.sql",
+    "target_table": "ads.ads_core_day_metrics_monitoring_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_core_day_metrics_monitoring_1d_mid"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_core_day_metrics_monitoring_1d_mid.sql",
+    "target_table": "ads.ads_core_day_metrics_monitoring_1d_mid",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_core_hours_error_campaign_data_1h.sql",
+    "target_table": "ads.ads_core_hours_error_campaign_data_1h",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_core_hours_metrics_monitoring_1h.sql",
+    "target_table": "ads.ads_core_hours_metrics_monitoring_1h",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_core_metrics.sql",
+    "target_table": "ads.ads_core_metrics",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "user",
+      "dwm.dwm_user_wide_active_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "usercnt",
+      "appevent",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwd.dwd_trade_bs_order_view",
+      "newuser",
+      "active",
+      "sub",
+      "ord",
+      "neword",
+      "newuserstart",
+      "installstart"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_drama_play_error_metrics.sql",
+    "target_table": "ads.ads_drama_play_error_metrics",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "fail",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_drama_play_metrics.sql",
+    "target_table": "ads.ads_drama_play_metrics",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "play",
+      "fail",
+      "metric",
+      "dim.dim_short_play_id_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_episode_play_info_td.sql",
+    "target_table": "ads.ads_episode_play_info_td",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_feed_drama_rate.sql",
+    "target_table": "ads.ads_feed_drama_rate",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_episode_play_info_td",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dws.dws_watch_epis_playback_progress_track_td",
+      "dws.dws_watch_epis_playback_progress_track_1d",
+      "reel_play",
+      "playback",
+      "dim.dim_short_play_drama_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_inte_user_active_retention_1d.sql",
+    "target_table": "ads.ads_inte_user_active_retention_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_inte_user_active_retention_1d_mid2"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_inte_user_active_retention_1d_mid1.sql",
+    "target_table": "ads.ads_inte_user_active_retention_1d_mid1",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_inte_user_active_retention_1d_mid2.sql",
+    "target_table": "ads.ads_inte_user_active_retention_1d_mid2",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_inte_user_active_retention_1d_mid1",
+      "dwm.dwm_user_wide_active_1d",
+      "a1"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_interface_short_play_data_1d.sql",
+    "target_table": "ads.ads_interface_short_play_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dim.dim_mg_campaign_info_view",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "dim.dim_mg_material_view",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_watch_user_reel_play_1d",
+      "dwm.dwm_trade_user_recharge_show_1d",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ads.ads_wide_short_play_base_data_1d",
+      "dim.dim_user_account_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "dim.dim_default_config_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_interface_short_play_data_td.sql",
+    "target_table": "ads.ads_interface_short_play_data_td",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "ads.ads_wide_user_create_v3_1d",
+      "pay2",
+      "dim.dim_short_play_id_info",
+      "base",
+      "dim.dim_default_config_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_login_metrics.sql",
+    "target_table": "ads.ads_login_metrics",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_personalize_content_meta_1d.sql",
+    "target_table": "ads.ads_personalize_content_meta_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_personalize_content_meta_1d_bak.sql",
+    "target_table": "ads.ads_personalize_content_meta_1d_bak",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_personalize_content_meta_all.sql",
+    "target_table": "ads.ads_personalize_content_meta_all",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_personalize_content_meta_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_product_content_meta_1d.sql",
+    "target_table": "ads.ads_product_content_meta_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dws.dws_watch_short_play_td",
+      "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+      "dwm.dwm_csum_user_episode_unlock_success_1d",
+      "short_play"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_product_content_meta_1d_bak.sql",
+    "target_table": "ads.ads_product_content_meta_1d_bak",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwm.dwm_watch_user_play_time_real_1d",
+      "dws.dws_watch_short_play_td",
+      "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+      "dwm.dwm_csum_user_episode_unlock_success_1d",
+      "short_play"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_product_user_short_play_1d.sql",
+    "target_table": "ads.ads_product_user_short_play_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.`"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_reg_month_roi_payback_snapshot_1d.sql",
+    "target_table": "ads.ads_reg_month_roi_payback_snapshot_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "const",
+      "new_user_dedup",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "order_txn",
+      "sub_txn",
+      "txn_union",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "trade_revenue",
+      "ad_revenue",
+      "new_user",
+      "user_income",
+      "user_window",
+      "dwm.dwm_ad_advert_place_cost_1d",
+      "cohort_agg",
+      "spend_month"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_active_retention_1d.sql",
+    "target_table": "ads.ads_user_active_retention_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_user_active_retention_1d_mid"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_active_retention_1d_bak.sql",
+    "target_table": "ads.ads_user_active_retention_1d_bak",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_user_active_retention_1d_mid"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_active_retention_1d_mid.sql",
+    "target_table": "ads.ads_user_active_retention_1d_mid",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "a1",
+      "dim.dim_short_play_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_event_active_retention_1d.sql",
+    "target_table": "ads.ads_user_event_active_retention_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_user_event_active_retention_1d_mid"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_event_active_retention_1d_mid.sql",
+    "target_table": "ads.ads_user_event_active_retention_1d_mid",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_user_wide_event_all_1d",
+      "a1"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_pay_active_retention_research_1d.sql",
+    "target_table": "ads.ads_user_pay_active_retention_research_1d",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_user_pay_active_retention_research_1d_mid"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_user_pay_active_retention_research_1d_mid.sql",
+    "target_table": "ads.ads_user_pay_active_retention_research_1d_mid",
+    "layer": "ads",
+    "source_tables": [
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_user_wide_event_all_1d",
+      "dwm.dwm_trade_user_order_research_view",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "a1"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_ad_metrics_v3_1d.sql",
+    "target_table": "PARTITION",
+    "layer": "ads",
+    "source_tables": [
+      "dwm.dwm_ad_user_ad_placement_show_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dwm.dwm_ad_user_ad_real_impressions_1d",
+      "dwm.dwm_user_wide_active_1d",
+      "ad_fact_union",
+      "active_users",
+      "fact_users",
+      "base_user_ids",
+      "ads.ads_wide_user_create_v3_1d",
+      "base_users_dedup",
+      "user_dim",
+      "ad_scene_mapping"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_reel_episode_info_1d.sql",
+    "target_table": "来写",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_short_play_base_data_1d.sql",
+    "target_table": "ads.ads_wide_short_play_base_data_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_user_account_view",
+      "dim.dim_mg_campaign_info_view",
+      "dim.dim_white_device_view",
+      "ad_amtch",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "ad_amt",
+      "dim.dim_short_play_id_info",
+      "pay_date"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_short_play_member_amt_1d.sql",
+    "target_table": "ads.ads_wide_short_play_member_amt_1d",
+    "layer": "ads",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_short_play_trailer_info_1d.sql",
+    "target_table": "ads.ads_wide_short_play_trailer_info_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_short_play_trailer_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_user_create_v3_1d.sql",
+    "target_table": "ads.ads_wide_user_create_v3_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwm.dwm_user_wide_active_1d",
+      "ad",
+      "dim.dim_short_play_id_info",
+      "dim.dim_mg_optimizer_view",
+      "order_info",
+      "active",
+      "register"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_user_create_v5_1d.sql",
+    "target_table": "ads.ads_wide_user_create_v5_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwd.dwd_flow_app_event_all_view",
+      "dwm.dwm_user_wide_active_1d",
+      "ad",
+      "dim.dim_short_play_id_info",
+      "dim.dim_mg_optimizer_view",
+      "order_info",
+      "active",
+      "register"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_user_order_subscrible_ad_1d.sql",
+    "target_table": "ads.ads_wide_user_order_subscrible_ad_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "new_user",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "order_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_user_order_subscrible_ad_research_1d.sql",
+    "target_table": "ads.ads_wide_user_order_subscrible_ad_research_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "ads.ads_bs_day_report_v3",
+      "dwm.dwm_trade_user_order_research_view",
+      "new_user",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "ad_fix",
+      "order_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "ads/ads_wide_user_order_subscrible_ad_v5_1d.sql",
+    "target_table": "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+    "layer": "ads",
+    "source_tables": [
+      "dim.dim_user_account_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dwm.dwm_trade_user_order_1d",
+      "new_user",
+      "dim.dim_short_play_id_info",
+      "dwm.dwm_trade_user_subscribe_1d",
+      "dwm.dwm_ad_user_ad_revenue_1d",
+      "dim.dim_admob_amt_fix_rate_info",
+      "order_info"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "cms/cms_temp_data_delete.sql",
+    "target_table": "",
+    "layer": "cms",
+    "source_tables": [],
+    "parse_error": "SQL parse failed"
+  },
+  {
+    "file": "dim/dim_admob_amt_fix_rate_info.sql",
+    "target_table": "dim.dim_admob_amt_fix_rate_info",
+    "layer": "dim",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dim/dim_short_play_id_info.sql",
+    "target_table": "dim.dim_short_play_id_info",
+    "layer": "dim",
+    "source_tables": [
+      "ods.ods_mg_class",
+      "ods.ods_mg_short_play_class",
+      "mid",
+      "ods.ods_mg_short_play_label",
+      "ods.ods_mg_label",
+      "ods.ods_mg_short_play",
+      "short_class",
+      "label"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_ad_income_rate_1d.sql",
+    "target_table": "dwd.dwd_ad_income_rate_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_ad_revenue_1d.sql",
+    "target_table": "dwd.dwd_ad_revenue_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_app_event_active_user_1d.sql",
+    "target_table": "dwd.dwd_app_event_active_user_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "ods.ods_bs_user"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_app_event_ad_income_1d.sql",
+    "target_table": "dwd.dwd_app_event_ad_income_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_app_event_all_ad_impressions_1d.sql",
+    "target_table": "dwd.dwd_app_event_all_ad_impressions_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "ods.ods_bs_user"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_bs_order_research.sql",
+    "target_table": "dwd.dwd_bs_order_research",
+    "layer": "dwd",
+    "source_tables": [
+      "ods.ods_bs_order"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_iaa_income_1d.sql",
+    "target_table": "dwd.dwd_iaa_income_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "dwd.dwd_real_items_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_iaa_income_match_1d.sql",
+    "target_table": "dwd.dwd_iaa_income_match_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "dwd.dwd_real_items_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_natural_ad_fix_1d.sql",
+    "target_table": "dwd.dwd_natural_ad_fix_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "dwd.dwd_real_items_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_payment_data_1d.sql",
+    "target_table": "dwd.dwd_payment_data_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_platform_ad_revenue_1d.sql",
+    "target_table": "dwd.dwd_platform_ad_revenue_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_platform_report_tmp_1d.sql",
+    "target_table": "dwd.dwd_platform_report_tmp_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_real_items_1d.sql",
+    "target_table": "dwd.dwd_real_items_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_reg_ad_revenue_1d.sql",
+    "target_table": "dwd.dwd_reg_ad_revenue_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_reg_payment_1d.sql",
+    "target_table": "dwd.dwd_reg_payment_1d",
+    "layer": "dwd",
+    "source_tables": [
+      "ods.ods_bs_user",
+      "ods.ods_bs_ad_match",
+      "ods.ods_bs_white_device"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwd/dwd_report_tmp_1d.sql",
+    "target_table": "dwd.dwd_report_tmp_1d",
+    "layer": "dwd",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_advert_place_cost_1d.sql",
+    "target_table": "dwm.dwm_ad_advert_place_cost_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "fst_app_language",
+      "ad_match_user",
+      "dwd.dwd_ad_mg_ad_daily_report_view",
+      "base_data",
+      "lang_dis",
+      "dis_spend",
+      "platform_ad_match",
+      "app_language_fix",
+      "dim.dim_channel_fee_config_view",
+      "channel_rate"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_advert_place_cost_1h.sql",
+    "target_table": "dwm.dwm_ad_advert_place_cost_1h",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_ad_bs_ad_match_view",
+      "dim.dim_mg_campaign_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_advert_place_cost_v5_1d.sql",
+    "target_table": "dwm.dwm_ad_advert_place_cost_v5_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "fst_app_language",
+      "ad_match_user",
+      "dwd.dwd_ad_mg_ad_daily_report_view",
+      "base_data",
+      "lang_dis",
+      "dis_spend",
+      "platform_ad_match",
+      "app_language_fix",
+      "dim.dim_channel_fee_config_view",
+      "channel_rate"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_brand_ad_impression_1d.sql",
+    "target_table": "dwm.dwm_ad_brand_ad_impression_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_click_ad_lp_1h.sql",
+    "target_table": "dwm.dwm_ad_click_ad_lp_1h",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_ad_mg_click_ad_lp_view",
+      "dim.dim_mg_campaign_info_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_material_cost_1d.sql",
+    "target_table": "dwm.dwm_ad_material_cost_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_ad_bs_ad_match_view",
+      "fst_app_language",
+      "ad_match_user",
+      "dwd.dwd_ad_mg_material_daily_report_view",
+      "base_data",
+      "lang_dis",
+      "dis_spend",
+      "dim.dim_channel_fee_config_view",
+      "channel_rate"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_parse_to_jump_1d.sql",
+    "target_table": "dwm.dwm_ad_parse_to_jump_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "ad_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_start_to_parse_1d.sql",
+    "target_table": "dwm.dwm_ad_start_to_parse_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "ad_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_user_ad_impressions_1d.sql",
+    "target_table": "dwm.dwm_ad_user_ad_impressions_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_user_ad_placement_show_1d.sql",
+    "target_table": "dwm.dwm_ad_user_ad_placement_show_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_user_ad_real_impressions_1d.sql",
+    "target_table": "dwm.dwm_ad_user_ad_real_impressions_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_ad_user_ad_revenue_1d.sql",
+    "target_table": "dwm.dwm_ad_user_ad_revenue_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "ad_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_csum_user_bonus_record_1d.sql",
+    "target_table": "dwm.dwm_csum_user_bonus_record_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_csum_user_episode_unlock_ad_success_1d.sql",
+    "target_table": "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "episode_unlock_ad_success",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_csum_user_episode_unlock_success_1d.sql",
+    "target_table": "dwm.dwm_csum_user_episode_unlock_success_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "episode_unlock_success",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_fuzzy_search_1d.sql",
+    "target_table": "dwm.dwm_flow_user_fuzzy_search_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_request_1d.sql",
+    "target_table": "dwm.dwm_flow_user_reel_request_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod2.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod2",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod3.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod3",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod4.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod4",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_mid_mod5.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_mid_mod5",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod0.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod1.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod2.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod3.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod4.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_reel_show_1d_new_mod5.sql",
+    "target_table": "dwm.dwm_flow_user_reel_show_1d_new",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_search_page_1d.sql",
+    "target_table": "dwm.dwm_flow_user_search_page_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_flow_user_search_result_1d.sql",
+    "target_table": "dwm.dwm_flow_user_search_result_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_inter_user_task_click_1d.sql",
+    "target_table": "dwm.dwm_inter_user_task_click_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_inter_user_task_finish_1d.sql",
+    "target_table": "dwm.dwm_inter_user_task_finish_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_market_ios_user_push_send_1d.sql",
+    "target_table": "dwm.dwm_market_ios_user_push_send_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_bs_event_record_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_market_user_bf_act_entry_show_click_all_1d.sql",
+    "target_table": "dwm.dwm_market_user_bf_act_entry_show_click_all_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_market_user_push_info_1d.sql",
+    "target_table": "dwm.dwm_market_user_push_info_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_flow_bs_event_record_view",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_market_user_push_info_1d_new.sql",
+    "target_table": "dwm.dwm_market_user_push_info_1d_new",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "dwd.dwd_flow_bs_event_record_view",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_order_fix_decision_1d.sql",
+    "target_table": "dwm.dwm_order_fix_decision_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "ads.ads_bs_day_report_v3",
+      "params",
+      "day_report",
+      "ads.ads_wide_user_create_v3_1d",
+      "dwm.dwm_trade_user_order_1d",
+      "new_reg",
+      "paid_users_any",
+      "orders_iap_paid",
+      "old_iap_orders",
+      "day_target",
+      "new_users_nonpayer",
+      "old_user_agg",
+      "avail",
+      "picked_new_users",
+      "final_target",
+      "picked_old_users",
+      "phase1_old_users",
+      "phase1_new_users",
+      "phase1_user_map",
+      "phase1_decision",
+      "phase1_amt",
+      "remaining_need",
+      "phase2_old_user_pool",
+      "phase2_old_users_selected",
+      "phase2_new_user_pool",
+      "phase2_need_cnt",
+      "phase2_new_users_selected",
+      "phase2_user_map",
+      "phase2_decision",
+      "final_decision_raw",
+      "final_decision_dedup"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_online_subscribe_1d.sql",
+    "target_table": "dwm.dwm_trade_user_online_subscribe_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_trade_subscription_user_view",
+      "se",
+      "dt_range",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_order_1d.sql",
+    "target_table": "dwm.dwm_trade_user_order_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view",
+      "dim.dim_user_account_view",
+      "ods.ods_mg_sku_product"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_order_click_1d.sql",
+    "target_table": "dwm.dwm_trade_user_order_click_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_order_research_1d.sql",
+    "target_table": "dwm.dwm_trade_user_order_research_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwm.dwm_trade_user_order_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_pay_success_1d.sql",
+    "target_table": "dwm.dwm_trade_user_pay_success_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_pay_success_1d_mid.sql",
+    "target_table": "dwm.dwm_trade_user_pay_success_1d_mid",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "pay_success"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_recharge_show_1d.sql",
+    "target_table": "dwm.dwm_trade_user_recharge_show_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_recharge_subscribe_temple_show_1d.sql",
+    "target_table": "dwm.dwm_trade_user_recharge_subscribe_temple_show_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_subscribe_1d.sql",
+    "target_table": "dwm.dwm_trade_user_subscribe_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_user_subscrible_thing_show_1d.sql",
+    "target_table": "dwm.dwm_trade_user_subscrible_thing_show_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_trade_wide_order_create_info_1d.sql",
+    "target_table": "dwm.dwm_trade_wide_order_create_info_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_not_permission_success_1d.sql",
+    "target_table": "dwm.dwm_user_not_permission_success_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "ad_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_session_app_usage_duration_1d.sql",
+    "target_table": "dwm.dwm_user_session_app_usage_duration_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_system_not_permission_show_1d.sql",
+    "target_table": "dwm.dwm_user_system_not_permission_show_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "ad_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_trade_third_party_payment_info_1d.sql",
+    "target_table": "dwm.dwm_user_trade_third_party_payment_info_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_wide_active_1d.sql",
+    "target_table": "dwm.dwm_user_wide_active_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_wide_active_1d_mid.sql",
+    "target_table": "dwm.dwm_user_wide_active_1d_mid",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_wide_event_all_1d.sql",
+    "target_table": "dwm.dwm_user_wide_event_all_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "a"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_user_wide_event_all_ret_1d.sql",
+    "target_table": "dwm.dwm_user_wide_event_all_ret_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "a"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_enter_reel_play_1d.sql",
+    "target_table": "dwm.dwm_watch_user_enter_reel_play_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d_bak.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_bak",
+    "layer": "dwm",
+    "source_tables": [
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d_mid_mod2.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_mid_mod2",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_initial_loading_time_1d_mid_mod3.sql",
+    "target_table": "dwm.dwm_watch_user_initial_loading_time_1d_mid_mod3",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_play_time_real_1d.sql",
+    "target_table": "dwm.dwm_watch_user_play_time_real_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_play_time_real_1d_mid.sql",
+    "target_table": "dwm.dwm_watch_user_play_time_real_1d_mid",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "play_time_real"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_play_time_real_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_watch_user_play_time_real_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "play_time_real"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_play_time_real_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_watch_user_play_time_real_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "play_time_real"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_playback_progress_track_1d.sql",
+    "target_table": "dwm.dwm_watch_user_playback_progress_track_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_playback_progress_track_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "playback_progress_track"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_playback_progress_track_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "playback_progress_track"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_playback_progress_track_1d_mid_mod2.sql",
+    "target_table": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod2",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "playback_progress_track"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_cut_1d.sql",
+    "target_table": "dwm.dwm_watch_user_reel_cut_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_cut_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_watch_user_reel_cut_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_cut"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_cut_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_watch_user_reel_cut_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_cut"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_play_1d.sql",
+    "target_table": "dwm.dwm_watch_user_reel_play_1d",
+    "layer": "dwm",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_play_1d_mid_mod0.sql",
+    "target_table": "dwm.dwm_watch_user_reel_play_1d_mid_mod0",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_play"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_play_1d_mid_mod1.sql",
+    "target_table": "dwm.dwm_watch_user_reel_play_1d_mid_mod1",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_play"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_play_buffering_1d.sql",
+    "target_table": "dwm.dwm_watch_user_reel_play_buffering_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dwm/dwm_watch_user_reel_play_fail_1d.sql",
+    "target_table": "dwm.dwm_watch_user_reel_play_fail_1d",
+    "layer": "dwm",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "order_info",
+      "dim.dim_user_account_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_ad_advert_place_cost_td.sql",
+    "target_table": "dws.dws_ad_advert_place_cost_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_ad_user_admatch_td.sql",
+    "target_table": "dws.dws_ad_user_admatch_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_inter_user_history_td.sql",
+    "target_table": "dws.dws_inter_user_history_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_trade_user_first_activity_1d.sql",
+    "target_table": "dws.dws_trade_user_first_activity_1d",
+    "layer": "dws",
+    "source_tables": [
+      "dim.dim_sub_product_info_view",
+      "dwd.dwd_trade_subscription_user_view",
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dim.dim_inapp_sku_product_view",
+      "dwd.dwd_trade_bs_order_view",
+      "dim.dim_mg_marketing_link_view",
+      "dim.dim_mg_marketing_campaign_view",
+      "dim.dim_resource_recommend_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_trade_user_pay_history_td.sql",
+    "target_table": "dws.dws_trade_user_pay_history_td",
+    "layer": "dws",
+    "source_tables": [
+      "dwd.dwd_trade_bs_order_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_user_behavior_1d.sql",
+    "target_table": "dws.dws_user_behavior_1d",
+    "layer": "dws",
+    "source_tables": [
+      "ods.ods_bs_user"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_user_wide_active_td.sql",
+    "target_table": "dws.dws_user_wide_active_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_epis_play_time_real_1d.sql",
+    "target_table": "dws.dws_watch_epis_play_time_real_1d",
+    "layer": "dws",
+    "source_tables": [
+      "dwm.dwm_watch_user_play_time_real_1d"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_epis_playback_progress_track_1d.sql",
+    "target_table": "dws.dws_watch_epis_playback_progress_track_1d",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_epis_playback_progress_track_td.sql",
+    "target_table": "dws.dws_watch_epis_playback_progress_track_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_short_play_td.sql",
+    "target_table": "dws.dws_watch_short_play_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_user_short_play_new_episode_td.sql",
+    "target_table": "dws.dws_watch_user_short_play_new_episode_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "dws/dws_watch_user_watch_history_td.sql",
+    "target_table": "dws.dws_watch_user_watch_history_td",
+    "layer": "dws",
+    "source_tables": [],
+    "parse_error": null
+  },
+  {
+    "file": "test/ads_bi_scene_pay_1d.sql",
+    "target_table": "",
+    "layer": "test",
+    "source_tables": [
+      "dwm.dwm_trade_user_pay_success_1d",
+      "dwd.dwd_trade_bs_order_view"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "test/test_flow_user_reel_show_1d_mid_mod2.sql",
+    "target_table": "test.test_flow_user_reel_show_1d_mid_mod2",
+    "layer": "test",
+    "source_tables": [
+      "dwd.dwd_flow_app_event_all_view",
+      "reel_show"
+    ],
+    "parse_error": null
+  },
+  {
+    "file": "test/test_trade_user_subscribe_1d.sql",
+    "target_table": "test.test_trade_user_subscribe_1d",
+    "layer": "test",
+    "source_tables": [],
+    "parse_error": null
+  }
+]

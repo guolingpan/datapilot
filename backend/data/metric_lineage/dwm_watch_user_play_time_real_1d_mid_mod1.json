@@ -1,0 +1,196 @@
+{
+  "file": "dwm/dwm_watch_user_play_time_real_1d_mid_mod1.sql",
+  "target_table": "dwm.dwm_watch_user_play_time_real_1d_mid_mod1",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "play_time_real",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('play_time_real') AND PMOD(user_id, 2) = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('play_time_real') AND PMOD(user_id, 2) = 1 QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "play_time_real",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE GET_JSON_OBJECT(event_extra, '$.reel_id') > 0 /* 过滤掉没有剧code的数据------------- */ AND ROUND(GET_JSON_OBJECT(event_extra, '$.seconds')) > 0",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_id",
+        "server_time",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_extra",
+        "event_name"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id_mod",
+        "expression": "PMOD(user_id, 2) AS user_id_mod",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_id",
+        "expression": "a.event_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "seconds",
+        "expression": "ROUND(GET_JSON_OBJECT(event_extra, '$.seconds')) AS seconds",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.episode') AS episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.scene') AS scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.from') AS page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.lock_begin') AS lock_begin",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "play_time_real"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "9": "------------------------------",
+    "12": "表达式分区建表才支持 这种写法---",
+    "13": "要先去重",
+    "24": "数据上报时间",
+    "29": "事件id相同的数据保留当天上报的第一条 数据去重的排序",
+    "49": "过滤掉没有剧code的数据-------------"
+  },
+  "business_enrichment": {
+    "summary": "统计单日奇数用户的短剧真实播放时长，作为后续汇总的中间表。",
+    "use_case": "数据开发用于分片计算大盘或单剧的真实播放时长等指标，优化底层计算性能。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('play_time_real')",
+        "meaning": "筛选真实播放时长埋点事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "PMOD(user_id, 2) = 1",
+        "meaning": "筛选奇数用户进行数据分片"
+      },
+      {
+        "table": "play_time_real",
+        "condition": "GET_JSON_OBJECT(event_extra, '$.reel_id') > 0",
+        "meaning": "过滤未关联短剧的无效数据"
+      },
+      {
+        "table": "play_time_real",
+        "condition": "ROUND(GET_JSON_OBJECT(event_extra, '$.seconds')) > 0",
+        "meaning": "过滤播放时长为0的无效数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为事件明细",
+      "play_time_real": "清洗后的真实播放事件中间集"
+    }
+  }
+}

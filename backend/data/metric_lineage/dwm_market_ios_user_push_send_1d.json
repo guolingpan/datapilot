@@ -1,0 +1,227 @@
+{
+  "file": "dwm/dwm_market_ios_user_push_send_1d.sql",
+  "target_table": "dwm.dwm_market_ios_user_push_send_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_bs_event_record_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '2025-10-27'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_name",
+            "create_time",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, 2 AS platform, a.event_name, a.create_time, GET_JSON_OBJECT(a.event_extra, '$.content') AS content, GET_JSON_OBJECT(a.event_extra, '$.level') AS level_num, GET_JSON_OBJECT(a.event_extra, '$.push_id') AS push_id, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(a.event_extra, '$.title') AS title, GET_JSON_OBJECT(a.event_extra, '$.type') AS \"type\" FROM dwd.dwd_flow_bs_event_record_view AS a WHERE a.dt = '2025-10-27'"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_info",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "push_id",
+        "title",
+        "content",
+        "short_play_code",
+        "create_time",
+        "event_name",
+        "event_extra"
+      ],
+      "b": [
+        "country_code",
+        "create_time",
+        "device_id",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15 /* ,15,16,17,18,19 */"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, b.country_code /*    ,c.os_version,c.sys_language,c.app_language,c.country_code,c.app_version */, a.push_id, a.title, a.content, a.short_play_code)) AS md5_ke",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.country_code /* ,c.os_version,c.sys_language,c.app_languag",
+        "expression": "b.country_code /* ,c.os_version,c.sys_language,c.app_language,c.country_code,c.app_version */",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.push_id",
+        "expression": "a.push_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.title",
+        "expression": "a.title",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.content",
+        "expression": "a.content",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "push_send_cnt",
+        "expression": "COUNT(*) AS push_send_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(a.create_time) AS fst_watch_tm /*  当天首次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MAX(a.create_time) AS lst_watch_tm /* 当天末次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_bs_event_record_view",
+    "order_info",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "39": "表达式分区建表才支持 这种写法---",
+    "61": ",c.os_version,c.sys_language,c.app_language,c.country_code,c.app_version",
+    "69": ",c.os_version,c.sys_language,c.app_language,c.country_code,c.app_version",
+    "81": "当天首次推送时间",
+    "82": "当天末次推送时间",
+    "86": "left join (",
+    "87": "select",
+    "88": "user_id,",
+    "89": "any_value(os_version)   os_version,",
+    "90": "any_value(sys_language) sys_language,",
+    "91": "any_value(app_language) app_language,",
+    "92": "any_value(country_code) country_code,",
+    "93": "any_value(app_version)  app_version",
+    "94": "from dwm.`dwm_user_wide_active_1d`",
+    "95": "where dt='2025-10-27'",
+    "96": "group by 1",
+    "97": ") c on a.user_id = b.user_id",
+    "98": ",15,16,17,18,19"
+  },
+  "business_enrichment": {
+    "summary": "统计iOS用户每日推送发送次数及首末次时间，用于营销分析。",
+    "use_case": "营销运营人员使用，用于监控iOS渠道每日推送触达情况，评估并优化推送频率与策略。",
+    "metric_meanings": {
+      "push_send_cnt": "用户当日接收到的推送总次数",
+      "fst_watch_tm": "用户当日接收到首条推送的具体时间",
+      "lst_watch_tm": "用户当日接收到最后一条推送的具体时间"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwd.dwd_flow_bs_event_record_view": "提供底层用户行为事件(推送发送)明细",
+      "order_info": "提取当日推送事件明细的中间数据集",
+      "dim.dim_user_account_view": "关联获取用户国家、设备等基础维度信息"
+    }
+  }
+}

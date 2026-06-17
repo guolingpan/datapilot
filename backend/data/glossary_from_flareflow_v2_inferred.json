@@ -1,0 +1,355 @@
+{
+  "_comment": "v2: 在已提交的67条基础上，新增“同名指标表映射”自动推断条目（需人工复核）",
+  "_source": "FlareFlow指标字典.xlsx + glossary_from_flareflow.json",
+  "_stats": {
+    "base_entries": 67,
+    "inferred_entries": 0,
+    "total_entries": 67
+  },
+  "entries": [
+    {
+      "term": "订阅人数",
+      "table": "a.event_name",
+      "description": "来源sheet：内容部门；模块：剧内容；指标定义：去重统在该剧上开启会员的用户数量；计算公式：采用一刀切的逻辑，即在剧上付费均统计进该剧；取数逻辑：COUNT(DISTINCT CASE WHEN a.event_name = 'pay_success' AND JSONExtractString(a.event_extra, 'sort') = 'subscription' THEN uid END) AS subscriptioncnt,"
+    },
+    {
+      "term": "广告收入",
+      "table": "a.event_name",
+      "description": "来源sheet：内容部门；模块：剧内容；指标定义：在该剧上广告获得的收入；计算公式：采用一刀切的逻辑，即在剧上付费均统计进该剧；取数逻辑：SUM(CASE WHEN a.event_name = 'ad_impressions' THEN toFloat64OrNull(JSONExtractString(a.event_extra, 'ecpm')) ELSE 0 END) AS iaa,"
+    },
+    {
+      "term": "日新增",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V3规则计算的新增用户数，包含自然新增；取数逻辑：ads.ads_wide_user_create_v3_1d中去重用户数",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "归因新增",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V3规则计算的投放用户新增；取数逻辑：ads.ads_wide_user_create_v3_1d中 b.match_id IS NOT NULL",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "全新新增",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V2规则计算的新增用户，包含自然用户，全历史去重；取数逻辑：dim.dim_user_account_view a",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "回流用户占比",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V3规则计算的新增用户中，属于回流用户（卸载重装）的用户占比"
+    },
+    {
+      "term": "自然新增",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V3规则，没有收到归因信息的新增；取数逻辑：ads.ads_wide_user_create_v3_1d中 b.match_id IS  NULL",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "自然新增占比",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：按V3规则，新增用户占日新增用户的占比",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "DAU",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：保活日活；取数逻辑：dwm.dwm_user_wide_active_1d中event_name in ('app_start','app_launch','interactive','active','active_user')",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "登录人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：有进入应用的交互用户数量（这个是交活DAU)；取数逻辑：dwm.dwm_user_wide_active_1d中event_name in ('app_start','app_launch','interactive')"
+    },
+    {
+      "term": "parse_to_jump 人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日触发 parse_to_jump（含 reel_id）的去重用户数。；取数逻辑：当日触发 parse_to_jump（含 reel_id）的去重用户数"
+    },
+    {
+      "term": "start_to_parse 人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日触发 start_to_parse（含 reel_id）的去重用户数。；取数逻辑：当日触发 start_to_parse（含 reel_id）的去重用户数。"
+    },
+    {
+      "term": "拉剧率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：归因用户中成功拉剧的用户数量；取数逻辑：parse_to_jump 人数：parse_to_jump_user_cnt（带 reel_id）\nstart_to_parse 人数：start_to_parse_user_cnt（带 reel_id）"
+    },
+    {
+      "term": "沉浸页人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日至少一次进入沉浸页的去重用户数。；取数逻辑：,bitmap_agg(if(scene = 'immersion',a.user_id,null)) immersion_user_cnt\n    from  dwm.dwm_watch_user_reel_play_1d a"
+    },
+    {
+      "term": "剧集播放率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：每日进入剧集沉浸页的占比\n沉浸页人数/交互活跃人数；取数逻辑：immersion_user_cnt/login_user_cnt"
+    },
+    {
+      "term": "有效播放集数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日有效播放（≥5s）产生的剧集播放数量；取数逻辑：,count(distinct concat_ws('-',a.user_id,a.short_play_code,a.episode))  valid_episode_cnt\n    from  dwm.dwm_watch_user_play_time_real_1d a"
+    },
+    {
+      "term": "人均有效播放集数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：平均每个用户播放超过5秒的集数；取数逻辑：分母是login_user_cnt交互活跃人数"
+    },
+    {
+      "term": "总收入（修正）",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：端内+WEB站所有充值+订阅+广告(修正)等合计的收入\n即内购充值+订阅+广告（原始）的总和；取数逻辑：all_income_fix = all_pay + all_subscrible + all_ad_income_fix"
+    },
+    {
+      "term": "总收入",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：即内购充值+订阅+广告（原始）的总和\n广告收入没有修正的；取数逻辑：all_income = all_pay + all_subscrible + all_ad_income"
+    },
+    {
+      "term": "总消耗",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：买入新客消耗的成本求和，包括所有媒体渠道投放APP+WEB的消耗；取数逻辑：将 campaign 当日消耗均摊至归因到该 campaign 的用户后汇总。"
+    },
+    {
+      "term": "净消耗",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：同上，但使用净消耗（含税费/返点后净值）。\n总消耗中扣除渠道返点后的金额；取数逻辑：dwm_ad_advert_place_cost_1d"
+    },
+    {
+      "term": "收支比(ROI)",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：实际为ROAS (广告支出回报率)"
+    },
+    {
+      "term": "新增用户ROI",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当天D0用户在D0当日的收入/D0新增用户所支出的消耗",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "净收入",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：总收入中扣除渠道费后的金额"
+    },
+    {
+      "term": "净收支比",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：扣除渠道费与渠道返点后的ROI"
+    },
+    {
+      "term": "新增用户净ROI",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当天D0用户在D0当日的净收入/D0新增用户所支出的净消耗",
+      "sample_sql": "SELECT * FROM ads.ads_bi_core_data_info_1d WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) LIMIT 100"
+    },
+    {
+      "term": "ARPU",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：每用户平均收入，按所有收入除以交互日活来进行计算"
+    },
+    {
+      "term": "充值总收入",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：统计周期内端内所有付费收入（不包含订阅）"
+    },
+    {
+      "term": "内购充值人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日内购充值成功的去重用户数。；取数逻辑：bitmap_count(pay_user_cnt)"
+    },
+    {
+      "term": "内购充值率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：内购充值总人数/登录人数"
+    },
+    {
+      "term": "订阅总收入",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：订阅订单产生的总收入；取数逻辑：SUM(pay_amt)"
+    },
+    {
+      "term": "订阅率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：订阅总人数（不含续订）/登录人数"
+    },
+    {
+      "term": "广告总收入",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：通过广告获得的收入；取数逻辑：广告收入用ad_revenue   + dim.dim_admob_amt_fix_rate_info fix  admob比例进行修正"
+    },
+    {
+      "term": "付费人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日付费但排除续订的去重用户数。；取数逻辑：订阅/充值明细 + first_subscription 标记\n   \nfirst_subscription=1"
+    },
+    {
+      "term": "付费率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当天创建订单的用户中支付成功人数/启动人数"
+    },
+    {
+      "term": "创建订单用户数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当日创建订单的去重用户数。；取数逻辑：1.6.5版本以后（含1.6.5）的iOS版本，订单创建事件由order_create改成order_show"
+    },
+    {
+      "term": "付费转化率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：当天创建订单的用户中支付成功人数/创建订单人数order_create"
+    },
+    {
+      "term": "订单创建率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：创建订单的人数（包含充值和订阅）/启动人数"
+    },
+    {
+      "term": "订单创建失败率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：创建失败人数（包含充值和订阅）/创建订单的人数；取数逻辑：order_create_fail_user_cnt 的埋点取自 order_create_fail"
+    },
+    {
+      "term": "订单创建取消率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：创建取消人数（包含充值和订阅）/创建订单的人数；取数逻辑：order_create_cancel_user_cnt的埋点取自 order_create_cancel"
+    },
+    {
+      "term": "人均会话数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：平均开始会话的次数；取数逻辑：会话数取自dwm.dwm_user_session_app_usage_duration_1d"
+    },
+    {
+      "term": "人均会话时长",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：人均会话的时长（排除异常值）"
+    },
+    {
+      "term": "平均每次会话时长",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：平均每次会话的时长（排除异常值）"
+    },
+    {
+      "term": "push发送人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：有展示Push的人数（目前只支持统计安卓的）；取数逻辑：埋点取自push_send"
+    },
+    {
+      "term": "Push覆盖率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：能够展示Push的人数占比"
+    },
+    {
+      "term": "人均Push次数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：每位用户展示Push的次数"
+    },
+    {
+      "term": "Push频次",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：有展示Push的用户，人均展示Push的次数"
+    },
+    {
+      "term": "Push次数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：Push展示次数"
+    },
+    {
+      "term": "Push人数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：有展示Push的人数"
+    },
+    {
+      "term": "Push点击率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：PUSH的点击与展示比；取数逻辑：push_click_cnt 取自push_open"
+    },
+    {
+      "term": "DAV",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：广告场景数用户数；取数逻辑：取自埋点ad_real_impressions  这个是根据人数来"
+    },
+    {
+      "term": "广告渗透率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：展示广告的人数占交互日活的占比"
+    },
+    {
+      "term": "人均广告场景数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：每个登录人数的场景数；取数逻辑：取自埋点ad_real_impressions。这个是根据次数来"
+    },
+    {
+      "term": "人均广告展示",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：广告的人均展示数"
+    },
+    {
+      "term": "总场景展示率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：所有广告场景展示广告的能力，广告展示数/广告场景数"
+    },
+    {
+      "term": "开屏人均场景数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：开屏广告人均的场景数，开屏场景数/登录人数"
+    },
+    {
+      "term": "开屏展示率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：开屏广告场景展示广告的能力，开屏广告展示数/开屏广告场景数"
+    },
+    {
+      "term": "开屏人均展示",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：开屏广告人均的展示数量，开屏展示数/登录人数"
+    },
+    {
+      "term": "原生人均场景数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：原生广告人均的场景数，原生场景数/登录人数"
+    },
+    {
+      "term": "原生展示率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：原生广告场景展示广告的能力，原生广告展示数/原生广告场景数"
+    },
+    {
+      "term": "原生人均展示",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：原生广告人均的展示数量，原生展示数/登录人数"
+    },
+    {
+      "term": "激励人均场景数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：激励广告人均的场景数，激励场景数/登录人数"
+    },
+    {
+      "term": "激励展示率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：激励广告场景展示广告的能力，激励广告展示数/激励广告场景数"
+    },
+    {
+      "term": "激励人均展示数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：激励广告人均的展示数量，激励展示数/登录人数"
+    },
+    {
+      "term": "插页人均场景数",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：插页广告人均的场景数，插页场景数/登录人数"
+    },
+    {
+      "term": "插页展示率",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：插页广告场景展示广告的能力，插页广告展示数/插页广告场景数"
+    },
+    {
+      "term": "插页人均展示",
+      "table": "ads.ads_bi_core_data_info_1d",
+      "description": "来源sheet：FF后台_数据指标口径_产品数据；应用场景/板块：产品数据；模块：核心数据；指标定义：插页广告人均的展示数量，插页展示数/登录人数"
+    }
+  ],
+  "_inferred_entries": []
+}

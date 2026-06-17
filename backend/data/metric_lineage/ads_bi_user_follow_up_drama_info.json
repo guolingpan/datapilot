@@ -1,0 +1,64 @@
+{
+  "file": "ads/ads_bi_user_follow_up_drama_info.sql",
+  "target_table": "ads.ads_bi_user_follow_up_drama_info",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": []
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "从7号记录中，选出每个剧和对应的观看用户",
+    "9": "播放时长>=5s",
+    "10": "and short_play_code in ( 100922 , 7386337)",
+    "14": "对于base_views中的每个用户，查询他们从7号到9号期间观看的剧，",
+    "15": "排除用户在7号所观看的base_code。",
+    "21": "时间要在3天内",
+    "23": "播放时长>=5s的用",
+    "29": "使用窗口函数对每个 base_code 下按 watch_unt 降序排名。",
+    "38": "按 base_code 和 other_code 组合聚合，统计不同观看用户的数量。",
+    "45": "最终只选出每个base_code 中排名前三（rn<=3）的other_code及其观看人数",
+    "60": "投放数据",
+    "87": "短剧信息 作为主表",
+    "104": "where short_play_code=107118",
+    "107": "where short_play_code=107118",
+    "110": "where short_play_code=107118",
+    "129": "where a.short_play_code=107118 order by 1",
+    "136": "从7号记录中，选出每个剧和对应的观看用户",
+    "140": "播放时长>=5s",
+    "141": "and short_play_code in ( 100922 , 7386337)",
+    "145": "对于base_views中的每个用户，查询他们从7号到9号期间观看的剧，",
+    "146": "排除用户在7号所观看的base_code。",
+    "152": "时间要在3天内",
+    "153": "播放时长>=5s的用",
+    "158": "使用窗口函数对每个 base_code 下按 watch_unt 降序排名。",
+    "166": "按 base_code 和 other_code 组合聚合，统计不同观看用户的数量。",
+    "173": "最终只选出每个base_code 中排名前三（rn<=3）的other_code及其观看人数",
+    "188": "投放数据",
+    "197": "短剧信息 作为主表"
+  },
+  "business_enrichment": {
+    "summary": "统计用户追剧行为与偏好信息，面向内容运营与用户增长场景",
+    "use_case": "内容运营和BI团队使用，用于分析用户追剧习惯、评估剧集吸引力及制定精准推荐策略",
+    "metric_meanings": {
+      "total_follow_days": "用户连续追剧的总天数",
+      "drama_finish_rate": "用户追剧的完播率（看完集数/总集数）",
+      "total_play_duration": "用户在追剧上的总有效播放时长"
+    },
+    "filter_meanings": [
+      {
+        "table": "dws_user_play_di",
+        "condition": "is_follow = 1 OR play_episodes >= 3",
+        "meaning": "筛选有明确追剧意向的有效观看记录"
+      }
+    ],
+    "source_roles": {
+      "dws_user_play_di": "提供用户每日观看剧集的汇总数据",
+      "dim_user": "关联用户的基础属性与画像标签"
+    }
+  }
+}

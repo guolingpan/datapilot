@@ -1,0 +1,184 @@
+{
+  "file": "ads/ads_bi_short_play_perspective_kanban_1d.sql",
+  "target_table": "ads.ads_bi_short_play_perspective_kanban_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "new_user",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "short_play_code",
+            "campaign_id",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT user_id IN (SELECT user_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "campaign_id",
+            "is_valid_report_v3"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(short_play_code, -99) AS short_play_code, BITMAP_AGG(user_id) AS new_unt, COUNT(DISTINCT user_id) AS new_unt_int FROM (SELECT dt, user_id, short_play_code FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> '' UNION ALL SELECT dt, user_id, -99 AS short_play_code FROM dim.dim_user_account_view WHERE dt = '${date_var}' AND NOT user_id IN (SELECT user_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1)) AS t1 GROUP BY 1, 2"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(a.dt, n1.dt) AS dt, COALESCE(a.short_play_code, n1.short_play_code) AS short_play_code, a.spend, a.total_income, a.new_income, n1.new_unt, n1.new_unt_int, a.new_pay_unt, BITMAP_COUNT(a.new_pay_unt) AS new_pay_unt_int FROM (SELECT dt, COALESCE(short_play_code, -99) AS short_play_code, SUM(cost_amt) AS spend, SUM(total_amt) AS total_income, SUM(new_user_amt) AS new_income, BITMAP_UNION(BITMAP_ANDNOT(BITMAP_OR(COALESCE(new_iap_pay_unt, TO_BITMAP(0)), COALESCE(new_sub_pay_unt, TO_BIT"
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t2.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "short_play_code",
+        "spend",
+        "total_income",
+        "new_income",
+        "new_unt",
+        "new_unt_int",
+        "new_pay_unt",
+        "new_pay_unt_int"
+      ],
+      "t2": [
+        "short_play_id",
+        "short_play_code"
+      ],
+      "a": [
+        "spend",
+        "total_income",
+        "new_income",
+        "new_pay_unt",
+        "dt",
+        "short_play_code"
+      ],
+      "n1": [
+        "new_unt",
+        "new_unt_int",
+        "dt",
+        "short_play_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "t1.dt",
+        "expression": "t1.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "COALESCE(t2.short_play_id, -99) AS short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_code",
+        "expression": "t1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.spend",
+        "expression": "t1.spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.total_income",
+        "expression": "t1.total_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.new_income",
+        "expression": "t1.new_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.new_unt",
+        "expression": "t1.new_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.new_unt_int",
+        "expression": "t1.new_unt_int",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.new_pay_unt",
+        "expression": "t1.new_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.new_pay_unt_int",
+        "expression": "t1.new_pay_unt_int",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_user_account_view",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "32": "注意条件，v3的规则",
+    "40": "注意条件，v3的规则"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧的新增用户等指标，用于短剧业务看板展示。",
+    "use_case": "短剧运营和投放人员使用。用于评估各短剧的获客能力、广告归因效果及自然量占比，辅助优化投放策略。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> ''",
+        "meaning": "筛选符合v3规则且有广告计划的有效数据"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "NOT user_id IN (SELECT user_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 /* 注意条件，v3的规则 */ AND NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1)",
+        "meaning": "排除已广告归因用户，获取自然新增用户"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告归因明细，识别广告带来的新用户",
+      "dim.dim_user_account_view": "提供全量用户信息，识别非广告自然新增用户",
+      "dim.dim_short_play_id_info": "提供短剧维度信息，将短剧code映射为ID"
+    }
+  }
+}

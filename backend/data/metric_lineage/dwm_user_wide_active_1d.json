@@ -1,0 +1,189 @@
+{
+  "file": "dwm/dwm_user_wide_active_1d.sql",
+  "target_table": "dwm.dwm_user_wide_active_1d",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.event_name, b.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.model, a.level_num, a.level_type, a.ab_test_id, a.page_from, b.create_time AS reg_tm /* 用户注册时间 */, DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days /* 活跃时间与注册时间差  */, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id AS fst_unlock_sp_id, COUNT(1) AS active_cnt, MIN(a.server_time) AS fst_tm, MAX(a.s"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "event_name",
+        "platform",
+        "os_version",
+        "sys_language",
+        "country_code",
+        "app_language",
+        "app_version",
+        "model",
+        "level_num",
+        "level_type",
+        "ab_test_id",
+        "page_from",
+        "server_time",
+        "user_id"
+      ],
+      "b": [
+        "user_id",
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', event_name, user_id, platform, os_version, sys_language, country_code, app_language, app_version, model, level_num, level_type, ab_test_id, page_from)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "event_name",
+        "expression": "event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "model",
+        "expression": "model",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_cnt",
+        "expression": "active_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "8": "表达式分区建表才支持 这种写法---",
+    "33": "用户注册时间",
+    "34": "活跃时间与注册时间差",
+    "45": "关联账户表---"
+  },
+  "business_enrichment": {
+    "summary": "统计用户单日维度的活跃行为汇总宽表，面向日常活跃度与用户画像分析场景",
+    "use_case": "运营和产品团队用于分析单日活跃用户的行为特征与活跃深度，辅助制定用户促活及分层运营策略",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

@@ -1,0 +1,997 @@
+{
+  "file": "ads/ads_bi_short_play_content_1d.sql",
+  "target_table": "ads.ads_bi_short_play_content_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a1)",
+        "alias": "a1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t1.short_play_code, CASE short_play_type WHEN 1 THEN '自制剧' WHEN 2 THEN '解说剧' WHEN 3 THEN '翻译剧' WHEN 4 THEN '字幕剧' WHEN 5 THEN '版权剧' WHEN 6 THEN '测试剧' WHEN 7 THEN 'AI翻译剧' WHEN 8 THEN '自制字幕翻译剧' WHEN 9 THEN '自制配音翻译剧' WHEN 11 THEN 'AI-配音漫' WHEN 12 THEN 'AI-字幕漫' ELSE '' END AS short_play_type /* 短剧类型 */, t1.short_play_name /* 短剧名称 */, t1.short_play_name_alias /* 短剧别名 */, t1.origin_release_time /* 初始上架时间 */, t1.short_play_business /* 商务 */, t1.short_play_screenwriter /* 编剧 */, t1.short_play_chie"
+      },
+      {
+        "table": "(subquery:a2)",
+        "alias": "a2",
+        "join_type": "LEFT",
+        "on_condition": "a1.short_play_code = a2.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, BITMAP_AGG(CASE WHEN event_name = 'like_click' THEN a.user_id ELSE NULL END) AS like_unt FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND event_name = 'like_click' GROUP BY 1"
+      }
+    ],
+    "fields_used": {
+      "a1": [
+        "short_play_code",
+        "short_play_type",
+        "short_play_name",
+        "short_play_name_alias",
+        "app_language",
+        "language_name",
+        "short_play_business",
+        "short_play_screenwriter",
+        "short_play_chief_editor_of",
+        "short_play_chief_editor_of_z",
+        "short_play_content_team",
+        "total_episodes",
+        "origin_release_time"
+      ],
+      "a2": [
+        "short_play_code"
+      ],
+      "t1": [
+        "short_play_code",
+        "short_play_name",
+        "short_play_name_alias",
+        "origin_release_time",
+        "short_play_business",
+        "short_play_screenwriter",
+        "short_play_chief_editor_of",
+        "short_play_chief_editor_of_z",
+        "short_play_content_team",
+        "total_episodes"
+      ],
+      "t2": [
+        "app_language",
+        "episode",
+        "cost_amt",
+        "short_play_code"
+      ],
+      "a": [
+        "event_extra",
+        "episode",
+        "user_id",
+        "dt",
+        "app_language",
+        "short_play_code"
+      ],
+      "b": [
+        "app_language",
+        "short_play_code"
+      ],
+      "w1": [
+        "app_language",
+        "short_play_code",
+        "episode",
+        "user_id"
+      ],
+      "w2": [
+        "short_play_code",
+        "total_episodes"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "MD5(CONCAT_WS('-', a1.short_play_code, a1.short_play_type, a",
+        "expression": "MD5(CONCAT_WS('-', a1.short_play_code, a1.short_play_type, a1.short_play_name, a1.short_play_name_alias, a1.app_language, a1.language_name, a1.short_play_business, a1.short_play_screenwriter, a1.short",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_code",
+        "expression": "a1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_type",
+        "expression": "a1.short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_name",
+        "expression": "a1.short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_name_alias",
+        "expression": "a1.short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.app_language",
+        "expression": "a1.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.language_name",
+        "expression": "a1.language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_business",
+        "expression": "a1.short_play_business",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_screenwriter",
+        "expression": "a1.short_play_screenwriter",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_chief_editor_of",
+        "expression": "a1.short_play_chief_editor_of",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_chief_editor_of_z",
+        "expression": "a1.short_play_chief_editor_of_z",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.short_play_content_team",
+        "expression": "a1.short_play_content_team",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.total_episodes",
+        "expression": "a1.total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "a1.origin_release_time",
+        "expression": "a1.origin_release_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "cost_amt",
+        "expression": "MAX(cost_amt) AS cost_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode1",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 1 THEN watch_unt ELSE NULL END) AS episode1",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode2",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 2 THEN watch_unt ELSE NULL END) AS episode2",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode3",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 3 THEN watch_unt ELSE NULL END) AS episode3",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode4",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 4 THEN watch_unt ELSE NULL END) AS episode4",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode5",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 5 THEN watch_unt ELSE NULL END) AS episode5",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode6",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 6 THEN watch_unt ELSE NULL END) AS episode6",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode7",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 7 THEN watch_unt ELSE NULL END) AS episode7",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode8",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 8 THEN watch_unt ELSE NULL END) AS episode8",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode9",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 9 THEN watch_unt ELSE NULL END) AS episode9",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode10",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 10 THEN watch_unt ELSE NULL END) AS episode10",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode11",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 11 THEN watch_unt ELSE NULL END) AS episode11",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode12",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 12 THEN watch_unt ELSE NULL END) AS episode12",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode13",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 13 THEN watch_unt ELSE NULL END) AS episode13",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode14",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 14 THEN watch_unt ELSE NULL END) AS episode14",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode15",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 15 THEN watch_unt ELSE NULL END) AS episode15",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode16",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 16 THEN watch_unt ELSE NULL END) AS episode16",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode17",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 17 THEN watch_unt ELSE NULL END) AS episode17",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode18",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 18 THEN watch_unt ELSE NULL END) AS episode18",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode19",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 19 THEN watch_unt ELSE NULL END) AS episode19",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode20",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 20 THEN watch_unt ELSE NULL END) AS episode20",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode21",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 21 THEN watch_unt ELSE NULL END) AS episode21",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode22",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 22 THEN watch_unt ELSE NULL END) AS episode22",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode23",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 23 THEN watch_unt ELSE NULL END) AS episode23",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode24",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 24 THEN watch_unt ELSE NULL END) AS episode24",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode25",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 25 THEN watch_unt ELSE NULL END) AS episode25",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode26",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 26 THEN watch_unt ELSE NULL END) AS episode26",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode27",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 27 THEN watch_unt ELSE NULL END) AS episode27",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode28",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 28 THEN watch_unt ELSE NULL END) AS episode28",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode29",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 29 THEN watch_unt ELSE NULL END) AS episode29",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode30",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 30 THEN watch_unt ELSE NULL END) AS episode30",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode31",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 31 THEN watch_unt ELSE NULL END) AS episode31",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode32",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 32 THEN watch_unt ELSE NULL END) AS episode32",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode33",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 33 THEN watch_unt ELSE NULL END) AS episode33",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode34",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 34 THEN watch_unt ELSE NULL END) AS episode34",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode35",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 35 THEN watch_unt ELSE NULL END) AS episode35",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode36",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 36 THEN watch_unt ELSE NULL END) AS episode36",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode37",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 37 THEN watch_unt ELSE NULL END) AS episode37",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode38",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 38 THEN watch_unt ELSE NULL END) AS episode38",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode39",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 39 THEN watch_unt ELSE NULL END) AS episode39",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode40",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 40 THEN watch_unt ELSE NULL END) AS episode40",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode41",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 41 THEN watch_unt ELSE NULL END) AS episode41",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode42",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 42 THEN watch_unt ELSE NULL END) AS episode42",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode43",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 43 THEN watch_unt ELSE NULL END) AS episode43",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode44",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 44 THEN watch_unt ELSE NULL END) AS episode44",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode45",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 45 THEN watch_unt ELSE NULL END) AS episode45",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode46",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 46 THEN watch_unt ELSE NULL END) AS episode46",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode47",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 47 THEN watch_unt ELSE NULL END) AS episode47",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode48",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 48 THEN watch_unt ELSE NULL END) AS episode48",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode49",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 49 THEN watch_unt ELSE NULL END) AS episode49",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode50",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 50 THEN watch_unt ELSE NULL END) AS episode50",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode51",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 51 THEN watch_unt ELSE NULL END) AS episode51",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode52",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 52 THEN watch_unt ELSE NULL END) AS episode52",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode53",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 53 THEN watch_unt ELSE NULL END) AS episode53",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode54",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 54 THEN watch_unt ELSE NULL END) AS episode54",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode55",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 55 THEN watch_unt ELSE NULL END) AS episode55",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode56",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 56 THEN watch_unt ELSE NULL END) AS episode56",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode57",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 57 THEN watch_unt ELSE NULL END) AS episode57",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode58",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 58 THEN watch_unt ELSE NULL END) AS episode58",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode59",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 59 THEN watch_unt ELSE NULL END) AS episode59",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode60",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 60 THEN watch_unt ELSE NULL END) AS episode60",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode61",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 61 THEN watch_unt ELSE NULL END) AS episode61",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode62",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 62 THEN watch_unt ELSE NULL END) AS episode62",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode63",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 63 THEN watch_unt ELSE NULL END) AS episode63",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode64",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 64 THEN watch_unt ELSE NULL END) AS episode64",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode65",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 65 THEN watch_unt ELSE NULL END) AS episode65",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode66",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 66 THEN watch_unt ELSE NULL END) AS episode66",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode67",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 67 THEN watch_unt ELSE NULL END) AS episode67",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode68",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 68 THEN watch_unt ELSE NULL END) AS episode68",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode69",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 69 THEN watch_unt ELSE NULL END) AS episode69",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode70",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 70 THEN watch_unt ELSE NULL END) AS episode70",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode71",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 71 THEN watch_unt ELSE NULL END) AS episode71",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode72",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 72 THEN watch_unt ELSE NULL END) AS episode72",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode73",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 73 THEN watch_unt ELSE NULL END) AS episode73",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode74",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 74 THEN watch_unt ELSE NULL END) AS episode74",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode75",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 75 THEN watch_unt ELSE NULL END) AS episode75",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode76",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 76 THEN watch_unt ELSE NULL END) AS episode76",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode77",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 77 THEN watch_unt ELSE NULL END) AS episode77",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode78",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 78 THEN watch_unt ELSE NULL END) AS episode78",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode79",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 79 THEN watch_unt ELSE NULL END) AS episode79",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode80",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 80 THEN watch_unt ELSE NULL END) AS episode80",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode81",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 81 THEN watch_unt ELSE NULL END) AS episode81",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode82",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 82 THEN watch_unt ELSE NULL END) AS episode82",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode83",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 83 THEN watch_unt ELSE NULL END) AS episode83",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode84",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 84 THEN watch_unt ELSE NULL END) AS episode84",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode85",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 85 THEN watch_unt ELSE NULL END) AS episode85",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode86",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 86 THEN watch_unt ELSE NULL END) AS episode86",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode87",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 87 THEN watch_unt ELSE NULL END) AS episode87",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode88",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 88 THEN watch_unt ELSE NULL END) AS episode88",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode89",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 89 THEN watch_unt ELSE NULL END) AS episode89",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode90",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 90 THEN watch_unt ELSE NULL END) AS episode90",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode91",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 91 THEN watch_unt ELSE NULL END) AS episode91",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode92",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 92 THEN watch_unt ELSE NULL END) AS episode92",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode93",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 93 THEN watch_unt ELSE NULL END) AS episode93",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode94",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 94 THEN watch_unt ELSE NULL END) AS episode94",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode95",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 95 THEN watch_unt ELSE NULL END) AS episode95",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode96",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 96 THEN watch_unt ELSE NULL END) AS episode96",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode97",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 97 THEN watch_unt ELSE NULL END) AS episode97",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode98",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 98 THEN watch_unt ELSE NULL END) AS episode98",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode99",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 99 THEN watch_unt ELSE NULL END) AS episode99",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode100",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 100 THEN watch_unt ELSE NULL END) AS episode100",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode101",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 101 THEN watch_unt ELSE NULL END) AS episode101",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode102",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 102 THEN watch_unt ELSE NULL END) AS episode102",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode103",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 103 THEN watch_unt ELSE NULL END) AS episode103",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode104",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 104 THEN watch_unt ELSE NULL END) AS episode104",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode105",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 105 THEN watch_unt ELSE NULL END) AS episode105",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode106",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 106 THEN watch_unt ELSE NULL END) AS episode106",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode107",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 107 THEN watch_unt ELSE NULL END) AS episode107",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode108",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 108 THEN watch_unt ELSE NULL END) AS episode108",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode109",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 109 THEN watch_unt ELSE NULL END) AS episode109",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode110",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 110 THEN watch_unt ELSE NULL END) AS episode110",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode111",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 111 THEN watch_unt ELSE NULL END) AS episode111",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode112",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 112 THEN watch_unt ELSE NULL END) AS episode112",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode113",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 113 THEN watch_unt ELSE NULL END) AS episode113",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode114",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 114 THEN watch_unt ELSE NULL END) AS episode114",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode115",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 115 THEN watch_unt ELSE NULL END) AS episode115",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode116",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 116 THEN watch_unt ELSE NULL END) AS episode116",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode117",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 117 THEN watch_unt ELSE NULL END) AS episode117",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode118",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 118 THEN watch_unt ELSE NULL END) AS episode118",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode119",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 119 THEN watch_unt ELSE NULL END) AS episode119",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode120",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 120 THEN watch_unt ELSE NULL END) AS episode120",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode121",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 121 THEN watch_unt ELSE NULL END) AS episode121",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode122",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 122 THEN watch_unt ELSE NULL END) AS episode122",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode123",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 123 THEN watch_unt ELSE NULL END) AS episode123",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode124",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 124 THEN watch_unt ELSE NULL END) AS episode124",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode125",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 125 THEN watch_unt ELSE NULL END) AS episode125",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode126",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 126 THEN watch_unt ELSE NULL END) AS episode126",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode127",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 127 THEN watch_unt ELSE NULL END) AS episode127",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode128",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 128 THEN watch_unt ELSE NULL END) AS episode128",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode129",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 129 THEN watch_unt ELSE NULL END) AS episode129",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode130",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 130 THEN watch_unt ELSE NULL END) AS episode130",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode131",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 131 THEN watch_unt ELSE NULL END) AS episode131",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode132",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 132 THEN watch_unt ELSE NULL END) AS episode132",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode133",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 133 THEN watch_unt ELSE NULL END) AS episode133",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode134",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 134 THEN watch_unt ELSE NULL END) AS episode134",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode135",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 135 THEN watch_unt ELSE NULL END) AS episode135",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode136",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 136 THEN watch_unt ELSE NULL END) AS episode136",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode137",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 137 THEN watch_unt ELSE NULL END) AS episode137",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode138",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 138 THEN watch_unt ELSE NULL END) AS episode138",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode139",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 139 THEN watch_unt ELSE NULL END) AS episode139",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode140",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 140 THEN watch_unt ELSE NULL END) AS episode140",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode141",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 141 THEN watch_unt ELSE NULL END) AS episode141",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode142",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 142 THEN watch_unt ELSE NULL END) AS episode142",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode143",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 143 THEN watch_unt ELSE NULL END) AS episode143",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode144",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 144 THEN watch_unt ELSE NULL END) AS episode144",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode145",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 145 THEN watch_unt ELSE NULL END) AS episode145",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode146",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 146 THEN watch_unt ELSE NULL END) AS episode146",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode147",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 147 THEN watch_unt ELSE NULL END) AS episode147",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode148",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 148 THEN watch_unt ELSE NULL END) AS episode148",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode149",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 149 THEN watch_unt ELSE NULL END) AS episode149",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode150",
+        "expression": "BITMAP_UNION(CASE WHEN episode = 150 THEN watch_unt ELSE NULL END) AS episode150",
+        "is_aggregate": true
+      },
+      {
+        "name": "gt150",
+        "expression": "BITMAP_UNION(CASE WHEN episode > 150 THEN watch_unt ELSE NULL END) AS gt150",
+        "is_aggregate": true
+      },
+      {
+        "name": "like_unt",
+        "expression": "BITMAP_UNION(like_unt) AS like_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_time",
+        "expression": "NOW() AS etl_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "205": "短剧类型",
+    "206": "短剧名称",
+    "207": "短剧别名",
+    "208": "初始上架时间",
+    "209": "商务",
+    "210": "编剧",
+    "211": "主编",
+    "212": "总编",
+    "213": "内容团队",
+    "214": "总集数",
+    "215": "App语言",
+    "216": "剧集",
+    "217": "语言",
+    "218": "消耗",
+    "219": "播放用户数"
+  },
+  "business_enrichment": {
+    "summary": "短剧内容每日表现报表，用于分析各集观看留存及成本情况。",
+    "use_case": "短剧运营和投放人员使用，用于评估短剧单集吸引力、用户留存漏斗及投放成本效益，指导内容优化。",
+    "metric_meanings": {
+      "cost_amt": "当日该短剧的最大消耗金额或成本",
+      "episode1": "第1集观看用户数（精确去重）",
+      "episode2": "第2集观看用户数（精确去重）",
+      "episode3": "第3集观看用户数（精确去重）",
+      "episode4": "第4集观看用户数（精确去重）",
+      "episode5": "第5集观看用户数（精确去重）",
+      "episode6": "第6集观看用户数（精确去重）",
+      "episode7": "第7集观看用户数（精确去重）",
+      "episode8": "第8集观看用户数（精确去重）",
+      "episode9": "第9集观看用户数（精确去重）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.dt = '${date_var}' AND event_name = 'like_click'",
+        "meaning": "筛选用户的点赞行为事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App内用户行为明细数据"
+    }
+  }
+}

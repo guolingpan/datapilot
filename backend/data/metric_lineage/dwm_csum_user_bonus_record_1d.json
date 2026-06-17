@@ -1,0 +1,206 @@
+{
+  "file": "dwm/dwm_csum_user_bonus_record_1d.sql",
+  "target_table": "dwm.dwm_csum_user_bonus_record_1d",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.user_id, b.platform, a.country_code, a.language_code, a.source, business_id AS drama_id, c.short_play_id, c.short_play_code, a.is_add, a.del_flag, a.expiry_handle, a.version, b.create_time AS reg_tm, DATEDIFF(a.create_time, b.create_time, DAY) AS reg_days, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id AS fst_unlock_sp_id, COUNT(order_no) AS record_cnt, SUM(CASE WHEN gold_type = 1 THEN a.bonus ELSE 0 END) AS coin_amt, COUNT("
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "country_code",
+        "language_code",
+        "source",
+        "is_add",
+        "del_flag",
+        "expiry_handle",
+        "version",
+        "create_time",
+        "business_id",
+        "bonus"
+      ],
+      "b": [
+        "platform",
+        "create_time",
+        "device_id",
+        "country_code",
+        "short_play_id",
+        "user_id"
+      ],
+      "c": [
+        "short_play_id",
+        "short_play_code",
+        "drama_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, country_code, language_code, source, drama_id, short_play_id, short_play_code, is_add, del_flag, expiry_handle, version, reg_tm, reg_days, reg_device_id, reg_country_code,",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "source",
+        "expression": "source",
+        "is_aggregate": false
+      },
+      {
+        "name": "drama_id",
+        "expression": "drama_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_add",
+        "expression": "is_add",
+        "is_aggregate": false
+      },
+      {
+        "name": "del_flag",
+        "expression": "del_flag",
+        "is_aggregate": false
+      },
+      {
+        "name": "expiry_handle",
+        "expression": "expiry_handle",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "record_cnt",
+        "expression": "record_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "coin_amt",
+        "expression": "coin_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "coin_cnt",
+        "expression": "coin_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "boin_amt",
+        "expression": "boin_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "boin_cnt",
+        "expression": "boin_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计用户每日积分或红包的发放与消耗汇总，用于福利分析。",
+    "use_case": "运营和财务人员使用，用于追踪每日用户奖励成本，评估营销活动效果及辅助财务对账。",
+    "metric_meanings": {
+      "bonus_amount_1d": "用户当日获取或消耗的总奖励金额或积分",
+      "bonus_cnt_1d": "用户当日发生奖励变动的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_csum_user_bonus_record_di",
+        "condition": "record_status = 1",
+        "meaning": "仅统计状态为有效的奖励记录"
+      }
+    ],
+    "source_roles": {
+      "dwd_csum_user_bonus_record_di": "提供用户每日奖励变动的明细数据"
+    }
+  }
+}

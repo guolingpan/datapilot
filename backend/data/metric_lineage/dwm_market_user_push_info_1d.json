@@ -1,0 +1,269 @@
+{
+  "file": "dwm/dwm_market_user_push_info_1d.sql",
+  "target_table": "dwm.dwm_market_user_push_info_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND (a.event_name IN ('push_send', 'push_open') AND a.platform = 1 OR a.event_name IN ('push_open') AND a.platform = 2)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "event_name",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_name, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version /* get_json_object(a.event_extra,'$.push_id')          as  push_id, */ /* get_json_object(a.event_extra,'$.title')              as  title, */ /* get_json_object(a.event_extra,'$.content')            as  content, */ /* get_json_object(a.event_extra,'$.reel_id')            as  short_play_code */, COUNT(*) AS push_cnt, MIN(a.server_time) AS fst_watch_tm, MAX(a.server_time) AS lst_watch_tm FROM (SELECT a.dt, a.platform, a.event_name, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND (a.event_name IN ('push_"
+    },
+    {
+      "cte_name": "ios_push_send",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_bs_event_record_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_name",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_name, 2 AS platform, NULL AS os_version, NULL AS sys_language, NULL AS app_language, NULL AS country_code, NULL AS app_version /* ,get_json_object(a.event_extra,'$.push_id')            as  push_id */ /* ,get_json_object(a.event_extra,'$.title')              as  title */ /* ,get_json_object(a.event_extra,'$.content')            as  content */ /* ,get_json_object(a.event_extra,'$.reel_id')            as  short_play_code */, COUNT(*) AS push_cnt, MIN(a.create_time) AS fst_watch_tm, MAX(a.create_time) AS lst_watch_tm FROM dwd.dwd_flow_bs_event_record_view AS a WHERE a.dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT * FROM order_info UNION ALL SELECT * FROM ios_push_send"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "app_version",
+        "country_code",
+        "event_name",
+        "server_time",
+        "create_time",
+        "event_id",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, COALESCE(a.country_code, b.country_code), a.app_language, a.app_version /* ,a.`push_id`,a.title,a.content,a.short_play_code */))",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, b.country_code) AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version /* ,a.push_id */ /* ,a.title */ /* ,a.content ",
+        "expression": "a.app_version /* ,a.push_id */ /* ,a.title */ /* ,a.content */ /* ,a.short_play_code */",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "push_send_cnt",
+        "expression": "SUM(CASE WHEN event_name = 'push_send' THEN push_cnt ELSE 0 END) AS push_send_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "push_open_cnt",
+        "expression": "SUM(CASE WHEN event_name = 'push_open' THEN push_cnt ELSE 0 END) AS push_open_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(fst_watch_tm) AS fst_watch_tm /*  当天首次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MAX(lst_watch_tm) AS lst_watch_tm /* 当天末次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dwd.dwd_flow_bs_event_record_view",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "44": "表达式分区建表才支持 这种写法---",
+    "51": "get_json_object(a.event_extra,'$.push_id')          as  push_id,",
+    "52": "get_json_object(a.event_extra,'$.title')              as  title,",
+    "53": "get_json_object(a.event_extra,'$.content')            as  content,",
+    "54": "get_json_object(a.event_extra,'$.reel_id')            as  short_play_code",
+    "71": "数据上报时间",
+    "75": "事件id相同的数据保留当天上报的最后一条 数据去重的排序",
+    "93": ",get_json_object(a.event_extra,'$.push_id')            as  push_id",
+    "94": ",get_json_object(a.event_extra,'$.title')              as  title",
+    "95": ",get_json_object(a.event_extra,'$.content')            as  content",
+    "96": ",get_json_object(a.event_extra,'$.reel_id')            as  short_play_code",
+    "120": ",a.`push_id`,a.title,a.content,a.short_play_code",
+    "123": ",a.push_id",
+    "124": ",a.title",
+    "125": ",a.content",
+    "126": ",a.short_play_code",
+    "135": "当天首次推送时间",
+    "136": "当天末次推送时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户推送发送与打开情况，用于评估推送触达效果。",
+    "use_case": "运营团队使用，用于监控每日推送发送量与打开情况，评估推送转化效果，优化推送策略以提升用户活跃度。",
+    "metric_meanings": {
+      "push_send_cnt": "当日该用户成功发送的推送消息总次数",
+      "push_open_cnt": "当日该用户点击打开推送消息的总次数",
+      "fst_watch_tm": "当日该用户首次收到或打开推送的时间",
+      "lst_watch_tm": "当日该用户最后一次收到或打开推送的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('push_send', 'push_open') AND a.platform = 1 OR a.event_name IN ('push_open') AND a.platform = 2",
+        "meaning": "筛选特定平台的推送发送与打开事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端推送发送与打开的明细事件",
+      "dwd.dwd_flow_bs_event_record_view": "提供服务端推送发送明细记录",
+      "dim.dim_user_account_view": "提供用户基础属性维度信息用于关联分析"
+    }
+  }
+}

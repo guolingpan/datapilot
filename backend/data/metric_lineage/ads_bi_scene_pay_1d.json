@@ -1,0 +1,98 @@
+{
+  "file": "test/ads_bi_scene_pay_1d.sql",
+  "target_table": "",
+  "layer": "test",
+  "ctes": [
+    {
+      "cte_name": "pay_info",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE b.order_no IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "scene",
+            "order_no",
+            "user_id",
+            "platform",
+            "dt",
+            "dollar"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '2025-09-14'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "platform",
+            "order_no",
+            "dollar",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.*, b.scene FROM (SELECT user_id, platform /* ,country_code */, REPLACE(order_no, '-refund', '') AS order_no, SUM(dollar) AS pay_amt FROM dwd.dwd_trade_bs_order_view WHERE dt = '2025-09-14' GROUP BY 1, 2) AS a LEFT JOIN dwm.dwm_trade_user_pay_success_1d AS b ON a.order_no = b.order_no AND a.dt = b.dt WHERE b.order_no IS NULL LIMIT 10"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE b.order_no IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, platform /* ,country_code */, REPLACE(order_no, '-refund', '') AS order_no, SUM(dollar) AS pay_amt FROM dwd.dwd_trade_bs_order_view WHERE dt = '2025-09-14' GROUP BY 1, 2"
+      },
+      {
+        "table": "dwm.dwm_trade_user_pay_success_1d",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.order_no = b.order_no AND a.dt = b.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "*",
+        "order_no",
+        "dt"
+      ],
+      "b": [
+        "scene",
+        "order_no",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.*",
+        "expression": "a.*",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.scene",
+        "expression": "b.scene",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_trade_user_pay_success_1d",
+    "dwd.dwd_trade_bs_order_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "10": ",country_code"
+  }
+}

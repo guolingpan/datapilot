@@ -1,0 +1,537 @@
+{
+  "file": "dim/dim_short_play_id_info.sql",
+  "target_table": "dim.dim_short_play_id_info",
+  "layer": "dim",
+  "ctes": [
+    {
+      "cte_name": "mid",
+      "sources": [
+        {
+          "table": "ods.ods_mg_class",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "parent_id",
+            "class_name",
+            "id",
+            "short_play_id",
+            "class_id",
+            "sort",
+            "create_time",
+            "update_time"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_short_play_class",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "class_id",
+            "sort",
+            "create_time",
+            "update_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.short_play_id, a.class_id /* 二级分类id */, b.parent_id /* 一级分类id */, b.class_name /* 二级分类名称 */ FROM (SELECT short_play_id, class_id, sort, create_time, update_time FROM ods.ods_mg_short_play_class QUALIFY ROW_NUMBER() OVER (PARTITION BY short_play_id ORDER BY update_time DESC, sort DESC) = 1) AS a INNER JOIN ods.ods_mg_class AS b ON a.class_id = b.id /* 通过分类层级表 关联获取每部剧的分类名称和一级分类id */"
+    },
+    {
+      "cte_name": "short_class",
+      "sources": [
+        {
+          "table": "mid",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "class_id",
+            "class_name",
+            "parent_id",
+            "id",
+            "storey"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_class",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE storey = 1",
+          "on_condition": "",
+          "fields_used": [
+            "id",
+            "class_name",
+            "storey"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.short_play_id, CASE WHEN a.parent_id = -1 THEN '' ELSE a.parent_id END AS class_id /* 一级分类id */, b.class_name /* 一级分类名称 */, a.class_id AS sub_class_id /* 二级分类id */, a.class_name AS sub_class_name /* 二级分类名称 */ FROM mid AS a /*  筛选一级类目的id及名称 */ LEFT JOIN (SELECT id, class_name FROM ods.ods_mg_class WHERE storey = 1) AS b /* 获取一级类目信息 */ ON a.parent_id = b.id ORDER BY 1"
+    },
+    {
+      "cte_name": "label",
+      "sources": [
+        {
+          "table": "ods.ods_mg_short_play_label",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "label_id"
+          ]
+        },
+        {
+          "table": "ods.ods_mg_label",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "label_name",
+            "id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT short_play_id, ARRAY_AGG_DISTINCT(label_id ORDER BY label_name ASC) AS label_id, ARRAY_AGG_DISTINCT(label_name ORDER BY label_name ASC) AS label_name FROM (SELECT a.short_play_id, a.label_id, b.label_name FROM ods.ods_mg_short_play_label AS a LEFT JOIN ods.ods_mg_label AS b ON a.label_id = b.id) AS a GROUP BY 1 ORDER BY 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ods.ods_mg_short_play",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "short_class",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.id = t2.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:l)",
+        "alias": "l",
+        "join_type": "LEFT",
+        "on_condition": "t1.id = l.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------------一部剧会有多个语言 ------------------ */ SELECT short_play_id, ARRAY_AGG_DISTINCT(language_code ORDER BY language_name ASC) AS language_code, ARRAY_AGG_DISTINCT(language_name ORDER BY language_name ASC) AS language_name FROM ods.ods_mg_short_play_language GROUP BY short_play_id"
+      },
+      {
+        "table": "label",
+        "alias": "v",
+        "join_type": "LEFT",
+        "on_condition": "t1.id = v.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:lg)",
+        "alias": "lg",
+        "join_type": "LEFT",
+        "on_condition": "t1.id = lg.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT short_play_id, language_code AS fst_language_code, language_name AS fst_language_name FROM ods.ods_mg_short_play_language QUALIFY ROW_NUMBER() OVER (PARTITION BY short_play_id ORDER BY create_time, id) = 1"
+      },
+      {
+        "table": "(subquery:sptn)",
+        "alias": "sptn",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_type = sptn.short_play_type",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* 获取短剧类型中文名称 */ SELECT dict_value AS short_play_type, MAX(dict_label) AS short_play_type_name FROM ods.ods_sys_dict_data WHERE dict_type = 'short_play_type' GROUP BY 1"
+      }
+    ],
+    "fields_used": {
+      "lg": [
+        "fst_language_code",
+        "fst_language_name",
+        "short_play_id"
+      ],
+      "sptn": [
+        "short_play_type_name",
+        "short_play_type"
+      ],
+      "t2": [
+        "class_id",
+        "sub_class_id",
+        "class_name",
+        "sub_class_name",
+        "short_play_id"
+      ],
+      "t1": [
+        "ver",
+        "content_type",
+        "copyright",
+        "horizontal_cover_id",
+        "short_play_business",
+        "short_play_screenwriter",
+        "short_play_chief_editor_of",
+        "short_play_chief_editor_of_z",
+        "short_play_content_team",
+        "id",
+        "short_play_code",
+        "short_play_name",
+        "completion_status",
+        "release_status",
+        "total_episodes",
+        "recommend_content",
+        "summary",
+        "level",
+        "cover_id",
+        "create_by",
+        "update_by",
+        "un_lock_num",
+        "collect_num",
+        "update_episode",
+        "short_play_name_alias",
+        "short_play_type",
+        "is_use_subtitle",
+        "is_auth_agent",
+        "release_time",
+        "create_time",
+        "update_time",
+        "drama_update_time",
+        "origin_release_time",
+        "pub_time"
+      ],
+      "v": [
+        "label_id",
+        "label_name",
+        "short_play_id"
+      ],
+      "l": [
+        "language_code",
+        "language_name",
+        "short_play_id"
+      ],
+      "a": [
+        "short_play_id",
+        "class_id",
+        "class_name",
+        "parent_id",
+        "label_id"
+      ],
+      "b": [
+        "parent_id",
+        "class_name",
+        "id",
+        "label_name"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "short_play_id",
+        "expression": "t1.id AS short_play_id /* 自增的主键id，物理意义上的short_play_id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "t1.short_play_code AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "t1.short_play_name AS short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "l.language_code AS language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_name",
+        "expression": "l.language_name AS language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "lg.fst_language_code",
+        "expression": "lg.fst_language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "lg.fst_language_name",
+        "expression": "lg.fst_language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "completion_status",
+        "expression": "t1.completion_status AS completion_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "release_status",
+        "expression": "t1.release_status AS release_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_episodes",
+        "expression": "t1.total_episodes AS total_episodes",
+        "is_aggregate": false
+      },
+      {
+        "name": "recommend_content",
+        "expression": "t1.recommend_content AS recommend_content /* t1.like_count                    as     like_count                 , */",
+        "is_aggregate": false
+      },
+      {
+        "name": "summary",
+        "expression": "t1.summary AS summary",
+        "is_aggregate": false
+      },
+      {
+        "name": "level",
+        "expression": "t1.level AS level",
+        "is_aggregate": false
+      },
+      {
+        "name": "release_time",
+        "expression": "HOURS_ADD(t1.release_time, 8) AS release_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "cover_id",
+        "expression": "t1.cover_id AS cover_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_by",
+        "expression": "t1.create_by AS create_by",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "HOURS_ADD(t1.create_time, 8) AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_by",
+        "expression": "t1.update_by AS update_by",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "HOURS_ADD(t1.update_time, 8) AS update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "un_lock_num",
+        "expression": "t1.un_lock_num AS un_lock_num /* t1.remark                        as     remark                     , */",
+        "is_aggregate": false
+      },
+      {
+        "name": "drama_update_time",
+        "expression": "HOURS_ADD(t1.drama_update_time, 8) AS drama_update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "collect_num",
+        "expression": "t1.collect_num AS collect_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_episode",
+        "expression": "t1.update_episode AS update_episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name_alias",
+        "expression": "t1.short_play_name_alias AS short_play_name_alias /* t1.ip_address                    as     ip_address                 , */ /* t1.campaign_name                 as     campaign_name              , */ ",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_type",
+        "expression": "t1.short_play_type AS short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "sptn.short_play_type_name",
+        "expression": "sptn.short_play_type_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_use_subtitle",
+        "expression": "t1.is_use_subtitle AS is_use_subtitle",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_auth_agent",
+        "expression": "t1.is_auth_agent AS is_auth_agent",
+        "is_aggregate": false
+      },
+      {
+        "name": "t2.class_id /* 一级分类id */",
+        "expression": "t2.class_id /* 一级分类id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "t2.sub_class_id /* 二级分类id */",
+        "expression": "t2.sub_class_id /* 二级分类id */",
+        "is_aggregate": false
+      },
+      {
+        "name": "t2.class_name /* 一级分类名 */",
+        "expression": "t2.class_name /* 一级分类名 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "t2.sub_class_name /* 二级分类名 */",
+        "expression": "t2.sub_class_name /* 二级分类名 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.ver",
+        "expression": "t1.ver",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.content_type",
+        "expression": "t1.content_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.copyright",
+        "expression": "t1.copyright",
+        "is_aggregate": false
+      },
+      {
+        "name": "origin_release_time",
+        "expression": "HOURS_ADD(t1.origin_release_time, 8) AS origin_release_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "pub_time",
+        "expression": "HOURS_ADD(t1.pub_time, 8) AS pub_time /* --后台短剧列表上线时间 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.horizontal_cover_id",
+        "expression": "t1.horizontal_cover_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_business",
+        "expression": "t1.short_play_business",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_screenwriter",
+        "expression": "t1.short_play_screenwriter",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_chief_editor_of",
+        "expression": "t1.short_play_chief_editor_of",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_chief_editor_of_z",
+        "expression": "t1.short_play_chief_editor_of_z",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_content_team",
+        "expression": "t1.short_play_content_team",
+        "is_aggregate": false
+      },
+      {
+        "name": "v.label_id",
+        "expression": "v.label_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "v.label_name",
+        "expression": "v.label_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_mg_class",
+    "ods.ods_mg_short_play_class",
+    "mid",
+    "ods.ods_mg_short_play_label",
+    "ods.ods_mg_label",
+    "ods.ods_mg_short_play",
+    "short_class",
+    "label"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "二级分类id",
+    "5": "一级分类id",
+    "6": "二级分类名称",
+    "10": "where short_play_id=4277",
+    "11": "--------取每部剧最新的分类id ---------------",
+    "14": "通过分类层级表 关联获取每部剧的分类名称和一级分类id",
+    "17": "一级分类id",
+    "18": "一级分类名称",
+    "19": "二级分类id",
+    "20": "二级分类名称",
+    "22": "筛选一级类目的id及名称",
+    "23": "获取一级类目信息",
+    "27": "----------获取剧的标签id 、标签名称，一部剧会有多个标签,以数组的形式存放",
+    "45": "自增的主键id，物理意义上的short_play_id",
+    "55": "t1.like_count                    as     like_count                 ,",
+    "65": "t1.remark                        as     remark                     ,",
+    "70": "t1.ip_address                    as     ip_address                 ,",
+    "71": "t1.campaign_name                 as     campaign_name              ,",
+    "72": "t1.campaign_id                   as     campaign_id                ,",
+    "78": "一级分类id",
+    "79": "二级分类id",
+    "80": "一级分类名",
+    "81": "二级分类名",
+    "86": "--后台短剧列表上线时间",
+    "101": "--------------一部剧会有多个语言 ------------------",
+    "110": "获取标签",
+    "112": "------------取每部剧首次配置的语言 -------------------",
+    "119": "获取短剧类型中文名称"
+  },
+  "business_enrichment": {
+    "summary": "短剧基础信息维度表，提供短剧属性、分类及标签等全景信息。",
+    "use_case": "数据分析师和业务运营使用，用于按短剧分类、标签、状态等维度进行多维数据分析和报表制作。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "ods.ods_mg_class",
+        "condition": "WHERE storey = 1",
+        "meaning": "筛选一级分类"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_mg_short_play": "提供短剧基础属性信息",
+      "ods.ods_mg_class": "提供分类名称和层级信息",
+      "ods.ods_mg_short_play_class": "提供短剧与分类的关联关系",
+      "ods.ods_mg_label": "提供标签名称信息",
+      "ods.ods_mg_short_play_label": "提供短剧与标签的关联关系",
+      "ods.ods_mg_short_play_language": "提供短剧语言信息"
+    }
+  }
+}

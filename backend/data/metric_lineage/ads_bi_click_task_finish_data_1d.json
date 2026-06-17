@@ -1,0 +1,148 @@
+{
+  "file": "ads/ads_bi_click_task_finish_data_1d.sql",
+  "target_table": "ads.ads_bi_click_task_finish_data_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE a.dt >= DATE_ADD('${date_var}', -1, 'DAY') AND a.dt <= '${date_var}' AND a.dt >= '2025-07-07'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id AND b.server_time >= a.create_time AND b.server_time <= HOURS_ADD(a.create_time, 24)",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, event_name, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.task_name') AS TEXT) AS task_name, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.completion_progress') AS TEXT) AS completion_progress, server_time FROM dwd.dwd_flow_app_event_all_view WHERE dt >= DATE_ADD('${date_var}', -1, 'DAY') AND dt <= '${date_var}' AND event_name IN ('task_click', 'task_finish', 'reward_show')"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "platform",
+        "user_id",
+        "create_time"
+      ],
+      "b": [
+        "server_time",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.platform, 0)",
+        "expression": "COALESCE(a.platform, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_unt",
+        "expression": "COUNT(DISTINCT a.user_id) AS reg_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "enter_task_page_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'reward_show' THEN b.user_id ELSE NULL END) AS enter_task_page_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_click' AND task_name = 'watch_drama' THEN b.user_id ELSE NULL END) AS click_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_1_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 20 THEN b.user_id ELSE NULL END) AS finish_1_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_2_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 120 THEN b.user_id ELSE NULL END) AS finish_2_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_3_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 300 THEN b.user_id ELSE NULL END) AS finish_3_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_4_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 480 THEN b.user_id ELSE NULL END) AS finish_4_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_5_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 900 THEN b.user_id ELSE NULL END) AS finish_5_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_6_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 1200 THEN b.user_id ELSE NULL END) AS finish_6_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_7_unt",
+        "expression": "COUNT(DISTINCT CASE WHEN event_name = 'task_finish' AND completion_progress = 1800 THEN b.user_id ELSE NULL END) AS finish_7_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日用户看剧任务的转化漏斗，面向任务激励业务场景",
+    "use_case": "运营和产品人员使用。用于分析看剧任务的参与度与各进度完成率，优化激励策略和任务难度",
+    "metric_meanings": {
+      "reg_unt": "当日注册用户数（按用户ID去重）",
+      "enter_task_page_unt": "进入任务页（触发奖励展示）的用户数",
+      "click_unt": "点击“看剧”任务的用户数",
+      "finish_1_unt": "看剧任务进度达到20的用户数",
+      "finish_2_unt": "看剧任务进度达到120的用户数",
+      "finish_3_unt": "看剧任务进度达到300的用户数",
+      "finish_4_unt": "看剧任务进度达到480的用户数",
+      "finish_5_unt": "看剧任务进度达到900的用户数",
+      "finish_6_unt": "看剧任务进度达到1200的用户数",
+      "finish_7_unt": "看剧任务进度达到1800的用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "a.dt >= '2025-07-07'",
+        "meaning": "限定业务上线或统计起始日期"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('task_click', 'task_finish', 'reward_show')",
+        "meaning": "仅筛选任务点击、完成及奖励展示事件"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供基础用户账户信息作为分析底表",
+      "dwd.dwd_flow_app_event_all_view": "提供用户在App内的任务行为事件明细"
+    }
+  }
+}

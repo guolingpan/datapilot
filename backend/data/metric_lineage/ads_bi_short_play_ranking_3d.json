@@ -1,0 +1,226 @@
+{
+  "file": "ads/ads_bi_short_play_ranking_3d.sql",
+  "target_table": "ads.ads_bi_short_play_ranking_3d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "base_data",
+      "sources": [
+        {
+          "table": "ads.ads_wide_short_play_member_amt_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_ADD('${date_var}', -3, 'DAY') AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "member_amount"
+          ]
+        },
+        {
+          "table": "dwm.dwm_watch_user_reel_play_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "pay_amt",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "pay_amt",
+            "short_play_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "short_play_code",
+            "short_play_id",
+            "order_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, short_play_code, SUM(pay_amt) AS pay_amt, SUM(hitshow_uv) AS hitshow_uv, SUM(member_amount) AS member_amount FROM (/*   订阅收入 -- */ SELECT a.dt, a.short_play_code, SUM(a.pay_amt) AS pay_amt, 0 AS hitshow_uv, 0 AS member_amount FROM dwm.dwm_trade_user_subscribe_1d AS a WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}' AND status IN (1, 2, 5) GROUP BY 1, 2 UNION ALL /*  内购------------- */ SELECT dt, b.short_play_code, SUM(a.pay_amt) AS pay_amt, 0 AS hitshow_uv, 0 AS member_amount FROM dwm.dwm_trade_user_order_1d AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_id = b.short_play_id WHERE a.dt >= DATE_ADD('${date_var}', -3, 'DAY') AND a.dt <= '${date_var}' AND order_status IN (2, 5) GROUP BY 1, 2 UNION ALL /* --------------播放 ------------ */ SEL"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE NOT short_play_id IS NULL AND NOT language_code IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}' AS dt, b.short_play_id, b.fst_language_code AS language_code, a.short_play_code, SUM(a.pay_amt) AS bestselling_amount, SUM(a.hitshow_uv) AS hitshow_uv, SUM(a.pay_amt) AS newshort_amount, DATEDIFF('${date_var}', DATE(b.origin_release_time)) AS newshort_days, SUM(a.member_amount) AS member_amount, NOW() AS etl_tm /* 自增Id */ FROM base_data AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_code = b.short_play_code GROUP BY 1, 2, 3, 4, 8"
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "short_play_id",
+        "fst_language_code",
+        "short_play_code",
+        "origin_release_time"
+      ],
+      "a": [
+        "short_play_code",
+        "pay_amt",
+        "hitshow_uv",
+        "member_amount",
+        "dt",
+        "short_play_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "bestselling_amount",
+        "expression": "bestselling_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "hitshow_uv",
+        "expression": "hitshow_uv",
+        "is_aggregate": false
+      },
+      {
+        "name": "newshort_amount",
+        "expression": "newshort_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "newshort_days",
+        "expression": "newshort_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "member_amount",
+        "expression": "member_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm /* 自增Id */",
+        "expression": "etl_tm /* 自增Id */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_short_play_member_amt_1d",
+    "dwm.dwm_watch_user_reel_play_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_short_play_ranking_3d (",
+    "2": "`dt` date NOT NULL COMMENT \"日期\",",
+    "3": "`short_play_id` int(11) NOT NULL COMMENT \"自增的主键id，物理意义上的short_play_id\",",
+    "4": "`language_code` varchar(65533) NOT NULL COMMENT \"语言\",",
+    "5": "`short_play_code` int(11) NULL COMMENT \"短剧编码，长码\",",
+    "6": "`bestselling_amount` decimal(20, 6) NULL COMMENT \"畅销版-收入\",",
+    "7": "`hitshow_uv` int(11) NULL COMMENT \"热播版-播放Uv\",",
+    "8": "`newshort_amount` decimal(20, 6) NULL COMMENT \"新剧版-累计收入\",",
+    "9": "`newshort_days` int(11) NULL COMMENT \"上线天数\",",
+    "10": "`member_amount` decimal(20, 6) NULL COMMENT \"会员热播版-累加会员分摊（不含首开）\",",
+    "11": "`id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT \"自增id\",",
+    "12": "`etl_tm` datetime NULL COMMENT \"清洗时间\"",
+    "13": ") ENGINE=OLAP",
+    "14": "PRIMARY KEY(`dt`, `short_play_id`, `language_code`)",
+    "15": "COMMENT \"短剧聚合排行榜(3天)\"",
+    "16": "PARTITION BY date_trunc('day', dt)",
+    "17": "DISTRIBUTED BY HASH(`short_play_id`) BUCKETS 1",
+    "18": "PROPERTIES (",
+    "19": "\"compression\" = \"LZ4\",",
+    "20": "\"enable_persistent_index\" = \"false\",",
+    "21": "\"fast_schema_evolution\" = \"true\",",
+    "22": "\"replicated_storage\" = \"true\"",
+    "23": ");",
+    "31": "订阅收入 --",
+    "42": "内购-------------",
+    "54": "--------------播放 ------------",
+    "63": "----------会员分摊收入 ------------",
+    "86": "自增Id",
+    "98": "自增Id"
+  },
+  "business_enrichment": {
+    "summary": "统计近3天各短剧的播放人数、订单收入及会员分摊金额，用于短剧综合排行榜。",
+    "use_case": "内容运营和投放团队使用。用于评估短剧近3天的吸金能力和热度，指导流量倾斜与投流策略。",
+    "metric_meanings": {
+      "play_user_cnt": "近3天观看该短剧的去重用户数",
+      "total_pay_amt": "近3天该短剧的单点及订阅支付总金额",
+      "total_member_amt": "近3天该短剧带来的会员分摊收入总计"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选订阅成功的有效状态"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选支付成功的有效订单"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_short_play_member_amt_1d": "提供短剧会员分摊收入数据",
+      "dwm.dwm_watch_user_reel_play_1d": "提供短剧用户播放行为数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供短剧用户订阅收入数据",
+      "dwm.dwm_trade_user_order_1d": "提供短剧单点购买订单收入数据",
+      "dim.dim_short_play_id_info": "提供短剧基础属性信息用于维度关联"
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "file": "ads/ads_bi_activity_sku_subscribe_info.sql",
+  "target_table": "ads.ads_bi_activity_sku_subscribe_info",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b2",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "sku_id",
+            "subscription_id",
+            "name",
+            "product_id",
+            "dt",
+            "order_no",
+            "user_id",
+            "first_subscription_order_no",
+            "first_subscription",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "activity_name",
+            "real_dollar",
+            "rn",
+            "status",
+            "sku",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "user_id",
+            "product_id",
+            "first_subscription_order_no",
+            "first_subscription",
+            "real_dollar",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> '' AND sku LIKE '%sub%'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "activity_name",
+            "sku",
+            "lst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, COALESCE(a2.activity_id, '') AS activity_id, COALESCE(a2.activity_name, '') AS activity_name, COALESCE(a2.country_code, '') AS country_code, COALESCE(a2.app_language, '') AS app_language, COALESCE(a2.platform, '') AS platform, COALESCE(b2.sku_id, '') AS sku_id, COALESCE(b2.subscription_id, '') AS product_id, COALESCE(b2.name, '') AS product_name, a1.user_id, a1.order_no, a1.first_subscription, a1.first_subscription_order_no, a1.pay_amt FROM (SELECT dt, order_no, user_id, product_id, real_dollar AS pay_amt, first_subscription_order_no, first_subscription FROM dwd.dwd_trade_subscription_user_view WHERE dt <= '${date_var}' AND status IN (1, 2, 5)) AS a1 JOIN (SELECT dt, order_no, country_code, app_language, platform, sku_id, activity_id, activity_name FROM (SELECT dt, order_no, "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT f1.dt, f1.activity_id, f1.activity_name, f1.country_code, f1.app_language, f1.platform, f1.sku_id, f1.product_id, f1.product_name, ROW_NUMBER() OVER (PARTITION BY f1.order_no ORDER BY p1.dt, p1.order_no) AS rn, p1.user_id, p1.pay_amt FROM pay AS f1 LEFT JOIN (SELECT dt, order_no, user_id, product_id, real_dollar AS pay_amt, first_subscription_order_no, first_subscription FROM dwd.dwd_trade_subscription_user_view WHERE dt <= '${date_var}' AND status IN (1, 2, 5)) AS p1 ON f1.order_no = p1."
+      }
+    ],
+    "fields_used": {
+      "f1": [
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "order_no",
+        "first_subscription"
+      ],
+      "p1": [
+        "user_id",
+        "pay_amt",
+        "first_subscription_order_no",
+        "dt",
+        "order_no"
+      ],
+      "a1": [
+        "dt",
+        "user_id",
+        "order_no",
+        "first_subscription",
+        "first_subscription_order_no",
+        "pay_amt",
+        "product_id"
+      ],
+      "a2": [
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "order_no",
+        "dt"
+      ],
+      "b2": [
+        "sku_id",
+        "subscription_id",
+        "name",
+        "product_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', activity_id, activity_name, country_code, app_language, platform, sku_id, product_id, product_name, rn)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "sub_cnt",
+        "expression": "rn AS sub_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "BITMAP_AGG(user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_sub_product_info_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwm.dwm_trade_user_pay_success_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各活动下订阅SKU的支付人数与金额，用于分析活动转化效果。",
+    "use_case": "运营团队使用。通过分析各活动带来的订阅用户数和收入，评估活动ROI，优化后续营销策略与资源投放。",
+    "metric_meanings": {
+      "pay_unt": "参与活动并成功支付订阅的去重用户数",
+      "pay_amt": "参与活动并成功支付订阅的总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选处于有效状态的订阅记录"
+      },
+      {
+        "table": "dwm.dwm_trade_user_pay_success_1d",
+        "condition": "NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> '' AND sku LIKE '%sub%'",
+        "meaning": "筛选参与活动且购买订阅商品的记录"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_sub_product_info_view": "提供订阅产品的名称、SKU等基础属性信息",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅状态、首订等明细数据",
+      "dwm.dwm_trade_user_pay_success_1d": "提供用户支付成功明细及关联的活动信息"
+    }
+  }
+}

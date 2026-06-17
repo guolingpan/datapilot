@@ -1,0 +1,531 @@
+{
+  "file": "dwm/dwm_ad_material_cost_1d.sql",
+  "target_table": "dwm.dwm_ad_material_cost_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "fst_app_language",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '2025-07-30' AND event_name IN ('app_start', 'app_launch', 'interactive', 'active', 'active_user')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "app_language",
+            "server_time",
+            "event_name",
+            "event_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, app_language FROM (SELECT dt, user_id, app_language, server_time FROM dwd.dwd_flow_app_event_all_view WHERE dt = '2025-07-30' AND event_name IN ('app_start', 'app_launch', 'interactive', 'active', 'active_user') QUALIFY ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) = 1) AS a QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY server_time, app_language) = 1"
+    },
+    {
+      "cte_name": "ad_match_user",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '2025-07-30' AND a.is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "user_id",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "fst_app_language",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '2025-07-30' AND a.is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "campaign_id",
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.campaign_id, b.app_language, a.user_id, COUNT(1) OVER (PARTITION BY campaign_id) AS unt FROM dwd.dwd_ad_bs_ad_match_view AS a LEFT JOIN fst_app_language AS b ON a.dt = b.dt AND a.user_id = b.user_id WHERE a.dt = '2025-07-30' AND a.is_valid_report_v3 = 1"
+    },
+    {
+      "cte_name": "lang_dis",
+      "sources": [
+        {
+          "table": "ad_match_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT app_language IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "app_language"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT app_language, COUNT(1) AS language_count, SUM(COUNT(1)) OVER () AS total_count FROM ad_match_user WHERE NOT app_language IS NULL GROUP BY 1"
+    },
+    {
+      "cte_name": "base_data",
+      "sources": [
+        {
+          "table": "ad_match_user",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "campaign_id",
+            "ad_id",
+            "unt",
+            "start_time_day",
+            "spend",
+            "impressions",
+            "clicks",
+            "update_time"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_mg_material_daily_report_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE start_time_day = '2025-07-30' AND /*   and spend > 0 */ NOT campaign_id IS NULL AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "campaign_id",
+            "ad_id",
+            "start_time_day",
+            "spend",
+            "impressions",
+            "clicks",
+            "update_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.campaign_id, a.ad_id, COALESCE(b.app_language, 'null_marker') AS app_language, (a.spend / NULLIF(COALESCE(b.unt, 1), 0)) AS spend, (a.impressions / NULLIF(COALESCE(b.unt, 1), 0)) AS impressions, (a.clicks / NULLIF(COALESCE(b.unt, 1), 0)) AS clicks, a.update_time, CASE WHEN b.app_language IS NULL THEN 1 ELSE 0 END AS needs_distribution FROM (SELECT start_time_day AS dt, campaign_id, ad_id, SUM(spend) AS spend, SUM(impressions) AS impressions, SUM(clicks) AS clicks, MAX(update_time) AS update_time FROM dwd.dwd_ad_mg_material_daily_report_view WHERE start_time_day = '2025-07-30' AND /*   and spend > 0 */ NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1, 2, 3) AS a LEFT JOIN ad_match_user AS b ON a.campaign_id = b.campaign_id"
+    },
+    {
+      "cte_name": "dis_spend",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "r",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE r.needs_distribution = 1",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "ad_id",
+            "update_time",
+            "spend",
+            "impressions",
+            "clicks",
+            "needs_distribution"
+          ]
+        },
+        {
+          "table": "lang_dis",
+          "alias": "l",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE r.needs_distribution = 1",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "language_count",
+            "total_count"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT r.dt, r.campaign_id, r.ad_id, l.app_language, r.spend /* 直接使用原始花费乘以语言比例 */ * (l.language_count / NULLIF(l.total_count, 0)) AS spend, r.impressions * (l.language_count / NULLIF(l.total_count, 0)) AS impressions, r.clicks * (l.language_count / NULLIF(l.total_count, 0)) AS clicks, r.update_time FROM base_data AS r CROSS JOIN lang_dis AS l WHERE r.needs_distribution = 1"
+    },
+    {
+      "cte_name": "app_language_fix",
+      "sources": [
+        {
+          "table": "base_data",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE needs_distribution = 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "ad_id",
+            "app_language",
+            "spend",
+            "impressions",
+            "clicks",
+            "update_time",
+            "needs_distribution"
+          ]
+        },
+        {
+          "table": "dis_spend",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "ad_id",
+            "app_language",
+            "spend",
+            "impressions",
+            "clicks",
+            "update_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, campaign_id, ad_id, app_language, spend, impressions, clicks, update_time FROM base_data WHERE needs_distribution = 0 UNION ALL SELECT dt, campaign_id, ad_id, app_language, spend, impressions, clicks, update_time FROM dis_spend"
+    },
+    {
+      "cte_name": "platform_rate",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '2025-07-30' AND /*   and campaign_id =120214391389520618 */ is_valid_report_v3 = 1 AND NOT campaign_id IS NULL AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "user_id",
+            "is_valid_report_v3",
+            "platform"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, campaign_id, COUNT(DISTINCT CASE WHEN platform = 2 THEN user_id ELSE NULL END) /* utm_source, */ / NULLIF(COUNT(DISTINCT CASE WHEN platform IN (1, 2) THEN user_id ELSE NULL END), 0) AS ios_rate, COUNT(DISTINCT CASE WHEN platform = 1 THEN user_id ELSE NULL END) / NULLIF(COUNT(DISTINCT CASE WHEN platform IN (1, 2) THEN user_id ELSE NULL END), 0) AS Android_rate FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '2025-07-30' AND /*   and campaign_id =120214391389520618 */ is_valid_report_v3 = 1 AND NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1, 2 ORDER BY 1"
+    },
+    {
+      "cte_name": "channel_rate",
+      "sources": [
+        {
+          "table": "dim.dim_channel_fee_config_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE '2025-07-30' >= CAST(start_time AS DATE) AND '2025-07-30' < CAST(end_time AS DATE) /*  当前跑数时间(即投放时间）在生效时间与结束时间之间 */ AND channel_type = 1",
+          "on_condition": "",
+          "fields_used": [
+            "rate",
+            "start_time",
+            "end_time",
+            "channel_type",
+            "channel"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT CASE WHEN channel = 1 THEN 'tt' WHEN channel = 2 THEN 'fb' END AS channel, rate, start_time, end_time FROM dim.dim_channel_fee_config_view WHERE '2025-07-30' >= CAST(start_time AS DATE) AND '2025-07-30' < CAST(end_time AS DATE) /*  当前跑数时间(即投放时间）在生效时间与结束时间之间 */ AND channel_type = 1 GROUP BY 1, 2, 3, 4"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:bs)",
+        "alias": "bs",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------android 的部分数据 --------- */ SELECT a.dt, a.campaign_id, a.ad_id, CASE WHEN NOT c.android_rate IS NULL THEN 1 ELSE -1 END AS platform /* 1：匹配到的android   -1:位匹配到的android */, a.app_language /* 界面语言 */, b.campaign_name, b.channel, b.invest, b.optimizer, b.short_play_id, b.short_play_code, b.account_id, SUM(a.spend * COALESCE(c.android_rate, 0.5)) AS cost_amt /* 投放费用 */, SUM(a.spend * COALESCE(c.android_rate, 0.5)) AS cost_net_amt /* 净投放费用（净消耗） */, SUM(a.impressions * COALESCE(c.android_rat"
+      },
+      {
+        "table": "(subquery:op)",
+        "alias": "op",
+        "join_type": "LEFT",
+        "on_condition": "bs.optimizer = op.optimizer_short_name",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT optimizer_short_name, optimizer_group_id FROM dim.dim_mg_optimizer_view WHERE del_flag = 0 AND NOT optimizer_short_name IS NULL AND optimizer_short_name <> ''"
+      },
+      {
+        "table": "channel_rate",
+        "alias": "fix",
+        "join_type": "LEFT",
+        "on_condition": "bs.channel = fix.channel",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "bs": [
+        "dt",
+        "campaign_id",
+        "ad_id",
+        "platform",
+        "app_language",
+        "campaign_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "short_play_id",
+        "short_play_code",
+        "account_id",
+        "cost_amt",
+        "impress_cnt",
+        "click_cnt",
+        "lst_update_time",
+        "etl_tm",
+        "cost_net_amt"
+      ],
+      "op": [
+        "optimizer_group_id",
+        "optimizer_short_name"
+      ],
+      "fix": [
+        "channel",
+        "rate"
+      ],
+      "a": [
+        "dt",
+        "campaign_id",
+        "user_id",
+        "ad_id",
+        "update_time",
+        "app_language",
+        "is_valid_report_v3",
+        "spend",
+        "impressions",
+        "clicks"
+      ],
+      "b": [
+        "app_language",
+        "campaign_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "short_play_id",
+        "short_play_code",
+        "account_id",
+        "campaign_id",
+        "dt",
+        "user_id",
+        "unt"
+      ],
+      "r": [
+        "dt",
+        "campaign_id",
+        "ad_id",
+        "update_time",
+        "spend",
+        "impressions",
+        "clicks",
+        "needs_distribution"
+      ],
+      "l": [
+        "app_language",
+        "language_count",
+        "total_count"
+      ],
+      "c": [
+        "campaign_id",
+        "dt",
+        "android_rate",
+        "ios_rate"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "bs.dt",
+        "expression": "bs.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.campaign_id",
+        "expression": "bs.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.ad_id",
+        "expression": "bs.ad_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.platform",
+        "expression": "bs.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.app_language",
+        "expression": "bs.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.campaign_name",
+        "expression": "bs.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.channel",
+        "expression": "bs.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.invest",
+        "expression": "bs.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.optimizer",
+        "expression": "bs.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "op.optimizer_group_id",
+        "expression": "op.optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.short_play_id",
+        "expression": "bs.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.short_play_code",
+        "expression": "bs.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.account_id",
+        "expression": "bs.account_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.cost_amt",
+        "expression": "bs.cost_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "cost_net_amt",
+        "expression": "CASE WHEN NOT fix.channel IS NULL THEN bs.cost_net_amt * fix.rate ELSE bs.cost_net_amt END AS cost_net_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.impress_cnt",
+        "expression": "bs.impress_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.click_cnt",
+        "expression": "bs.click_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.lst_update_time",
+        "expression": "bs.lst_update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "bs.etl_tm",
+        "expression": "bs.etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "fst_app_language",
+    "ad_match_user",
+    "dwd.dwd_ad_mg_material_daily_report_view",
+    "base_data",
+    "lang_dis",
+    "dis_spend",
+    "dim.dim_channel_fee_config_view",
+    "channel_rate"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "ps ：此表只能在ds按升序日期进行补数重跑数据",
+    "3": "platform （1，-1:android ） （2，-2：ios）",
+    "34": "计算各语言的比例--------------",
+    "63": "and spend > 0",
+    "74": "select app_language ,language_count,total_count,language_count/total_count from lang_dis order by 1",
+    "83": "直接使用原始花费乘以语言比例",
+    "93": "匹配到的数据与按权重比例分配的数据汇总",
+    "116": "-------------------- 第二部分 通过ad_match 归因表计算 各终端人数的比例系数---",
+    "120": "utm_source,",
+    "126": "and campaign_id =120214391389520618",
+    "134": "-----------------    第三部分 渠道投放返点比例表 -------------------",
+    "142": "当前跑数时间(即投放时间）在生效时间与结束时间之间",
+    "147": "-------------------------第四部分 数据汇总 --------------------------------",
+    "158": "--------android 的部分数据 ---------",
+    "163": "1：匹配到的android   -1:位匹配到的android",
+    "164": "界面语言",
+    "166": "投放费用",
+    "167": "净投放费用（净消耗）",
+    "168": "展示数",
+    "169": "点击数",
+    "172": "投放费用表",
+    "174": "与投放维表的关系",
+    "178": "区分终端的投放费用",
+    "185": "--------ios 的部分数据 ---------",
+    "190": "2：匹配到的 ios   -12:位匹配到的 ios",
+    "191": "界面语言",
+    "193": "投放费用",
+    "194": "净投放费用（净消耗）",
+    "195": "展示数",
+    "196": "点击数",
+    "199": "投放费用表",
+    "201": "与投放维表的关系",
+    "205": "区分终端的投放费用",
+    "212": "获取优化师分组ID------"
+  },
+  "business_enrichment": {
+    "summary": "统计每日广告素材在不同应用语言下的花费、展现和点击，用于素材成本分析。",
+    "use_case": "广告优化师和市场人员使用，用于评估不同素材和语言受众的获客成本，指导广告预算的优化分配。",
+    "metric_meanings": {
+      "spend": "广告素材的消耗金额（部分按语言分布拆分）",
+      "impressions": "广告素材的曝光次数",
+      "clicks": "广告素材的点击次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('app_start', 'app_launch', 'interactive', 'active', 'active_user')",
+        "meaning": "筛选用户启动和活跃类事件"
+      },
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "a.is_valid_report_v3 = 1",
+        "meaning": "仅保留有效的V3版本归因数据"
+      },
+      {
+        "table": "dwd.dwd_ad_mg_material_daily_report_view",
+        "condition": "NOT campaign_id IS NULL AND campaign_id <> ''",
+        "meaning": "剔除广告计划ID为空的无效数据"
+      },
+      {
+        "table": "base_data",
+        "condition": "r.needs_distribution = 1",
+        "meaning": "筛选需要按语言比例拆分成本的数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供活跃用户的应用语言信息",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告与用户的归因匹配关系",
+      "dwd.dwd_ad_mg_material_daily_report_view": "提供广告素材的原始消耗和曝光点击数据"
+    }
+  }
+}

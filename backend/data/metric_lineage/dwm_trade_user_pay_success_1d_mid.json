@@ -1,0 +1,262 @@
+{
+  "file": "dwm/dwm_trade_user_pay_success_1d_mid.sql",
+  "target_table": "dwm.dwm_trade_user_pay_success_1d_mid",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "pay_success",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('pay_success')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('pay_success') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "pay_success",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_id",
+        "server_time",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_extra",
+        "event_name"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_id",
+        "expression": "a.event_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.scene') AS scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "amount",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.amount') AS amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "dollar",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.dollar') AS dollar",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.episode') AS episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_first",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.is_first') AS is_first",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.platform') AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.sku') AS sku",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_main",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.is_main') AS is_main",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.product_id') AS product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "template_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.template_id') AS template_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sort",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.sort') AS sort",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_no",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.order_no') AS order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "payment_method",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.payment_method') AS payment_method",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.lock_begin') AS lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.level') AS level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.level_type') AS level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "monetization_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.Monetization_ID') AS monetization_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "audience_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.Audience_ID') AS audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.activity_id') AS activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.activity_name') AS activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "coupon_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.coupon_id') AS coupon_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "resource_bit_id",
+        "expression": "GET_JSON_OBJECT(event_extra, '$.resource_bit_id') AS resource_bit_id",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "pay_success"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "9": "------------------------------",
+    "12": "表达式分区建表才支持 这种写法---",
+    "13": "要先去重",
+    "24": "数据上报时间",
+    "28": "事件id相同的数据保留当天上报的第一条 数据去重的排序",
+    "63": "充值表不要这个条件",
+    "64": "where get_json_object(event_extra,'$.reel_id') >0  -- 过滤掉没有剧code的数据-------------"
+  },
+  "business_enrichment": {
+    "summary": "统计每日App用户支付成功事件的中间层数据，用于交易分析。",
+    "use_case": "数据开发和分析师使用，作为底层明细与上层报表的桥梁，用于计算支付转化率等交易指标。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('pay_success')",
+        "meaning": "仅筛选“支付成功”的埋点事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端所有埋点事件的底层明细数据",
+      "pay_success": "提取支付成功事件的临时数据集"
+    }
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "file": "dwm/dwm_market_user_bf_act_entry_show_click_all_1d.sql",
+  "target_table": "dwm.dwm_market_user_bf_act_entry_show_click_all_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "event_name",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_id, a.event_name, a.server_time, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.scene') AS \"scene\", GET_JSON_OBJECT(a.event_extra, '$.resource_bit_id') AS resource_bit_id, GET_JSON_OBJECT(a.event_extra, '$.module_id') AS module_id, GET_JSON_OBJECT(a.event_extra, '$.position_id') AS position_id, GET_JSON_OBJECT(a.event_extra, '$.skip_type') AS \"skip_type\", GET_JSON_OBJECT(a.event_extra, '$.activity_name') AS activity_name, GET_JSON_OBJECT(a.event_extra, '$.activity_id') AS activity_id, GET_JSON_OBJECT(a.event_extra, '$.h5_address') AS h5_address, GET_JSON_OBJECT(a.event_extra, '$.audience_id') AS audience_id, CAST(GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS INT) AS short_play_code "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_info",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_name",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "scene",
+        "resource_bit_id",
+        "module_id",
+        "position_id",
+        "skip_type",
+        "activity_name",
+        "activity_id",
+        "h5_address",
+        "audience_id",
+        "short_play_code",
+        "event_id",
+        "server_time",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.event_name, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.\"scene\", a.resource_bit_id, a.module_id, a.position_id, a.skip_ty",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_name",
+        "expression": "a.event_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"scene\"",
+        "expression": "a.\"scene\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.resource_bit_id",
+        "expression": "a.resource_bit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.module_id",
+        "expression": "a.module_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.position_id",
+        "expression": "a.position_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.skip_type",
+        "expression": "a.skip_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.activity_name",
+        "expression": "a.activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.activity_id",
+        "expression": "a.activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.h5_address",
+        "expression": "a.h5_address",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.audience_id",
+        "expression": "a.audience_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "show_click_cnt",
+        "expression": "COUNT(1) AS show_click_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(server_time) AS fst_tm /*  当天首次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(server_time) AS lst_tm /* 当天末次推送时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "order_info",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "表达式分区建表才支持 这种写法---",
+    "32": "数据上报时间",
+    "78": "当天首次推送时间",
+    "79": "当天末次推送时间"
+  },
+  "business_enrichment": {
+    "summary": "统计单日用户粒度的活动入口曝光与点击汇总数据，用于营销活动效果分析。",
+    "use_case": "营销运营和产品经理使用，用于分析活动入口的曝光点击转化效果，优化活动推送策略和入口位置。",
+    "metric_meanings": {
+      "show_click_cnt": "活动入口的曝光或点击总次数",
+      "fst_tm": "当天首次推送或触达的时间",
+      "lst_tm": "当天末次推送或触达的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('bf_act_entry_show_all', 'bf_act_entry_click_all')",
+        "meaning": "仅筛选活动入口的曝光和点击事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端活动入口曝光与点击明细",
+      "order_info": "过滤后的活动曝光点击中间结果",
+      "dim.dim_user_account_view": "关联获取用户账户基础维度信息"
+    }
+  }
+}

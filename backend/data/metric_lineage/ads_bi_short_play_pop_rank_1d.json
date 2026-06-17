@@ -1,0 +1,998 @@
+{
+  "file": "ads/ads_bi_short_play_pop_rank_1d.sql",
+  "target_table": "ads.ads_bi_short_play_pop_rank_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "play_time_real",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "watch_cnt",
+            "dt",
+            "user_id",
+            "episode",
+            "lock_begin",
+            "eff_watch_cnt"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(a.app_language, '_h|_H|-h', '-H') AS app_language, a.short_play_code, SUM(a.watch_cnt) AS watch_cnt, COUNT(DISTINCT CASE WHEN a.episode = a.lock_begin THEN user_id ELSE NULL END) AS acc_unlock_unt, COUNT(DISTINCT CASE WHEN a.eff_watch_cnt > 0 THEN user_id ELSE NULL END) AS eff_watch_unt FROM dwm.dwm_watch_user_play_time_real_1d AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_code = b.short_play_code WHERE dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "play_time_real_td",
+      "sources": [
+        {
+          "table": "dws.dws_watch_short_play_td",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "watch_unt",
+            "end_episode_watch_unt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(a.app_language, '_h|_H|-h', '-H') AS app_language, a.short_play_code, BITMAP_UNION_COUNT(watch_unt) AS reel_play_total_unt, BITMAP_UNION_COUNT(end_episode_watch_unt) AS finish_reel_play_total_unt FROM dws.dws_watch_short_play_td AS a WHERE dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "ad_impressions",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_impressions_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "show_cnt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(app_language, '_h|_H|-h', '-H') AS app_language, short_play_code, SUM(show_cnt) AS impressions_cnt FROM dwm.dwm_ad_user_ad_impressions_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "short_play_grow",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt BETWEEN DATE_SUB('${date_var}', 3) AND '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "dt",
+            "watch_cnt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(app_language, '_h|_H|-h', '-H') AS app_language, short_play_code, SUM(CASE WHEN dt BETWEEN DATE_SUB('${date_var}', 2) AND DATE_SUB('${date_var}', 0) THEN watch_cnt ELSE NULL END) AS cur_watch_cnt, SUM(CASE WHEN dt BETWEEN DATE_SUB('${date_var}', 3) AND DATE_SUB('${date_var}', 1) THEN watch_cnt ELSE NULL END) AS pre_watch_cnt FROM dwm.dwm_watch_user_play_time_real_1d AS a WHERE a.dt BETWEEN DATE_SUB('${date_var}', 3) AND '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "cost",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "cost_amt",
+            "click_cnt",
+            "impress_cnt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(a.app_language, '_h|_H|-h', '-H') AS app_language, a.short_play_code, SUM(cost_amt) AS spend, SUM(click_cnt) AS clicks, SUM(impress_cnt) AS impressions FROM dwm.dwm_ad_advert_place_cost_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "unlock",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND event_name IN ('episode_unlock_success', 'episode_unlock_ad_success', 'episode_unlock_free_success')",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "app_language",
+            "dt",
+            "event_name",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, REGEXP_REPLACE(a.app_language, '_h|_H|-h', '-H') AS app_language, COUNT(DISTINCT CASE WHEN CAST(GET_JSON_OBJECT(a.event_extra, '$.episode') AS INT) = CAST(GET_JSON_OBJECT(a.event_extra, '$.lock_begin') AS INT) + 1 THEN a.user_id ELSE NULL END) AS unlock_unt FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND event_name IN ('episode_unlock_success', 'episode_unlock_ad_success', 'episode_unlock_free_success') GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "like_click",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND event_name = 'like_click'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "app_language",
+            "dt",
+            "event_name",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, REGEXP_REPLACE(a.app_language, '_h|_H|-h', '-H') AS app_language, COUNT(DISTINCT CASE WHEN event_name = 'like_click' THEN a.user_id ELSE NULL END) AS like_click_unt FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND event_name = 'like_click' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_order_subscrible_ad_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "all_income_fix_amt",
+            "ad_amt_fix",
+            "dt",
+            "user_id",
+            "is_order_user",
+            "is_subscription_user"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT short_play_code, REGEXP_REPLACE(app_language, '_h|_H|-h', '-H') AS app_language, COUNT(DISTINCT CASE WHEN is_order_user = 1 OR is_subscription_user = 1 THEN user_id ELSE NULL END) AS pay_unt, SUM(all_income_fix_amt) AS all_income_fix_amt, SUM(ad_amt_fix) AS ad_amt_fix FROM ads.ads_wide_user_order_subscrible_ad_1d WHERE dt = '${date_var}' GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "search",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_enter_reel_play_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND page_from IN ('search_result', 'all_search', 'search_recommend')",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "app_language",
+            "enter_cnt",
+            "dt",
+            "page_from"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT REGEXP_REPLACE(app_language, '_h|_H|-h', '-H') AS app_language, short_play_code, SUM(enter_cnt) * (FLOOR(RAND() * 10) % 5 + 5) AS search_score FROM dwm.dwm_watch_user_enter_reel_play_1d WHERE dt = '${date_var}' AND page_from IN ('search_result', 'all_search', 'search_recommend') GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "temp1",
+      "sources": [
+        {
+          "table": "play_time_real",
+          "alias": "t1",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "watch_cnt",
+            "eff_watch_unt",
+            "acc_unlock_unt"
+          ]
+        },
+        {
+          "table": "play_time_real_td",
+          "alias": "t2",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "finish_reel_play_total_unt",
+            "reel_play_total_unt"
+          ]
+        },
+        {
+          "table": "ad_impressions",
+          "alias": "t3",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "impressions_cnt"
+          ]
+        },
+        {
+          "table": "short_play_grow",
+          "alias": "t4",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "cur_watch_cnt",
+            "pre_watch_cnt"
+          ]
+        },
+        {
+          "table": "cost",
+          "alias": "t5",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "spend",
+            "clicks",
+            "impressions"
+          ]
+        },
+        {
+          "table": "unlock",
+          "alias": "t6",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "unlock_unt"
+          ]
+        },
+        {
+          "table": "like_click",
+          "alias": "t7",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "like_click_unt"
+          ]
+        },
+        {
+          "table": "pay",
+          "alias": "t8",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "pay_unt",
+            "all_income_fix_amt",
+            "ad_amt_fix"
+          ]
+        },
+        {
+          "table": "search",
+          "alias": "t9",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "search_score"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT app_language, short_play_code, spend, CASE WHEN watch_cnt > 0 THEN watch_cnt ELSE NULL END AS watch_cnt, finish_reel_play_total_unt, reel_play_total_unt, CASE WHEN finish_watch_rate > 0 THEN finish_watch_rate ELSE NULL END AS finish_watch_rate, pay_unt, eff_watch_unt, CASE WHEN pay_rate > 0 THEN pay_rate ELSE NULL END AS pay_rate, all_income_fix_amt, CASE WHEN avg_pay_amt > 0 THEN avg_pay_amt ELSE NULL END AS avg_pay_amt, ad_amt_fix, impressions_cnt, CASE WHEN ad_k_amt > 0 THEN ad_k_amt ELSE NULL END AS ad_k_amt, cur_watch_cnt, pre_watch_cnt, CASE WHEN watch_grow_rate > 0 THEN watch_grow_rate ELSE NULL END AS watch_grow_rate, clicks, impressions, CASE WHEN ctr > 0 THEN ctr ELSE NULL END AS ctr, unlock_unt, acc_unlock_unt, CASE WHEN lock_rate > 0 THEN lock_rate ELSE NULL END AS lock_"
+    },
+    {
+      "cte_name": "temp2",
+      "sources": [
+        {
+          "table": "temp1",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "watch_cnt",
+            "finish_watch_rate",
+            "pay_rate",
+            "avg_pay_amt",
+            "ad_k_amt",
+            "watch_grow_rate",
+            "ctr",
+            "lock_rate",
+            "like_rate"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT app_language, PERCENTILE_CONT(CASE WHEN watch_cnt > 30 THEN watch_cnt ELSE NULL END, 0.25) AS watch_q1_cnt, PERCENTILE_CONT(CASE WHEN watch_cnt > 30 THEN watch_cnt ELSE NULL END, 0.5) AS watch_q2_cnt, PERCENTILE_CONT(CASE WHEN watch_cnt > 30 THEN watch_cnt ELSE NULL END, 0.75) AS watch_q3_cnt, PERCENTILE_CONT(CASE WHEN watch_cnt > 30 THEN watch_cnt ELSE NULL END, 1) AS watch_q4_cnt, PERCENTILE_CONT(CASE WHEN finish_watch_rate > 0 THEN finish_watch_rate ELSE NULL END, 0.25) AS finish_watch_q1_rate, PERCENTILE_CONT(CASE WHEN finish_watch_rate > 0 THEN finish_watch_rate ELSE NULL END, 0.5) AS finish_watch_q2_rate, PERCENTILE_CONT(CASE WHEN finish_watch_rate > 0 THEN finish_watch_rate ELSE NULL END, 0.75) AS finish_watch_q3_rate, PERCENTILE_CONT(CASE WHEN finish_watch_rate > 0 THEN fini"
+    },
+    {
+      "cte_name": "temp3",
+      "sources": [
+        {
+          "table": "temp1",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "*",
+            "app_language",
+            "watch_cnt",
+            "finish_watch_rate",
+            "pay_rate",
+            "avg_pay_amt",
+            "ad_k_amt",
+            "watch_grow_rate",
+            "ctr",
+            "lock_rate",
+            "like_rate"
+          ]
+        },
+        {
+          "table": "temp2",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "watch_q1_cnt",
+            "watch_q2_cnt",
+            "watch_q3_cnt",
+            "watch_q4_cnt",
+            "finish_watch_q1_rate",
+            "finish_watch_q2_rate",
+            "finish_watch_q3_rate",
+            "finish_watch_q4_rate",
+            "pay_q1_rate",
+            "pay_q2_rate",
+            "pay_q3_rate",
+            "pay_q4_rate",
+            "avg_pay_q1_amt",
+            "avg_pay_q2_amt",
+            "avg_pay_q3_amt",
+            "avg_pay_q4_amt",
+            "ad_k_q1_amt",
+            "ad_k_q2_amt",
+            "ad_k_q3_amt",
+            "ad_k_q4_amt",
+            "watch_grow_q1_rate",
+            "watch_grow_q2_rate",
+            "watch_grow_q3_rate",
+            "watch_grow_q4_rate",
+            "ctr_q1_rate",
+            "ctr_q2_rate",
+            "ctr_q3_rate",
+            "ctr_q4_rate",
+            "lock_q1_rate",
+            "lock_q2_rate",
+            "lock_q3_rate",
+            "lock_q4_rate",
+            "like_q1_rate",
+            "like_q2_rate",
+            "like_q3_rate",
+            "like_q4_rate",
+            "app_language",
+            "watch_cnt",
+            "finish_watch_rate",
+            "pay_rate",
+            "avg_pay_amt",
+            "ad_k_amt",
+            "watch_grow_rate",
+            "ctr",
+            "lock_rate",
+            "like_rate"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT temp1.*, temp2.watch_q1_cnt, temp2.watch_q2_cnt, temp2.watch_q3_cnt, temp2.watch_q4_cnt, temp2.finish_watch_q1_rate, temp2.finish_watch_q2_rate, temp2.finish_watch_q3_rate, temp2.finish_watch_q4_rate, temp2.pay_q1_rate, temp2.pay_q2_rate, temp2.pay_q3_rate, temp2.pay_q4_rate, temp2.avg_pay_q1_amt, temp2.avg_pay_q2_amt, temp2.avg_pay_q3_amt, temp2.avg_pay_q4_amt, temp2.ad_k_q1_amt, temp2.ad_k_q2_amt, temp2.ad_k_q3_amt, temp2.ad_k_q4_amt, temp2.watch_grow_q1_rate, temp2.watch_grow_q2_rate, temp2.watch_grow_q3_rate, temp2.watch_grow_q4_rate, temp2.ctr_q1_rate, temp2.ctr_q2_rate, temp2.ctr_q3_rate, temp2.ctr_q4_rate, temp2.lock_q1_rate, temp2.lock_q2_rate, temp2.lock_q3_rate, temp2.lock_q4_rate, temp2.like_q1_rate, temp2.like_q2_rate, temp2.like_q3_rate, temp2.like_q4_rate, (((RANK() OV"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "temp3",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "short_play_code",
+        "app_language",
+        "watch_cnt",
+        "dt",
+        "event_extra",
+        "user_id",
+        "episode",
+        "lock_begin",
+        "eff_watch_cnt"
+      ],
+      "temp1": [
+        "*",
+        "app_language"
+      ],
+      "temp2": [
+        "watch_q1_cnt",
+        "watch_q2_cnt",
+        "watch_q3_cnt",
+        "watch_q4_cnt",
+        "finish_watch_q1_rate",
+        "finish_watch_q2_rate",
+        "finish_watch_q3_rate",
+        "finish_watch_q4_rate",
+        "pay_q1_rate",
+        "pay_q2_rate",
+        "pay_q3_rate",
+        "pay_q4_rate",
+        "avg_pay_q1_amt",
+        "avg_pay_q2_amt",
+        "avg_pay_q3_amt",
+        "avg_pay_q4_amt",
+        "ad_k_q1_amt",
+        "ad_k_q2_amt",
+        "ad_k_q3_amt",
+        "ad_k_q4_amt",
+        "watch_grow_q1_rate",
+        "watch_grow_q2_rate",
+        "watch_grow_q3_rate",
+        "watch_grow_q4_rate",
+        "ctr_q1_rate",
+        "ctr_q2_rate",
+        "ctr_q3_rate",
+        "ctr_q4_rate",
+        "lock_q1_rate",
+        "lock_q2_rate",
+        "lock_q3_rate",
+        "lock_q4_rate",
+        "like_q1_rate",
+        "like_q2_rate",
+        "like_q3_rate",
+        "like_q4_rate",
+        "app_language"
+      ],
+      "b": [
+        "short_play_code"
+      ],
+      "t1": [
+        "app_language",
+        "short_play_code",
+        "watch_cnt",
+        "eff_watch_unt",
+        "acc_unlock_unt"
+      ],
+      "t2": [
+        "app_language",
+        "short_play_code",
+        "finish_reel_play_total_unt",
+        "reel_play_total_unt"
+      ],
+      "t3": [
+        "app_language",
+        "short_play_code",
+        "impressions_cnt"
+      ],
+      "t4": [
+        "app_language",
+        "short_play_code",
+        "cur_watch_cnt",
+        "pre_watch_cnt"
+      ],
+      "t5": [
+        "app_language",
+        "short_play_code",
+        "spend",
+        "clicks",
+        "impressions"
+      ],
+      "t6": [
+        "app_language",
+        "short_play_code",
+        "unlock_unt"
+      ],
+      "t7": [
+        "app_language",
+        "short_play_code",
+        "like_click_unt"
+      ],
+      "t8": [
+        "app_language",
+        "short_play_code",
+        "pay_unt",
+        "all_income_fix_amt",
+        "ad_amt_fix"
+      ],
+      "t9": [
+        "app_language",
+        "short_play_code",
+        "search_score"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "spend",
+        "expression": "spend",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_reel_play_total_unt",
+        "expression": "finish_reel_play_total_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "reel_play_total_unt",
+        "expression": "reel_play_total_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_rate",
+        "expression": "finish_watch_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff_watch_unt",
+        "expression": "eff_watch_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_rate",
+        "expression": "pay_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income_fix_amt",
+        "expression": "all_income_fix_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_amt",
+        "expression": "avg_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_amt_fix",
+        "expression": "ad_amt_fix",
+        "is_aggregate": false
+      },
+      {
+        "name": "impressions_cnt",
+        "expression": "impressions_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_amt",
+        "expression": "ad_k_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "cur_watch_cnt",
+        "expression": "cur_watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pre_watch_cnt",
+        "expression": "pre_watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_rate",
+        "expression": "watch_grow_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "clicks",
+        "expression": "clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "impressions",
+        "expression": "impressions",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr",
+        "expression": "ctr",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_unt",
+        "expression": "unlock_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "acc_unlock_unt",
+        "expression": "acc_unlock_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_rate",
+        "expression": "lock_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_click_unt",
+        "expression": "like_click_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_rate",
+        "expression": "like_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "search_score",
+        "expression": "search_score",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_q1_cnt",
+        "expression": "watch_q1_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_q2_cnt",
+        "expression": "watch_q2_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_q3_cnt",
+        "expression": "watch_q3_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_q4_cnt",
+        "expression": "watch_q4_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_q1_rate",
+        "expression": "finish_watch_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_q2_rate",
+        "expression": "finish_watch_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_q3_rate",
+        "expression": "finish_watch_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_q4_rate",
+        "expression": "finish_watch_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_q1_rate",
+        "expression": "pay_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_q2_rate",
+        "expression": "pay_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_q3_rate",
+        "expression": "pay_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_q4_rate",
+        "expression": "pay_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_q1_amt",
+        "expression": "avg_pay_q1_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_q2_amt",
+        "expression": "avg_pay_q2_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_q3_amt",
+        "expression": "avg_pay_q3_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_q4_amt",
+        "expression": "avg_pay_q4_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_q1_amt",
+        "expression": "ad_k_q1_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_q2_amt",
+        "expression": "ad_k_q2_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_q3_amt",
+        "expression": "ad_k_q3_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_q4_amt",
+        "expression": "ad_k_q4_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_q1_rate",
+        "expression": "watch_grow_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_q2_rate",
+        "expression": "watch_grow_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_q3_rate",
+        "expression": "watch_grow_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_q4_rate",
+        "expression": "watch_grow_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr_q1_rate",
+        "expression": "ctr_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr_q2_rate",
+        "expression": "ctr_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr_q3_rate",
+        "expression": "ctr_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr_q4_rate",
+        "expression": "ctr_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_q1_rate",
+        "expression": "lock_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_q2_rate",
+        "expression": "lock_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_q3_rate",
+        "expression": "lock_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_q4_rate",
+        "expression": "lock_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_q1_rate",
+        "expression": "like_q1_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_q2_rate",
+        "expression": "like_q2_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_q3_rate",
+        "expression": "like_q3_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_q4_rate",
+        "expression": "like_q4_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_percent",
+        "expression": "CASE WHEN watch_percent > 1 THEN NULL ELSE watch_percent END AS watch_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "finish_watch_percent",
+        "expression": "CASE WHEN finish_watch_percent > 1 THEN NULL ELSE finish_watch_percent END AS finish_watch_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_percent",
+        "expression": "CASE WHEN pay_percent > 1 THEN NULL ELSE pay_percent END AS pay_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "avg_pay_percent",
+        "expression": "CASE WHEN avg_pay_percent > 1 THEN NULL ELSE avg_pay_percent END AS avg_pay_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_k_percent",
+        "expression": "CASE WHEN ad_k_percent > 1 THEN NULL ELSE ad_k_percent END AS ad_k_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_grow_percent",
+        "expression": "CASE WHEN watch_grow_percent > 1 THEN NULL ELSE watch_grow_percent END AS watch_grow_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "ctr_percent",
+        "expression": "CASE WHEN ctr_percent > 1 THEN NULL ELSE ctr_percent END AS ctr_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_percent",
+        "expression": "CASE WHEN lock_percent > 1 THEN NULL ELSE lock_percent END AS lock_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "like_percent",
+        "expression": "CASE WHEN like_percent > 1 THEN NULL ELSE like_percent END AS like_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "dim.dim_short_play_id_info",
+    "dws.dws_watch_short_play_td",
+    "dwm.dwm_ad_user_ad_impressions_1d",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "ads.ads_wide_user_order_subscrible_ad_1d",
+    "dwm.dwm_watch_user_enter_reel_play_1d",
+    "play_time_real",
+    "play_time_real_td",
+    "ad_impressions",
+    "short_play_grow",
+    "cost",
+    "unlock",
+    "like_click",
+    "pay",
+    "search",
+    "temp1",
+    "temp2",
+    "temp3"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计短剧每日播放、解锁及变现数据，用于生成短剧热度排行榜。",
+    "use_case": "内容与运营团队使用。用于评估短剧热度及变现能力，辅助制定内容采购、推广资源倾斜及广告投放策略。",
+    "metric_meanings": {
+      "watch_cnt": "当日短剧总观看次数",
+      "eff_watch_cnt": "当日短剧有效观看次数",
+      "watch_unt": "短剧历史累计观看用户数",
+      "show_cnt": "当日短剧内广告展示总次数",
+      "cost_amt": "当日短剧广告投放消耗总金额",
+      "unlock_cnt": "当日短剧剧集解锁总次数（含免费与广告）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "condition": "WHERE a.dt BETWEEN DATE_SUB('${date_var}', 3) AND '${date_var}'",
+        "meaning": "限定近3天数据，用于计算播放增长趋势"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE a.dt = '${date_var}' AND event_name IN ('episode_unlock_success', 'episode_unlock_ad_success', 'episode_unlock_free_success')",
+        "meaning": "筛选各类剧集解锁成功事件"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供短剧每日播放次数与有效观看数据",
+      "dim.dim_short_play_id_info": "提供短剧基础属性与维度信息",
+      "dws.dws_watch_short_play_td": "提供短剧历史累计观看与完播用户数据",
+      "dwm.dwm_ad_user_ad_impressions_1d": "提供短剧每日广告展示数据",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供短剧每日广告投放消耗与点击数据",
+      "dwd.dwd_flow_app_event_all_view": "提供用户解锁剧集与点赞等行为明细数据"
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "file": "ads/ads_wide_user_order_subscrible_ad_1d.sql",
+  "target_table": "ads.ads_wide_user_order_subscrible_ad_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "new_user",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "is_valid_report_v3"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, a.user_id, b.user_id AS match_id FROM (SELECT DISTINCT user_id FROM dim.dim_user_account_view WHERE dt = '${date_var}') AS a FULL JOIN (SELECT DISTINCT user_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1) AS b ON a.user_id = b.user_id"
+    },
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "t1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "country_code",
+            "app_version",
+            "app_language",
+            "campaign_id",
+            "ad_match_id",
+            "pay_amt",
+            "pay_net_amt",
+            "pay_cnt",
+            "short_play_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "new_user",
+          "alias": "t2",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt",
+            "pay_cnt",
+            "pay_net_amt",
+            "dt",
+            "order_status",
+            "user_id",
+            "match_id"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "t3",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "pay_amt",
+            "pay_cnt",
+            "short_play_id",
+            "pay_net_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "t1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}' AND t1.status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "country_code",
+            "app_version",
+            "app_language",
+            "campaign_id",
+            "ad_match_id",
+            "short_play_code",
+            "pay_amt",
+            "pay_net_amt",
+            "pay_cnt",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "t1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "platform",
+            "country_code",
+            "app_version",
+            "app_language",
+            "campaign_id",
+            "ad_match_id",
+            "short_play_code",
+            "ecpm",
+            "ad_unit_id"
+          ]
+        },
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "t2",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE t1.dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "ecpm",
+            "ad_unit",
+            "rate",
+            "dt",
+            "country_code"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, MD5(CONCAT_WS('-', COALESCE(a.user_id, b.user_id, c.user_id), COALESCE(a.platform, b.platform, c.platform), COALESCE(a.country_code, b.country_code, c.country_code), COALESCE(a.app_version, b.app_version, c.app_version), COALESCE(a.app_language, b.app_language, c.app_language), COALESCE(a.campaign_id, b.campaign_id, c.campaign_id), COALESCE(a.ad_match_id, b.ad_match_id, c.ad_match_id), COALESCE(a.short_play_code, b.short_play_code, c.short_play_code))) AS md5_key, COALESCE(a.user_id, b.user_id, c.user_id) AS user_id, COALESCE(a.platform, b.platform, c.platform) AS platform, COALESCE(a.country_code, b.country_code, c.country_code) AS country_code, COALESCE(a.app_version, b.app_version, c.app_version) AS app_version, COALESCE(a.app_language, b.app_language, c.app_"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_info",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "platform",
+        "country_code",
+        "app_version",
+        "app_language",
+        "campaign_id",
+        "ad_match_id",
+        "short_play_code",
+        "order_amt",
+        "order_net_amt",
+        "order_cnt",
+        "refund_order_amt",
+        "refund_order_net_amt",
+        "refund_order_cnt",
+        "new_user_order_amt",
+        "new_user_order_net_amt",
+        "new_user_order_cnt",
+        "new_user_refund_order_amt",
+        "new_user_refund_order_net_amt",
+        "new_user_refund_order_cnt",
+        "dt"
+      ],
+      "b": [
+        "user_id",
+        "platform",
+        "country_code",
+        "app_version",
+        "app_language",
+        "campaign_id",
+        "ad_match_id",
+        "short_play_code",
+        "subscription_amt",
+        "subscription_net_amt",
+        "subscription_cnt",
+        "refund_subscription_amt",
+        "refund_subscription_net_amt",
+        "refund_subscription_cnt",
+        "new_user_subscription_amt",
+        "new_user_subscription_net_amt",
+        "new_user_subscription_cnt",
+        "new_user_refund_subscription_amt",
+        "new_user_refund_subscription_net_amt",
+        "new_user_refund_subscription_cnt",
+        "dt"
+      ],
+      "c": [
+        "user_id",
+        "platform",
+        "country_code",
+        "app_version",
+        "app_language",
+        "campaign_id",
+        "ad_match_id",
+        "short_play_code",
+        "ad_amt",
+        "ad_fix_amt",
+        "ad_cnt",
+        "new_user_ad_amt",
+        "new_user_ad_fix_amt",
+        "new_user_ad_cnt",
+        "dt"
+      ],
+      "t1": [
+        "dt",
+        "user_id",
+        "platform",
+        "country_code",
+        "app_version",
+        "app_language",
+        "campaign_id",
+        "ad_match_id",
+        "short_play_code",
+        "pay_net_amt",
+        "short_play_id",
+        "status",
+        "ad_unit_id"
+      ],
+      "t3": [
+        "short_play_code",
+        "short_play_id",
+        "dt",
+        "user_id",
+        "match_id"
+      ],
+      "t2": [
+        "dt",
+        "ad_unit",
+        "user_id",
+        "match_id",
+        "rate",
+        "country_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(order_amt, 0) + COALESCE(subscription_amt, 0) + COA",
+        "expression": "COALESCE(order_amt, 0) + COALESCE(subscription_amt, 0) + COALESCE(ad_amt, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(order_amt, 0) + COALESCE(subscription_amt, 0) + COA",
+        "expression": "COALESCE(order_amt, 0) + COALESCE(subscription_amt, 0) + COALESCE(ad_fix_amt, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(new_user_order_amt, 0) + COALESCE(new_user_subscrip",
+        "expression": "COALESCE(new_user_order_amt, 0) + COALESCE(new_user_subscription_amt, 0) + COALESCE(new_user_ad_amt, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(new_user_order_amt, 0) + COALESCE(new_user_subscrip",
+        "expression": "COALESCE(new_user_order_amt, 0) + COALESCE(new_user_subscription_amt, 0) + COALESCE(new_user_ad_fix_amt, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_order_user",
+        "expression": "CASE WHEN SUM(order_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_order_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_subscription_user",
+        "expression": "CASE WHEN SUM(subscription_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_subscription_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_ad_user",
+        "expression": "CASE WHEN SUM(ad_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_ad_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_order_refund_user",
+        "expression": "CASE WHEN SUM(refund_order_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_order_refund_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_subscription_refund_user",
+        "expression": "CASE WHEN SUM(refund_subscription_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_subscription_refund_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_new_order_user",
+        "expression": "CASE WHEN SUM(new_user_order_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_new_order_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_new_subscription_user",
+        "expression": "CASE WHEN SUM(new_user_subscription_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_new_subscription_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_new_ad_user",
+        "expression": "CASE WHEN SUM(new_user_ad_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_new_ad_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_new_order_refund_user",
+        "expression": "CASE WHEN SUM(new_user_refund_order_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_new_order_refund_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "is_new_subscription_refund_user",
+        "expression": "CASE WHEN SUM(new_user_refund_subscription_cnt) OVER (PARTITION BY user_id) > 0 THEN 1 ELSE 0 END AS is_new_subscription_refund_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl",
+        "expression": "NOW() AS etl",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dwm.dwm_trade_user_order_1d",
+    "new_user",
+    "dim.dim_short_play_id_info",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dim.dim_admob_amt_fix_rate_info",
+    "order_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "每日用户订单、订阅及广告行为宽表，用于分析用户商业化价值。",
+    "use_case": "商业化和运营团队使用。用于分析新老用户付费与广告变现行为，评估用户价值，优化买量投放与变现策略。",
+    "metric_meanings": {
+      "is_order_user": "当日是否有订单记录（订单数大于0）",
+      "is_subscription_user": "当日是否有订阅记录（订阅数大于0）",
+      "is_ad_user": "当日是否有广告行为（广告数大于0）",
+      "is_order_refund_user": "当日是否发生订单退款",
+      "is_subscription_refund_user": "当日是否发生订阅退款",
+      "is_new_order_user": "当日是否有新用户订单",
+      "is_new_subscription_user": "当日是否有新用户订阅",
+      "is_new_ad_user": "当日是否有新用户广告行为",
+      "is_new_order_refund_user": "当日是否发生新用户订单退款",
+      "is_new_subscription_refund_user": "当日是否发生新用户订阅退款"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1",
+        "meaning": "筛选有效的V3版本广告上报数据"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或已退款的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选生效中、已支付或已退款的订阅"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供用户账户基础信息",
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告匹配与归因明细数据",
+      "dwm.dwm_trade_user_order_1d": "提供用户单日订单交易汇总数据",
+      "dim.dim_short_play_id_info": "提供短剧基础属性信息",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户单日订阅交易汇总数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户单日广告变现收益数据",
+      "dim.dim_admob_amt_fix_rate_info": "提供AdMob广告汇率转换信息"
+    }
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "file": "ads/ads_bs_platform_day_report_v3_bak.sql",
+  "target_table": "ads.ads_bs_platform_day_report_v3",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_bs_day_report_v3",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "country_code",
+      "platform"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_pay",
+        "expression": "SUM(all_pay) AS all_pay /* 9.1 计算支付数据，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_order",
+        "expression": "SUM(all_order) AS all_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription",
+        "expression": "SUM(all_subscription) AS all_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_pay",
+        "expression": "SUM(new_user_pay) AS new_user_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_order",
+        "expression": "SUM(new_user_order) AS new_user_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_subscription",
+        "expression": "SUM(new_user_subscription) AS new_user_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_count",
+        "expression": "SUM(pay_user_count) AS pay_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_user_count",
+        "expression": "SUM(order_user_count) AS order_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "subscription_user_count",
+        "expression": "SUM(subscription_user_count) AS subscription_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_pay_count",
+        "expression": "SUM(new_user_pay_count) AS new_user_pay_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_order_count",
+        "expression": "SUM(new_user_order_count) AS new_user_order_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_subscription_count",
+        "expression": "SUM(new_user_subscription_count) AS new_user_subscription_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income",
+        "expression": "SUM(all_ad_income) AS all_ad_income /* 9.2 计算广告收入，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_ad_income",
+        "expression": "SUM(new_ad_income) AS new_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income_fix",
+        "expression": "SUM(all_ad_income_fix) AS all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_ad_income_fix",
+        "expression": "SUM(new_ad_income_fix) AS new_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "active_user_count",
+        "expression": "SUM(active_user_count) AS active_user_count /* 9.3 计算活跃用户数，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_count",
+        "expression": "SUM(new_user_count) AS new_user_count /* 9.4 计算新增用户数，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "pv",
+        "expression": "SUM(pv) AS pv /* 9.5 计算广告点击数据，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "button_clicks",
+        "expression": "SUM(button_clicks) AS button_clicks",
+        "is_aggregate": true
+      },
+      {
+        "name": "spend",
+        "expression": "SUM(spend) AS spend /* 9.6 计算消耗数据，使用hi_day_report_v3数据求和，查询ck */",
+        "is_aggregate": true
+      },
+      {
+        "name": "clicks",
+        "expression": "SUM(clicks) AS clicks",
+        "is_aggregate": true
+      },
+      {
+        "name": "gross_impressions",
+        "expression": "SUM(gross_impressions) AS gross_impressions",
+        "is_aggregate": true
+      },
+      {
+        "name": "impressions",
+        "expression": "SUM(impressions) AS impressions",
+        "is_aggregate": true
+      },
+      {
+        "name": "update_time",
+        "expression": "MAX(cost_update_time) AS update_time",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(SUM(all_pay), 0) /* 其他字段 */ + COALESCE(SUM(all_ad_income), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_income",
+        "expression": "SUM(new_user_income) AS new_user_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "COALESCE(SUM(all_pay), 0) + COALESCE(SUM(all_ad_income_fix), 0) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_income_fix",
+        "expression": "SUM(new_user_income_fix) AS new_user_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "create_time",
+        "expression": "NOW() AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "ver",
+        "expression": "NULL AS ver",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_del",
+        "expression": "NULL AS is_del",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_bs_day_report_v3"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE shorttvData.hi_platform_day_report_v3 (",
+    "2": "`id` Int64 COMMENT '主键ID',",
+    "3": "`dt` Date COMMENT '日期',",
+    "4": "`country_code` String COMMENT '投放国家',",
+    "5": "`platform` Int64 COMMENT '平台',",
+    "6": "`spend` Float64 COMMENT '总消耗',",
+    "7": "`clicks` Int64 COMMENT '点击数',",
+    "8": "`impressions` Int64 COMMENT '展示数',",
+    "9": "`gross_impressions` Int64 COMMENT '总展示数（包括无效展示）',",
+    "10": "`pv` Int64 COMMENT '落地页PV',",
+    "11": "`button_clicks` Int64 COMMENT '按钮点击次数',",
+    "12": "`all_income` Float64 COMMENT '总收入',",
+    "13": "`all_pay` Float64 COMMENT '内购+订阅总收入',",
+    "14": "`all_ad_income` Float64 COMMENT '广告总收入',",
+    "15": "`new_user_income` Float64 COMMENT '新用户收入',",
+    "16": "`new_user_pay` Float64 COMMENT '新用户内购收入',",
+    "17": "`new_ad_income` Float64 COMMENT '新用户广告收入',",
+    "18": "`new_user_count` Int64 COMMENT '新增用户数',",
+    "19": "`new_user_pay_count` Int64 COMMENT '新增充值用户数',",
+    "20": "`pay_user_count` Int64 COMMENT '充值用户数',",
+    "21": "`active_user_count` Int64 COMMENT '活跃用户数',",
+    "22": "`create_time` DateTime COMMENT '创建时间',",
+    "23": "`update_time` DateTime COMMENT '更新时间',",
+    "24": "`all_order` Float64 COMMENT '内购收入',",
+    "25": "`all_subscription` Float64 COMMENT '订阅收入',",
+    "26": "`new_user_order` Float64 COMMENT '新用户内购收入',",
+    "27": "`new_user_subscription` Float64 COMMENT '新用户订阅收入',",
+    "28": "`order_user_count` Int64 COMMENT '内购用户数',",
+    "29": "`subscription_user_count` Int64 COMMENT '订阅用户数',",
+    "30": "`new_user_order_count` Int64 COMMENT '新增内购用户数',",
+    "31": "`new_user_subscription_count` Int64 COMMENT '新增用订阅户数',",
+    "32": "`all_income_fix` Float64 COMMENT '总收入（修正后）',",
+    "33": "`all_ad_income_fix` Float64 COMMENT '广告总收入（修正后）',",
+    "34": "`new_user_income_fix` Float64 COMMENT '新用户收入（修正后）',",
+    "35": "`new_ad_income_fix` Float64 COMMENT '新用户广告收入（修正后）',",
+    "36": "`ver` Int64,",
+    "37": "`is_del` UInt8",
+    "38": ") ENGINE = Distributed (",
+    "39": "'ch_cluster',",
+    "40": "'shorttvData',",
+    "41": "'l_hi_platform_day_report_v3',",
+    "42": "intHash64 ( id ))",
+    "45": "CREATE TABLE shorttvData.hi_day_report_v3 (",
+    "46": "`id` Int64 COMMENT '主键ID',",
+    "47": "`dt` Date COMMENT '日期',",
+    "48": "`country_code` String COMMENT '投放国家',",
+    "49": "`campaign_id` String COMMENT '推广系列Id',",
+    "50": "`campaign_name` String COMMENT '推广系列名称',",
+    "51": "`spend` Float64 COMMENT '总消耗',",
+    "52": "`clicks` Int64 COMMENT '点击数',",
+    "53": "`impressions` Int64 COMMENT '展示数',",
+    "54": "`gross_impressions` Int64 COMMENT '总展示数（包括无效展示）',",
+    "55": "`pv` Int64 COMMENT '落地页PV',",
+    "56": "`button_clicks` Int64 COMMENT '按钮点击次数',",
+    "57": "`all_income` Float64 COMMENT '总收入',",
+    "58": "`all_pay` Float64 COMMENT '内购总收入',",
+    "59": "`all_ad_income` Float64 COMMENT '广告总收入',",
+    "60": "`new_user_income` Float64 COMMENT '新用户收入',",
+    "61": "`new_user_pay` Float64 COMMENT '新用户内购收入',",
+    "62": "`new_ad_income` Float64 COMMENT '新用户广告收入',",
+    "63": "`new_user_count` Int64 COMMENT '新增用户数',",
+    "64": "`new_user_pay_count` Int64 COMMENT '新增充值用户数',",
+    "65": "`pay_user_count` Int64 COMMENT '充值用户数',",
+    "66": "`active_user_count` Int64 COMMENT '活跃用户数',",
+    "67": "`create_time` DateTime COMMENT '创建时间',",
+    "68": "`update_time` DateTime COMMENT '更新时间',",
+    "69": "`cost_update_time` DateTime COMMENT '消耗更新时间',",
+    "70": "`new_user_ad_count` Int64 COMMENT '新增广告用户数',",
+    "71": "`user_ad_count` Int64 COMMENT '广告用户数',",
+    "72": "`all_order` Float64 COMMENT '内购收入',",
+    "73": "`all_subscription` Float64 COMMENT '订阅收入',",
+    "74": "`all_subscription_net` Float64 COMMENT '订阅净收入',",
+    "75": "`new_user_order` Float64 COMMENT '新用户内购收入',",
+    "76": "`new_user_subscription` Float64 COMMENT '新用户订阅收入',",
+    "77": "`new_user_subscription_net` Float64 COMMENT '新用户订阅净收入',",
+    "78": "`order_user_count` Int64 COMMENT '内购用户数',",
+    "79": "`subscription_user_count` Int64 COMMENT '订阅用户数',",
+    "80": "`new_user_order_count` Int64 COMMENT '新增内购用户数',",
+    "81": "`new_user_subscription_count` Int64 COMMENT '新增用订阅户数',",
+    "82": "`all_income_fix` Float64 COMMENT '总收入（修正后）',",
+    "83": "`all_ad_income_fix` Float64 COMMENT '广告总收入（修正后）',",
+    "84": "`new_user_income_fix` Float64 COMMENT '新用户收入（修正后）',",
+    "85": "`new_ad_income_fix` Float64 COMMENT '新用户广告收入（修正后）',",
+    "86": "`platform` Int64 COMMENT '平台 1-安卓 2-ios',",
+    "87": "`ver` Int64,",
+    "88": "`is_del` UInt8",
+    "89": ") ENGINE = Distributed (",
+    "90": "'ch_cluster',",
+    "91": "'shorttvData',",
+    "92": "'l_hi_day_report_v3_1',",
+    "93": "sipHash64 ( campaign_id ))",
+    "95": "-------------------------------------------------------------------------------------------------------------",
+    "96": "明细表",
+    "97": "CREATE TABLE ads.ads_bs_platform_day_report_v3 (",
+    "98": "`dt` DATE COMMENT '日期',",
+    "99": "`country_code` varchar(10) NOT NULL COMMENT \"投放国家\",",
+    "100": "`platform` bigint(20) NOT NULL COMMENT \"平台\",",
+    "101": "`all_pay` decimal(38, 9) NULL COMMENT \"内购+订阅总收入\",",
+    "102": "`all_order` decimal(38, 9) NULL COMMENT \"内购收入\",",
+    "103": "`all_subscription` decimal(38, 9) NULL COMMENT \"订阅收入\",",
+    "104": "`new_user_pay` decimal(38, 9) NULL COMMENT \"新用户内购收入\",",
+    "105": "`new_user_order` decimal(38, 9) NULL COMMENT \"新用户内购收入\",",
+    "106": "`new_user_subscription` decimal(38, 9) NULL COMMENT \"新用户订阅收入\",",
+    "107": "`pay_user_count` bigint(20) NULL COMMENT \"充值用户数\",",
+    "108": "`order_user_count` bigint(20) NULL COMMENT \"内购用户数\",",
+    "109": "`subscription_user_count` bigint(20) NULL COMMENT \"订阅用户数\",",
+    "110": "`new_user_pay_count` bigint(20) NULL COMMENT \"新增充值用户数\",",
+    "111": "`new_user_order_count` bigint(20) NULL COMMENT \"新增内购用户数\",",
+    "112": "`new_user_subscription_count` bigint(20) NULL COMMENT \"新增用订阅户数\",",
+    "113": "`all_ad_income` decimal(38, 9) NULL COMMENT \"广告总收入\",",
+    "114": "`new_ad_income` decimal(38, 9) NULL COMMENT \"新用户广告收入\",",
+    "115": "`all_ad_income_fix` decimal(38, 9) NULL COMMENT \"广告总收入（修正后）\",",
+    "116": "`new_ad_income_fix` decimal(38, 9) NULL COMMENT \"新用户广告收入（修正后）\",",
+    "117": "`active_user_count` bigint(20) NULL COMMENT \"活跃用户数\",",
+    "118": "`new_user_count` bigint(20) NULL COMMENT \"新增用户数\",",
+    "119": "`pv` bigint(20) NULL COMMENT \"落地页PV\",",
+    "120": "`button_clicks` bigint(20) NULL COMMENT \"按钮点击次数\",",
+    "121": "`spend` decimal(38, 9) NULL COMMENT \"总消耗\",",
+    "122": "`clicks` bigint(20) NULL COMMENT \"点击数\",",
+    "123": "`gross_impressions` bigint(20) NULL COMMENT \"总展示数（包括无效展示）\",",
+    "124": "`impressions` bigint(20) NULL COMMENT \"展示数\",",
+    "125": "`update_time` datetime NULL COMMENT \"更新时间\",",
+    "126": "`all_income` decimal(38, 9) NULL COMMENT \"总收入\",",
+    "127": "`new_user_income` decimal(38, 9) NULL COMMENT \"新用户收入\",",
+    "128": "`all_income_fix` decimal(38, 9) NULL COMMENT \"总收入（修正后）\",",
+    "129": "`new_user_income_fix` decimal(38, 9) NULL COMMENT \"新用户收入（修正后）\",",
+    "130": "`create_time` DATETIME COMMENT '创建时间',  --",
+    "131": "`ver` INT COMMENT 'ck字段，迁移保留',  --",
+    "132": "`is_del` TINYINT COMMENT 'ck字段，迁移保留'  --",
+    "133": ") ENGINE=OLAP",
+    "134": "DUPLICATE KEY(`dt`,`country_code`)",
+    "135": "PARTITION BY date_trunc('day', dt)",
+    "136": "DISTRIBUTED BY RANDOM",
+    "141": "历史补数",
+    "142": "truncate table ads.ads_bs_platform_day_report_v3 ;",
+    "143": "INSERT overwrite ads.ads_bs_platform_day_report_v3",
+    "144": "select",
+    "145": "dt as dt,",
+    "146": "country_code ,",
+    "147": "platform,",
+    "148": "-- 9.1 计算支付数据，使用hi_day_report_v3数据求和，查询ck",
+    "149": "sum(all_pay) as all_pay,",
+    "150": "sum(all_order) as all_order,",
+    "151": "sum(all_subscription) as all_subscription,",
+    "152": "sum(new_user_pay) as new_user_pay,",
+    "153": "sum(new_user_order) as new_user_order,",
+    "154": "sum(new_user_subscription) as new_user_subscription,",
+    "155": "sum(pay_user_count) as pay_user_count,",
+    "156": "sum(order_user_count) as order_user_count,",
+    "157": "sum(subscription_user_count) as subscription_user_count,",
+    "158": "sum(new_user_pay_count) as new_user_pay_count,",
+    "159": "sum(new_user_order_count) as new_user_order_count,",
+    "160": "sum(new_user_subscription_count) as new_user_subscription_count,",
+    "161": "-- 9.2 计算广告收入，使用hi_day_report_v3数据求和，查询ck",
+    "162": "SUM(all_ad_income) as all_ad_income,",
+    "163": "SUM(new_ad_income) as new_ad_income,",
+    "164": "SUM(all_ad_income_fix) as all_ad_income_fix,",
+    "165": "SUM(new_ad_income_fix) as new_ad_income_fix,",
+    "166": "-- 9.3 计算活跃用户数，使用hi_day_report_v3数据求和，查询ck",
+    "167": "sum(active_user_count) as active_user_count,",
+    "168": "-- 9.4 计算新增用户数，使用hi_day_report_v3数据求和，查询ck",
+    "169": "sum(new_user_count) as new_user_count,",
+    "170": "-- 9.5 计算广告点击数据，使用hi_day_report_v3数据求和，查询ck",
+    "171": "sum(pv) as pv,",
+    "172": "sum(button_clicks) as button_clicks,",
+    "173": "-- 9.6 计算消耗数据，使用hi_day_report_v3数据求和，查询ck",
+    "174": "sum(spend) as spend,",
+    "175": "sum(clicks) as clicks,",
+    "176": "sum(gross_impressions) as gross_impressions,",
+    "177": "sum(impressions) as impressions,",
+    "178": "max(cost_update_time) as update_time,",
+    "179": "-- 其他字段",
+    "180": "max(all_income) as all_income,",
+    "181": "max(new_user_income) as new_user_income,",
+    "182": "max(all_income_fix) as all_income_fix,",
+    "183": "max(new_user_income_fix) as new_user_income_fix,",
+    "184": "now() as create_time,",
+    "185": "null as ver,",
+    "186": "null as is_del",
+    "187": "from",
+    "188": "ads.ads_bs_day_report_v3",
+    "189": "group by",
+    "190": "dt,",
+    "191": "country_code,",
+    "192": "platform",
+    "193": ";",
+    "197": "执行1天数据",
+    "203": "9.1 计算支付数据，使用hi_day_report_v3数据求和，查询ck",
+    "216": "9.2 计算广告收入，使用hi_day_report_v3数据求和，查询ck",
+    "221": "9.3 计算活跃用户数，使用hi_day_report_v3数据求和，查询ck",
+    "223": "9.4 计算新增用户数，使用hi_day_report_v3数据求和，查询ck",
+    "225": "9.5 计算广告点击数据，使用hi_day_report_v3数据求和，查询ck",
+    "228": "9.6 计算消耗数据，使用hi_day_report_v3数据求和，查询ck",
+    "234": "其他字段"
+  },
+  "business_enrichment": {
+    "summary": "每日各国家和平台的营收、订单、广告收入及活跃用户汇总报表。",
+    "use_case": "运营和管理层使用，用于监控各国家和平台的每日营收、广告变现及用户转化情况，辅助资源分配决策。",
+    "metric_meanings": {
+      "all_pay": "总支付金额，基于底层数据求和",
+      "all_order": "总订单量，基于底层数据求和",
+      "all_subscription": "总订阅量或金额，基于底层数据求和",
+      "new_user_pay": "新用户产生的支付总金额",
+      "new_user_order": "新用户产生的总订单量",
+      "new_user_subscription": "新用户产生的总订阅量或金额",
+      "pay_user_count": "发生支付行为的总用户数",
+      "order_user_count": "发生下单行为的总用户数",
+      "subscription_user_count": "发生订阅行为的总用户数",
+      "new_user_pay_count": "发生支付行为的新用户数",
+      "new_user_order_count": "发生下单行为的新用户数",
+      "new_user_subscription_count": "发生订阅行为的新用户数",
+      "all_ad_income": "总广告收入，基于底层数据求和",
+      "new_ad_income": "新用户产生的广告收入",
+      "all_ad_income_fix": "修正或调整后的总广告收入",
+      "new_ad_income_fix": "修正或调整后的新用户广告收入",
+      "active_user_count": "当日活跃用户总数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_bs_day_report_v3": "提供基础营收、广告及用户活跃汇总数据"
+    }
+  }
+}

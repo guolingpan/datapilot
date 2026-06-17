@@ -1,0 +1,92 @@
+{
+  "file": "dws/dws_watch_epis_playback_progress_track_1d.sql",
+  "target_table": "dws.dws_watch_epis_playback_progress_track_1d",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE short_play_code > 0",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, short_play_code, episode, user_id, SUM(CASE WHEN page_from = 'shorts' AND watch_progress_percent >= 30 AND scene = 'immersion' THEN watch_cnt END) AS cns_feed_effect /* Feed流有效播放次数 */, SUM(CASE WHEN watch_progress_percent = 100 THEN watch_cnt ELSE 0 END) AS watch_100percent_cnt FROM dwm.dwm_watch_user_playback_progress_track_1d WHERE dt >= '${date_var}' AND dt <= DATE_ADD('${date_var}', '1', 'DAY') AND MONTH(CAST(dt AS DATE)) = MONTH(CAST('${date_var}' AS DATE)) /* and short_play_code"
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "comp_unt",
+        "expression": "BITMAP_AGG(CASE WHEN watch_100percent_cnt > 0 THEN user_id ELSE NULL END) AS comp_unt /* 观看100%的用户数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_30percent_cnt",
+        "expression": "SUM(cns_feed_effect) AS watch_30percent_cnt /* Feed流有效播放次数 观看进度30%以上的次数-------------- */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "6": "观看100%的用户数",
+    "7": "Feed流有效播放次数 观看进度30%以上的次数--------------",
+    "16": "Feed流有效播放次数",
+    "22": "and short_play_code =711379 and episode=6",
+    "28": "同分区的历史数据",
+    "70": "观看100%的用户数",
+    "71": "Feed流有效播放次数 观看进度30%以上的次数--------------",
+    "72": "观看进度30%以上的次数--------------",
+    "73": "观看进度60%以上的次数--------------",
+    "74": "观看进度90%以上的次数--------------",
+    "75": "观看进度95%以上的次数--------------",
+    "76": "观看进度100%以上的次数--------------",
+    "77": "观看次数--------------",
+    "87": "Feed流有效播放次数",
+    "100": "and short_play_code =711379 and episode=6",
+    "110": "初始脚本-------------------",
+    "116": "观看100%的用户数",
+    "117": "观看30s以上的次数--------------",
+    "131": "过滤掉脏数据 用户 --"
+  },
+  "business_enrichment": {
+    "summary": "统计每日剧集播放进度（如完播、有效播放）的汇总数据。",
+    "use_case": "内容运营和产品经理使用，用于评估剧集内容吸引力、Feed流分发效果及用户观看质量。",
+    "metric_meanings": {
+      "comp_unt": "完播用户数：观看进度达到100%的去重用户数。",
+      "watch_30percent_cnt": "有效播放次数：Feed流中观看进度超30%的总次数。"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_playback_progress_track_1d": "提供用户粒度的每日播放进度基础汇总数据。"
+    }
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "file": "dws/dws_trade_user_first_activity_1d.sql",
+  "target_table": "dws.dws_trade_user_first_activity_1d",
+  "layer": "dws",
+  "ctes": [
+    {
+      "cte_name": "activity_sub_user",
+      "sources": [
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b2",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE (first_subscription = 1 AND NOT a1.activity_id IS NULL AND CAST(a1.activity_id AS TEXT) <> '') OR (a1.first_subscription = 2 AND NOT a2.activity_id IS NULL AND CAST(a2.activity_id AS TEXT) <> '' AND a1.activity_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "activity_name",
+            "name",
+            "sku_id",
+            "subscription_id",
+            "product_id",
+            "dt",
+            "order_no",
+            "user_id",
+            "first_subscription",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "offer_id",
+            "app_version",
+            "first_subscription_order_no",
+            "resource_bit_id",
+            "scene",
+            "real_dollar",
+            "rn",
+            "status",
+            "sku",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "user_id",
+            "first_subscription",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "offer_id",
+            "app_version",
+            "first_subscription_order_no",
+            "sku_id",
+            "real_dollar",
+            "product_id",
+            "status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', 1) AND dt <= DATE_ADD('${date_var}', 1, 'DAY') AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "activity_name",
+            "app_version",
+            "resource_bit_id",
+            "scene",
+            "sku",
+            "lst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt AS pay_dt, a1.user_id AS user_id, COALESCE(a1.activity_id, a2.activity_id, '') AS activity_id, activity_name /* 这里不处理'' */, COALESCE(a1.country_code, a2.country_code, '') AS country_code, COALESCE(a1.app_language, a2.app_language, '') AS app_language, COALESCE(a1.platform, a2.platform, '') AS platform, COALESCE(a1.app_version, a2.app_version, '') AS app_version, COALESCE(a1.sku_id, b2.sku_id) AS sku_id /* 商品名称,先取业务表，取不到再去取配置表 */, CAST(b2.subscription_id AS TEXT) AS product_id, b2.name AS product_name, COALESCE(a2.resource_bit_id, a1.resource_bit_id) AS resource_bit_id /* 加上资源位id */, a2.scene, a1.offer_id AS offer_id, a1.order_no AS order_no, a1.pay_amt AS pay_amt, a1.first_subscription, a1.first_subscription_order_no FROM (SELECT dt, 2 AS type, order_no, user_id, CAST(product_"
+    },
+    {
+      "cte_name": "activity_iap_user",
+      "sources": [
+        {
+          "table": "dim.dim_inapp_sku_product_view",
+          "alias": "b1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE COALESCE(a1.activity_id, a2.activity_id, '') <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "activity_name",
+            "product_name",
+            "gp_sku_id",
+            "product_id",
+            "dt",
+            "order_no",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "app_version",
+            "sku1_id",
+            "sku_id",
+            "resource_bit_id",
+            "scene",
+            "dollar",
+            "rn",
+            "order_status",
+            "sku",
+            "lst_tm"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "user_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "app_version",
+            "sku1_id",
+            "dollar",
+            "sku_id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_pay_success_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', INTERVAL '1' DAY) AND dt <= DATE_ADD('${date_var}', INTERVAL '1' DAY, 'DAY') AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_no",
+            "country_code",
+            "app_language",
+            "platform",
+            "activity_id",
+            "activity_name",
+            "app_version",
+            "resource_bit_id",
+            "scene",
+            "sku",
+            "lst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt AS pay_dt, a1.user_id AS user_id, COALESCE(a1.activity_id, a2.activity_id, '') AS activity_id, activity_name /* 这里不处理'', */, COALESCE(a1.country_code, a2.country_code, '') AS country_code, COALESCE(a1.app_language, a2.app_language, '') AS app_language, COALESCE(a1.platform, a2.platform, '') AS platform, COALESCE(a1.app_version, a2.app_version, '') AS app_version, COALESCE(a1.sku1_id, b1.gp_sku_id) AS sku_id /* 商品名称 先取业务表，取不到再去取配置表 */, CAST(a1.product_id AS TEXT) AS product_id, b1.product_name AS product_name, COALESCE(a2.resource_bit_id, a1.resource_bit_id) AS resource_bit_id /* 加上资源位id */, a2.scene, a1.offer_id AS offer_id, a1.order_no AS order_no, a1.pay_amt AS pay_amt, a1.first_subscription, a1.first_subscription_order_no FROM (SELECT dt, 1 AS type, order_no, user_id, CAST("
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT pay_dt AS dt, 2 AS type, user_id, activity_id, activity_name, country_code, app_language, platform, app_version, sku_id, product_id, product_name, resource_bit_id, offer_id, scene, order_no, pay_amt, first_subscription, first_subscription_order_no FROM activity_sub_user UNION ALL SELECT pay_dt AS dt, 1 AS type, user_id, activity_id, activity_name, country_code, app_language, platform, app_version, sku_id, product_id, product_name, resource_bit_id, offer_id, scene, order_no, pay_amt, first"
+      },
+      {
+        "table": "dim.dim_mg_marketing_link_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "t1.activity_id = b.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_marketing_campaign_view",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "t1.activity_id = c.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_resource_recommend_view",
+        "alias": "re",
+        "join_type": "LEFT",
+        "on_condition": "t1.resource_bit_id = re.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "type",
+        "user_id",
+        "activity_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "resource_bit_id",
+        "scene",
+        "offer_id",
+        "order_no",
+        "first_subscription",
+        "first_subscription_order_no",
+        "activity_name",
+        "pay_amt"
+      ],
+      "re": [
+        "audiences_ids",
+        "id"
+      ],
+      "b": [
+        "link_title",
+        "id"
+      ],
+      "c": [
+        "campaign_name",
+        "id"
+      ],
+      "a2": [
+        "scene",
+        "activity_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "resource_bit_id",
+        "order_no"
+      ],
+      "a1": [
+        "first_subscription",
+        "first_subscription_order_no",
+        "dt",
+        "user_id",
+        "offer_id",
+        "order_no",
+        "pay_amt",
+        "activity_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "sku_id",
+        "resource_bit_id",
+        "product_id",
+        "sku1_id"
+      ],
+      "b2": [
+        "name",
+        "sku_id",
+        "subscription_id",
+        "product_id"
+      ],
+      "b1": [
+        "product_name",
+        "gp_sku_id",
+        "product_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', t1.type, t1.user_id, t1.activity_id, COALESCE(t1.activity_name, b.link_title, c.campaign_name), t1.country_code, t1.app_language, t1.platform, t1.app_version, t1.sku_id, t1.product_",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.type",
+        "expression": "t1.type",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.user_id",
+        "expression": "t1.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.activity_id",
+        "expression": "t1.activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_name",
+        "expression": "COALESCE(t1.activity_name, b.link_title, c.campaign_name) AS activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.country_code",
+        "expression": "t1.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.app_language",
+        "expression": "t1.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.platform",
+        "expression": "t1.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.app_version",
+        "expression": "t1.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.sku_id",
+        "expression": "t1.sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.product_id",
+        "expression": "t1.product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.product_name",
+        "expression": "t1.product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.resource_bit_id",
+        "expression": "t1.resource_bit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.scene",
+        "expression": "t1.scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "re.audiences_ids",
+        "expression": "re.audiences_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.offer_id",
+        "expression": "t1.offer_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.order_no",
+        "expression": "t1.order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.first_subscription",
+        "expression": "t1.first_subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.first_subscription_order_no",
+        "expression": "t1.first_subscription_order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "COUNT(1) AS pay_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(t1.pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_sub_product_info_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwm.dwm_trade_user_pay_success_1d",
+    "dim.dim_inapp_sku_product_view",
+    "dwd.dwd_trade_bs_order_view",
+    "dim.dim_mg_marketing_link_view",
+    "dim.dim_mg_marketing_campaign_view",
+    "dim.dim_resource_recommend_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "7": "这里不处理''",
+    "12": "商品名称,先取业务表，取不到再去取配置表",
+    "15": "加上资源位id",
+    "49": "这里不处理'',",
+    "54": "商品名称 先取业务表，取不到再去取配置表",
+    "57": "加上资源位id"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户首次参与营销活动产生的交易（订阅与内购）转化与营收数据。",
+    "use_case": "市场与运营人员使用，用于评估各类营销活动、推荐资源位对新用户首次付费的转化贡献及营收表现，优化投放策略。",
+    "metric_meanings": {
+      "pay_cnt": "首次参与活动的成功付费订单总数",
+      "pay_amt": "首次参与活动的成功付费总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_sub_product_info_view",
+        "condition": "WHERE (first_subscription = 1 AND NOT a1.activity_id IS NULL AND CAST(a1.activity_id AS TEXT) <> '') OR (a1.first_subscription = 2 AND NOT a2.activity_id IS NULL AND CAST(a2.activity_id AS TEXT) <> '' AND a1.activity_id IS NULL)",
+        "meaning": "筛选首次订阅且明确关联营销活动的数据"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "WHERE dt = '${date_var}' AND status IN (1, 2, 5)",
+        "meaning": "筛选支付状态为成功的订阅订单"
+      },
+      {
+        "table": "dim.dim_inapp_sku_product_view",
+        "condition": "WHERE COALESCE(a1.activity_id, a2.activity_id, '') <> ''",
+        "meaning": "筛选明确关联营销活动的内购商品"
+      },
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+        "meaning": "筛选支付状态为成功的内购订单"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_sub_product_info_view": "提供订阅商品及活动归属维度信息",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅订单明细及交易状态",
+      "dwm.dwm_trade_user_pay_success_1d": "提供用户支付成功的底层明细数据",
+      "dim.dim_inapp_sku_product_view": "提供内购商品及活动归属维度信息",
+      "dwd.dwd_trade_bs_order_view": "提供用户内购订单明细及交易状态",
+      "dim.dim_mg_marketing_link_view": "补充营销链接维度信息",
+      "dim.dim_mg_marketing_campaign_view": "补充营销活动维度信息",
+      "dim.dim_resource_recommend_view": "补充推荐资源位维度信息"
+    }
+  }
+}

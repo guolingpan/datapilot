@@ -1,0 +1,342 @@
+{
+  "file": "ads/ads_bi_activity_sku_ltv_info.sql",
+  "target_table": "ads.ads_bi_activity_sku_ltv_info",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "base",
+      "sources": [
+        {
+          "table": "ads.ads_bi_activity_sku_ltv_info_mid",
+          "alias": "a1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "pay_cnt",
+            "pay_amt",
+            "activity_id",
+            "activity_name",
+            "country_code",
+            "app_language",
+            "platform",
+            "sku_id",
+            "product_id",
+            "product_name",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, COALESCE(a1.activity_id, '') AS activity_id, COALESCE(a1.activity_name, '') AS activity_name, COALESCE(a1.country_code, '') AS country_code, COALESCE(a1.app_language, '') AS app_language, COALESCE(a1.platform, '') AS platform, COALESCE(a1.sku_id, '') AS sku_id, COALESCE(a1.product_id, '') AS product_id, COALESCE(a1.product_name, '') AS product_name, COALESCE(a1.user_id, '') AS user_id, a1.pay_cnt, a1.pay_amt FROM ads.ads_bi_activity_sku_ltv_info_mid AS a1 WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'"
+    },
+    {
+      "cte_name": "revenue",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, type, user_id, SUM(pay_amt) AS pay_amt FROM (SELECT dt, 1 AS type, user_id, pay_amt FROM dwm.dwm_trade_user_order_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT dt, 2 AS type, user_id, pay_amt FROM dwm.dwm_trade_user_subscribe_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5) UNION ALL SELECT dt, 3 AS type, user_id, ecpm AS pay_amt FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}') AS t GROUP BY 1, 2, 3"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:p)",
+        "alias": "p",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, activity_id, activity_name, country_code, app_language, platform, sku_id, product_id, product_name, BITMAP_AGG(user_id) AS pay_unt, SUM(pay_cnt) AS pay_cnt, SUM(pay_amt) AS pay_amt FROM base AS a1 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9"
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "p.dt = c.dt AND p.activity_id = c.activity_id AND p.activity_name = c.activity_name AND p.country_code = c.country_code AND p.app_language = c.app_language AND p.platform = c.platform AND p.sku_id = c.sku_id AND p.product_id = c.product_id AND p.product_name = c.product_name",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT b1.dt, b1.activity_id, b1.activity_name, b1.country_code, b1.app_language, b1.platform, b1.sku_id, b1.product_id, b1.product_name, BITMAP_AGG(CASE WHEN type IN (1, 2) AND DATEDIFF(p1.dt, b1.dt, DAY) = 1 THEN p1.user_id ELSE NULL END) AS lt1_pay_unt, SUM(CASE WHEN DATEDIFF(p1.dt, b1.dt, DAY) = 1 THEN p1.pay_amt ELSE 0 END) AS lt1_revenue, BITMAP_AGG(CASE WHEN type IN (1, 2) AND DATEDIFF(p1.dt, b1.dt, DAY) <= 3 THEN p1.user_id ELSE NULL END) AS lt1_3_pay_unt, SUM(CASE WHEN DATEDIFF(p1.dt, b"
+      },
+      {
+        "table": "(subquery:rr)",
+        "alias": "rr",
+        "join_type": "LEFT",
+        "on_condition": "p.activity_id = rr.activity_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(activity_id, '') AS activity_id, audiences_ids FROM (SELECT CAST(JSON_EXTRACT(PARSE_JSON(extend_field), '$.campaignId') AS BIGINT) AS activity_id, audiences_ids, ROW_NUMBER() OVER (PARTITION BY CAST(JSON_EXTRACT(PARSE_JSON(extend_field), '$.campaignId') AS BIGINT) ORDER BY update_time DESC, id DESC) AS rn FROM dim.dim_resource_recommend_view) AS t1 WHERE rn = 1"
+      }
+    ],
+    "fields_used": {
+      "p": [
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "pay_unt",
+        "pay_cnt",
+        "pay_amt"
+      ],
+      "rr": [
+        "audiences_ids",
+        "activity_id"
+      ],
+      "b1": [
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "user_id"
+      ],
+      "c": [
+        "product_name",
+        "product_id",
+        "sku_id",
+        "platform",
+        "app_language",
+        "country_code",
+        "activity_name",
+        "dt",
+        "activity_id"
+      ],
+      "a1": [
+        "dt",
+        "pay_cnt",
+        "pay_amt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "user_id"
+      ],
+      "p1": [
+        "user_id",
+        "pay_amt",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "p.dt",
+        "expression": "p.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', p.activity_id, p.activity_name, p.country_code, p.app_language, p.platform, p.sku_id, p.product_id, p.product_name, rr.audiences_ids)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.activity_id",
+        "expression": "p.activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.activity_name",
+        "expression": "p.activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.country_code",
+        "expression": "p.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.app_language",
+        "expression": "p.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.platform",
+        "expression": "p.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.sku_id",
+        "expression": "p.sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.product_id",
+        "expression": "p.product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.product_name",
+        "expression": "p.product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "rr.audiences_ids",
+        "expression": "rr.audiences_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.pay_unt",
+        "expression": "p.pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.pay_cnt",
+        "expression": "p.pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "p.pay_amt",
+        "expression": "p.pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_pay_unt",
+        "expression": "lt1_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_revenue",
+        "expression": "lt1_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_3_pay_unt",
+        "expression": "lt1_3_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_3_revenue",
+        "expression": "lt1_3_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_7_pay_unt",
+        "expression": "lt1_7_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_7_revenue",
+        "expression": "lt1_7_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_15_pay_unt",
+        "expression": "lt1_15_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_15_revenue",
+        "expression": "lt1_15_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_30_pay_unt",
+        "expression": "lt1_30_pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lt1_30_revenue",
+        "expression": "lt1_30_revenue",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_bi_activity_sku_ltv_info_mid",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计近30天活动各SKU的用户生命周期价值(LTV)及收益。",
+    "use_case": "运营和商业化团队使用，用于评估各活动及商品的ROI，优化投放策略和活动资源配置。",
+    "metric_meanings": {
+      "pay_cnt": "用户在活动中的支付总次数",
+      "pay_amt": "用户在活动中的支付总金额",
+      "ecpm": "用户的广告千次展示收益"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或已完成的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选生效中或已付款的有效订阅"
+      },
+      {
+        "table": "dim.dim_resource_recommend_view",
+        "condition": "rn = 1",
+        "meaning": "去重获取最新的资源推荐记录"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_bi_activity_sku_ltv_info_mid": "提供活动、SKU及用户基础转化数据",
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户维度的广告变现收益数据",
+      "dwm.dwm_trade_user_order_1d": "提供用户维度的商品订单购买数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户维度的连续订阅收益数据",
+      "dim.dim_resource_recommend_view": "提供资源推荐位的维度信息"
+    }
+  }
+}

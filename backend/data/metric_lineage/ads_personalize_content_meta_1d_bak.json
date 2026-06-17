@@ -1,0 +1,244 @@
+{
+  "file": "ads/ads_personalize_content_meta_1d_bak.sql",
+  "target_table": "ads.ads_personalize_content_meta_1d_bak",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:h)",
+        "alias": "h",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}' AS dt, a.user_id, a.sex, a.language_code, a.country_code, a.platform, a.create_time, a.device_model, CASE WHEN NOT b.user_id IS NULL THEN 1 ELSE 0 END AS is_pay_user, c.subscrible_type, c.end_time AS subscribe_end_tm, CASE WHEN NOT c.user_id IS NULL THEN 1 ELSE 0 END AS is_online, d.campaign_short_play_code, e.doudi_short_play_code, b.pay_total_cnt, b.pay_total_amt, b.max_pay_amt, f.login_total_cnt, CASE WHEN NOT h.user_id IS NULL THEN 1 ELSE 0 END AS active_day_total_cnt, b"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "sex",
+        "language_code",
+        "country_code",
+        "platform",
+        "create_time",
+        "device_model",
+        "subscrible_type",
+        "subscribe_end_tm",
+        "is_online",
+        "is_pay_user",
+        "campaign_short_play_code",
+        "doudi_short_play_code",
+        "pay_total_cnt",
+        "pay_total_amt",
+        "max_pay_amt",
+        "fst_pay_amt",
+        "lst_pay_amt",
+        "login_total_cnt",
+        "active_day_total_cnt",
+        "short_play_code"
+      ],
+      "b": [
+        "campaign_short_play_code",
+        "doudi_short_play_code",
+        "login_total_cnt",
+        "active_day_total_cnt",
+        "pay_total_cnt",
+        "pay_total_amt",
+        "max_pay_amt",
+        "fst_pay_amt",
+        "lst_pay_amt",
+        "user_id",
+        "short_play_code"
+      ],
+      "c": [
+        "subscrible_type",
+        "end_time",
+        "user_id"
+      ],
+      "d": [
+        "campaign_short_play_code",
+        "user_id"
+      ],
+      "e": [
+        "doudi_short_play_code",
+        "user_id"
+      ],
+      "f": [
+        "login_total_cnt",
+        "user_id"
+      ],
+      "g": [
+        "short_play_code",
+        "label_ids",
+        "user_id"
+      ],
+      "i": [
+        "is_lower_active",
+        "is_upper_active1"
+      ],
+      "h": [
+        "user_id"
+      ],
+      "j": [
+        "unlock_short_play_code_cnt",
+        "like_short_play_code_cnt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sex",
+        "expression": "a.sex",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.language_code",
+        "expression": "a.language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.create_time",
+        "expression": "a.create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.device_model",
+        "expression": "a.device_model",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_pay_user",
+        "expression": "COALESCE(a.is_pay_user, 0) AS is_pay_user",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.subscrible_type",
+        "expression": "a.subscrible_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.subscribe_end_tm",
+        "expression": "a.subscribe_end_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.is_online",
+        "expression": "a.is_online",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_short_play_code",
+        "expression": "CONCAT_WS(',', a.campaign_short_play_code, b.campaign_short_play_code) AS campaign_short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "doudi_short_play_code",
+        "expression": "CONCAT_WS(',', a.doudi_short_play_code, b.doudi_short_play_code) AS doudi_short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_total_cnt",
+        "expression": "COALESCE(a.pay_total_cnt, 0) AS pay_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_total_amt",
+        "expression": "COALESCE(a.pay_total_amt, 0) AS pay_total_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "max_pay_amt",
+        "expression": "COALESCE(a.max_pay_amt, 0) AS max_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_total_cnt",
+        "expression": "COALESCE(a.login_total_cnt, 0) + COALESCE(b.login_total_cnt, 0) AS login_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_day_total_cnt",
+        "expression": "COALESCE(a.active_day_total_cnt, 0) + COALESCE(b.active_day_total_cnt, 0) AS active_day_total_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_pay_amt",
+        "expression": "COALESCE(a.fst_pay_amt, 0) AS fst_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_pay_amt",
+        "expression": "COALESCE(a.lst_pay_amt, 0) AS lst_pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "label_ids",
+        "expression": "label_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "active_status",
+        "expression": "CASE WHEN is_lower_active = 1 THEN 1 WHEN is_upper_active = 1 THEN 2 ELSE 0 END AS active_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_short_play_code",
+        "expression": "BITMAP_COUNT(watch_short_play_code) AS watch_short_play_code",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_finish_short_play_code",
+        "expression": "BITMAP_COUNT(watch_finish_short_play_code) AS watch_finish_short_play_code",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日个性化内容中短剧的观看与完播去重数量，用于内容效果分析。",
+    "use_case": "内容运营与推荐算法团队使用，用于评估短剧吸引力及完播情况，从而优化个性化推荐策略。",
+    "metric_meanings": {
+      "watch_short_play_code": "观看短剧去重数（基于短剧编码计算去重观看量）",
+      "watch_finish_short_play_code": "完播短剧去重数（基于短剧编码计算去重完播量）"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "h": "提供短剧观看与完播的基础明细或汇总数据"
+    }
+  }
+}

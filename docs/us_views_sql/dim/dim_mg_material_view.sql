@@ -1,0 +1,37 @@
+CREATE VIEW `dim`.`dim_mg_material_view`
+(
+  `id` COMMENT "主键ID",
+  `short_play_id` COMMENT "所属短剧ID",
+  `title` COMMENT "素材标题",
+  `cover_id` COMMENT "封面url",
+  `upload_cover_id` COMMENT "上传图片url",
+  `use_which_img` COMMENT "使用哪种图片 1剧封面 2上传图",
+  `type` COMMENT "素材类型：10视频；20图片；",
+  `video_url` COMMENT "视频url",
+  `duration` COMMENT "视频时长",
+  `video_status` COMMENT "视频状态",
+  `resource_count` COMMENT "资源数量",
+  `status` COMMENT "状态(0=>禁用,1=>启用)",
+  `del_flag` COMMENT "是否删除(0:未删除,1:已删除)",
+  `create_by` COMMENT "创建者",
+  `create_time` COMMENT "创建时间",
+  `update_by` COMMENT "更新者",
+  `update_time` COMMENT "更新时间",
+  `remark` COMMENT "备注",
+  `tt_uuid` COMMENT "视频上传的uuid",
+  `agent_id` COMMENT "代理商ID",
+  `producer` COMMENT "制作者",
+  `material_size` COMMENT "素材大小",
+  `material_width` COMMENT "素材宽度",
+  `material_height` COMMENT "素材高度",
+  `language_code` COMMENT "语言",
+  `language_name` COMMENT "描述",
+  `file_md5` COMMENT "文件md5值",
+  `frame_extraction_cover` COMMENT "抽帧封面图",
+  `create_by_id` COMMENT "创建者id",
+  `material_channel` COMMENT "渠道: 0-未知,1-tt,2-fb",
+  `add_type` COMMENT "素材添加类型，0-未知,1-批量上传添加的素材,2-使用新增按钮新增素材",
+  `optimizer` COMMENT "优化师缩写，默认值:own"
+) AS
+SELECT `ods`.`ods_mg_material`.`id`, `ods`.`ods_mg_material`.`short_play_id`, `ods`.`ods_mg_material`.`title`, `ods`.`ods_mg_material`.`cover_id`, `ods`.`ods_mg_material`.`upload_cover_id`, `ods`.`ods_mg_material`.`use_which_img`, `ods`.`ods_mg_material`.`type`, `ods`.`ods_mg_material`.`video_url`, `ods`.`ods_mg_material`.`duration`, `ods`.`ods_mg_material`.`video_status`, `ods`.`ods_mg_material`.`resource_count`, `ods`.`ods_mg_material`.`status`, `ods`.`ods_mg_material`.`del_flag`, `ods`.`ods_mg_material`.`create_by`, hours_add(`ods`.`ods_mg_material`.`create_time`, 8) AS `create_time`, `ods`.`ods_mg_material`.`update_by`, hours_add(`ods`.`ods_mg_material`.`update_time`, 8) AS `update_time`, `ods`.`ods_mg_material`.`remark`, `ods`.`ods_mg_material`.`tt_uuid`, `ods`.`ods_mg_material`.`agent_id`, `ods`.`ods_mg_material`.`producer`, `ods`.`ods_mg_material`.`material_size`, `ods`.`ods_mg_material`.`material_width`, `ods`.`ods_mg_material`.`material_height`, `ods`.`ods_mg_material`.`language_code`, `ods`.`ods_mg_material`.`language_name`, `ods`.`ods_mg_material`.`file_md5`, `ods`.`ods_mg_material`.`frame_extraction_cover`, `ods`.`ods_mg_material`.`create_by_id`, `ods`.`ods_mg_material`.`material_channel`, `ods`.`ods_mg_material`.`add_type`, `ods`.`ods_mg_material`.`optimizer`
+FROM `ods`.`ods_mg_material`;

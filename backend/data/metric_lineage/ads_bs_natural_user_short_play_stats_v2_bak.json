@@ -1,0 +1,374 @@
+{
+  "file": "ads/ads_bs_natural_user_short_play_stats_v2_bak.sql",
+  "target_table": "ads.ads_bs_natural_user_short_play_stats_v2_bak",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "tmp_natrual_user_short_play_v2",
+      "sources": [
+        {
+          "table": "ods.ods_bs_ad_match",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE c.campaign_id IS NULL AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "is_stat_report",
+            "campaign_id",
+            "real_dollar",
+            "dollar",
+            "is_test",
+            "event_extra",
+            "create_time",
+            "status",
+            "order_status",
+            "pay_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_white_device",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE c.campaign_id IS NULL AND (d.device_code IS NULL OR d.user_id IS NULL)",
+          "on_condition": "",
+          "fields_used": [
+            "device_code",
+            "user_id",
+            "real_dollar",
+            "dollar",
+            "is_test",
+            "event_extra",
+            "create_time",
+            "status",
+            "order_status",
+            "pay_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "create_time"
+          ]
+        },
+        {
+          "table": "dwd.dwd_app_event_all_ad_impressions_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}')",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_extra",
+            "dt",
+            "country_code"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_income_rate_1d",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = TO_DATE('${date_var}')",
+          "on_condition": "",
+          "fields_used": [
+            "rate",
+            "ad_unit",
+            "dt",
+            "event_extra",
+            "country_code"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_subscription_user",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND status IN (4, 5) AND is_test = 2",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "real_dollar",
+            "is_test",
+            "status",
+            "create_time"
+          ]
+        },
+        {
+          "table": "ods.ods_bs_order",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND order_status IN (2, 5) AND is_test = 2",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dollar",
+            "is_test",
+            "order_status",
+            "pay_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(b.country_code, '') AS country_code, COALESCE(b.short_play_id, 0) AS short_play_id, SUM(CASE WHEN a.flag = 'order' THEN a.real_dollar ELSE 0 END) AS all_order, SUM(CASE WHEN a.flag = 'subscription' THEN a.real_dollar ELSE 0 END) AS all_subscription, SUM(CASE WHEN a.flag = 'ad' THEN a.real_dollar ELSE 0 END) AS all_ad_income, SUM(CASE WHEN a.flag = 'ad' THEN a.fix_dollar ELSE 0 END) AS all_ad_income_fix, SUM(CASE WHEN a.flag = 'order' AND b.is_new_user = 'Y' THEN a.real_dollar ELSE 0 END) AS new_user_order, SUM(CASE WHEN a.flag = 'subscription' AND b.is_new_user = 'Y' THEN a.real_dollar ELSE 0 END) AS new_user_subscription, SUM(CASE WHEN a.flag = 'ad' AND b.is_new_user = 'Y' THEN a.real_dollar ELSE 0 END) AS new_ad_income, SUM(CASE WHEN a.flag = 'ad' AND b.is_new_user = 'Y' "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(country_code, '') AS country_code, COALESCE(short_play_id, 0) AS short_play_id, COUNT(DISTINCT CASE WHEN is_new_user = 'Y' AND is_ad_match_user <> 'Y' THEN id ELSE NULL END) AS new_user_count FROM dws.dws_user_behavior_1d WHERE dt = '${date_var}' GROUP BY COALESCE(country_code, ''), COALESCE(short_play_id, 0)"
+      },
+      {
+        "table": "tmp_natrual_user_short_play_v2",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.country_code = b.country_code AND a.short_play_id = b.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "all_ad_income",
+        "new_ad_income",
+        "new_user_pay_count",
+        "pay_user_count",
+        "all_order",
+        "all_subscription",
+        "new_user_order",
+        "new_user_subscription",
+        "order_user_count",
+        "subscription_user_count",
+        "new_user_order_count",
+        "new_user_subscription_count",
+        "all_ad_income_fix",
+        "new_ad_income_fix",
+        "refund_user_count",
+        "new_user_refund_count",
+        "country_code",
+        "short_play_id",
+        "user_id",
+        "device_code",
+        "is_new_user",
+        "rate",
+        "ad_unit",
+        "dt"
+      ],
+      "a": [
+        "new_user_count",
+        "country_code",
+        "short_play_id",
+        "user_id",
+        "real_dollar",
+        "fix_dollar",
+        "flag",
+        "event_extra",
+        "dt"
+      ],
+      "c": [
+        "user_id",
+        "is_stat_report",
+        "campaign_id"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.country_code, '')",
+        "expression": "COALESCE(a.country_code, '')",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.short_play_id, 0)",
+        "expression": "COALESCE(a.short_play_id, 0)",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income",
+        "expression": "b.all_order + b.all_subscription + b.all_ad_income AS all_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_pay",
+        "expression": "b.all_order + b.all_subscription AS all_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.all_ad_income",
+        "expression": "b.all_ad_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_income",
+        "expression": "b.new_user_order + b.new_user_subscription + b.new_ad_income AS new_user_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_pay",
+        "expression": "b.new_user_order + b.new_user_subscription AS new_user_pay",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_ad_income",
+        "expression": "b.new_ad_income",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.new_user_count",
+        "expression": "a.new_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_pay_count",
+        "expression": "b.new_user_pay_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.pay_user_count",
+        "expression": "b.pay_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.all_order",
+        "expression": "b.all_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.all_subscription",
+        "expression": "b.all_subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_order",
+        "expression": "b.new_user_order",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_subscription",
+        "expression": "b.new_user_subscription",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.order_user_count",
+        "expression": "b.order_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.subscription_user_count",
+        "expression": "b.subscription_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_order_count",
+        "expression": "b.new_user_order_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_subscription_count",
+        "expression": "b.new_user_subscription_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "'2024-09-05 12:00:00' AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "b.all_order + b.all_subscription + b.all_ad_income_fix AS all_income_fix",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.all_ad_income_fix",
+        "expression": "b.all_ad_income_fix",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_income_fix",
+        "expression": "b.new_user_order + b.new_user_subscription + b.new_ad_income_fix AS new_user_income_fix",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_ad_income_fix",
+        "expression": "b.new_ad_income_fix",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.refund_user_count",
+        "expression": "b.refund_user_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.new_user_refund_count",
+        "expression": "b.new_user_refund_count",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_ad_match",
+    "ods.ods_bs_white_device",
+    "ods.ods_bs_user",
+    "dwd.dwd_app_event_all_ad_impressions_1d",
+    "dwd.dwd_ad_income_rate_1d",
+    "ods.ods_bs_subscription_user",
+    "ods.ods_bs_order",
+    "tmp_natrual_user_short_play_v2"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日自然用户在短剧业务中的广告变现、订阅及订单收入情况。",
+    "use_case": "供运营和管理层评估自然流量的商业化变现能力，指导自然量增长策略及ROI分析。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "ods.ods_bs_ad_match",
+        "condition": "WHERE c.campaign_id IS NULL AND (d.device_code IS NULL OR d.user_id IS NULL)",
+        "meaning": "筛选无广告归因的自然用户并排除测试设备"
+      },
+      {
+        "table": "ods.ods_bs_subscription_user",
+        "condition": "WHERE TO_DATE(CAST(create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND status IN (4, 5) AND is_test = 2",
+        "meaning": "筛选当日状态正常且非测试的有效订阅记录"
+      },
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "WHERE TO_DATE(CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00') = TO_DATE('${date_var}') AND o",
+        "meaning": "筛选当日支付成功的非测试有效订单"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_bs_ad_match": "识别用户是否为自然量（无广告归因）",
+      "ods.ods_bs_white_device": "提供测试设备白名单用于剔除测试数据",
+      "ods.ods_bs_user": "提供用户基础信息及注册时间",
+      "dwd.dwd_app_event_all_ad_impressions_1d": "提供用户每日广告曝光明细",
+      "dwd.dwd_ad_income_rate_1d": "提供广告单元收益率用于计算广告收入",
+      "ods.ods_bs_subscription_user": "提供用户订阅行为及实际收入数据",
+      "ods.ods_bs_order": "提供用户单片购买或充值订单收入数据"
+    }
+  }
+}

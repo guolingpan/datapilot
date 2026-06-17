@@ -1,0 +1,629 @@
+{
+  "file": "ads/ads_reg_month_roi_payback_snapshot_1d.sql",
+  "target_table": "ads.ads_reg_month_roi_payback_snapshot_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "const",
+      "sources": [],
+      "fields_used": {},
+      "raw_sql": "SELECT TO_DATE('2025-04-19') AS obs_begin, TO_DATE('${date_var}') AS obs_end"
+    },
+    {
+      "cte_name": "new_user_dedup",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "match_id"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "obs_begin",
+            "obs_end"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT CAST(COALESCE(a.user_id, a.match_id) AS VARCHAR) AS user_id, TO_DATE(a.dt) AS reg_dt FROM ads.ads_wide_user_create_v3_1d AS a CROSS JOIN const AS c WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end"
+    },
+    {
+      "cte_name": "new_user",
+      "sources": [
+        {
+          "table": "new_user_dedup",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "reg_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, reg_dt, TIME_TO_STR(CAST(reg_dt AS TIMESTAMP), '%Y-%m') AS reg_month, LEAD(reg_dt) OVER (PARTITION BY user_id ORDER BY reg_dt) AS next_reg_dt FROM new_user_dedup"
+    },
+    {
+      "cte_name": "order_txn",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "o",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(o.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(o.order_status AS VARCHAR) IN ('2', '5')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(o.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(o.order_status AS VARCHAR) IN ('2', '5')",
+          "on_condition": "",
+          "fields_used": [
+            "obs_begin",
+            "obs_end"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT TO_DATE(o.dt) AS dt, CAST(o.user_id AS VARCHAR) AS user_id, SUM(o.pay_amt) AS amt FROM dwm.dwm_trade_user_order_1d AS o CROSS JOIN const AS c WHERE TO_DATE(o.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(o.order_status AS VARCHAR) IN ('2', '5') GROUP BY TO_DATE(o.dt), CAST(o.user_id AS VARCHAR)"
+    },
+    {
+      "cte_name": "sub_txn",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "s",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(s.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(s.status AS VARCHAR) IN ('1', '2', '5')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "status"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(s.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(s.status AS VARCHAR) IN ('1', '2', '5')",
+          "on_condition": "",
+          "fields_used": [
+            "obs_begin",
+            "obs_end"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT TO_DATE(s.dt) AS dt, CAST(s.user_id AS VARCHAR) AS user_id, SUM(s.pay_amt) AS amt FROM dwm.dwm_trade_user_subscribe_1d AS s CROSS JOIN const AS c WHERE TO_DATE(s.dt) BETWEEN c.obs_begin AND c.obs_end AND CAST(s.status AS VARCHAR) IN ('1', '2', '5') GROUP BY TO_DATE(s.dt), CAST(s.user_id AS VARCHAR)"
+    },
+    {
+      "cte_name": "txn_union",
+      "sources": [
+        {
+          "table": "order_txn",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "amt"
+          ]
+        },
+        {
+          "table": "sub_txn",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, amt FROM order_txn UNION ALL SELECT dt, user_id, amt FROM sub_txn"
+    },
+    {
+      "cte_name": "trade_revenue",
+      "sources": [
+        {
+          "table": "txn_union",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, SUM(amt) AS pay_amt FROM txn_union GROUP BY dt, user_id"
+    },
+    {
+      "cte_name": "ad_revenue",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "obs_begin",
+            "obs_end"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT TO_DATE(a.dt) AS dt, CAST(a.user_id AS VARCHAR) AS user_id, SUM(a.ecpm) AS pay_amt FROM dwm.dwm_ad_user_ad_revenue_1d AS a CROSS JOIN const AS c WHERE TO_DATE(a.dt) BETWEEN c.obs_begin AND c.obs_end GROUP BY TO_DATE(a.dt), CAST(a.user_id AS VARCHAR)"
+    },
+    {
+      "cte_name": "user_income",
+      "sources": [
+        {
+          "table": "trade_revenue",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "ad_revenue",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, SUM(pay_amt) AS pay_amt FROM (SELECT dt, user_id, pay_amt FROM trade_revenue UNION ALL SELECT dt, user_id, pay_amt FROM ad_revenue) AS t GROUP BY dt, user_id"
+    },
+    {
+      "cte_name": "user_window",
+      "sources": [
+        {
+          "table": "new_user",
+          "alias": "n",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "reg_month",
+            "user_id",
+            "reg_dt",
+            "next_reg_dt"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "obs_end"
+          ]
+        },
+        {
+          "table": "user_income",
+          "alias": "u",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "pay_amt",
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT n.reg_month, n.user_id, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 1) THEN u.pay_amt ELSE 0 END) AS rev_1m, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 2) THEN u.pay_amt ELSE 0 END) AS rev_2m, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 3) THEN u.pay_amt ELSE 0 END) AS rev_3m, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 4) THEN u.pay_amt ELSE 0 END) AS rev_4m, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 5) THEN u.pay_amt ELSE 0 END) AS rev_5m, SUM(CASE WHEN u.dt >= n.reg_dt AND u.dt <= c.obs_end AND u.dt < ADD_MONTHS(n.reg_dt, 6) THEN u.pay_amt ELSE 0 END) AS rev_6m, SUM(CASE WHEN"
+    },
+    {
+      "cte_name": "cohort_agg",
+      "sources": [
+        {
+          "table": "user_window",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "reg_month",
+            "rev_1m",
+            "rev_2m",
+            "rev_3m",
+            "rev_4m",
+            "rev_5m",
+            "rev_6m",
+            "rev_7m",
+            "rev_8m",
+            "rev_9m",
+            "rev_10m",
+            "rev_11m",
+            "rev_12m"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT reg_month, COUNT(*) AS new_user_cnt, SUM(rev_1m) AS income_1m, SUM(rev_2m) AS income_2m, SUM(rev_3m) AS income_3m, SUM(rev_4m) AS income_4m, SUM(rev_5m) AS income_5m, SUM(rev_6m) AS income_6m, SUM(rev_7m) AS income_7m, SUM(rev_8m) AS income_8m, SUM(rev_9m) AS income_9m, SUM(rev_10m) AS income_10m, SUM(rev_11m) AS income_11m, SUM(rev_12m) AS income_12m FROM user_window GROUP BY reg_month"
+    },
+    {
+      "cte_name": "spend_month",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "bs",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(bs.dt AS DATE) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "cost_amt",
+            "cost_net_amt",
+            "dt"
+          ]
+        },
+        {
+          "table": "const",
+          "alias": "c",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE CAST(bs.dt AS DATE) BETWEEN c.obs_begin AND c.obs_end",
+          "on_condition": "",
+          "fields_used": [
+            "obs_begin",
+            "obs_end"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT TIME_TO_STR(CAST(TIMESTAMP_TRUNC(CAST(bs.dt AS DATE), MONTH) AS TIMESTAMP), '%Y-%m') AS reg_month, SUM(bs.cost_amt) AS month_spend, SUM(bs.cost_net_amt) AS month_spend_net FROM dwm.dwm_ad_advert_place_cost_1d AS bs CROSS JOIN const AS c WHERE CAST(bs.dt AS DATE) BETWEEN c.obs_begin AND c.obs_end GROUP BY 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "cohort_agg",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "const",
+        "alias": "c",
+        "join_type": "CROSS",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "spend_month",
+        "alias": "s",
+        "join_type": "LEFT",
+        "on_condition": "a.reg_month = s.reg_month",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "c": [
+        "obs_end",
+        "obs_begin"
+      ],
+      "a": [
+        "reg_month",
+        "new_user_cnt",
+        "income_1m",
+        "income_2m",
+        "income_3m",
+        "income_4m",
+        "income_5m",
+        "income_6m",
+        "income_7m",
+        "income_8m",
+        "income_9m",
+        "income_10m",
+        "income_11m",
+        "income_12m",
+        "dt",
+        "user_id",
+        "ecpm",
+        "match_id"
+      ],
+      "s": [
+        "month_spend",
+        "month_spend_net",
+        "reg_month",
+        "dt",
+        "user_id",
+        "pay_amt",
+        "status"
+      ],
+      "n": [
+        "reg_month",
+        "user_id",
+        "reg_dt",
+        "next_reg_dt"
+      ],
+      "o": [
+        "dt",
+        "user_id",
+        "pay_amt",
+        "order_status"
+      ],
+      "bs": [
+        "cost_amt",
+        "cost_net_amt",
+        "dt"
+      ],
+      "u": [
+        "pay_amt",
+        "dt",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "as_of_date",
+        "expression": "c.obs_end AS \"as_of_date\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册月",
+        "expression": "a.reg_month AS \"注册月\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "新增人数",
+        "expression": "a.new_user_cnt AS \"新增人数\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "月度消耗",
+        "expression": "COALESCE(s.month_spend, 0) AS \"月度消耗\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "净月度消耗",
+        "expression": "COALESCE(s.month_spend_net, 0) AS \"净月度消耗\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后1个月累计收入",
+        "expression": "a.income_1m AS \"注册后1个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后2个月累计收入",
+        "expression": "a.income_2m AS \"注册后2个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后3个月累计收入",
+        "expression": "a.income_3m AS \"注册后3个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后4个月累计收入",
+        "expression": "a.income_4m AS \"注册后4个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后5个月累计收入",
+        "expression": "a.income_5m AS \"注册后5个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后6个月累计收入",
+        "expression": "a.income_6m AS \"注册后6个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后7个月累计收入",
+        "expression": "a.income_7m AS \"注册后7个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后8个月累计收入",
+        "expression": "a.income_8m AS \"注册后8个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后9个月累计收入",
+        "expression": "a.income_9m AS \"注册后9个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后10个月累计收入",
+        "expression": "a.income_10m AS \"注册后10个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后11个月累计收入",
+        "expression": "a.income_11m AS \"注册后11个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "注册后12个月累计收入",
+        "expression": "a.income_12m AS \"注册后12个月累计收入\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI30",
+        "expression": "ROUND(a.income_1m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI30\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI60",
+        "expression": "ROUND(a.income_2m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI60\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI90",
+        "expression": "ROUND(a.income_3m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI90\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI120",
+        "expression": "ROUND(a.income_4m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI120\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI150",
+        "expression": "ROUND(a.income_5m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI150\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI180",
+        "expression": "ROUND(a.income_6m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI180\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI210",
+        "expression": "ROUND(a.income_7m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI210\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI240",
+        "expression": "ROUND(a.income_8m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI240\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI270",
+        "expression": "ROUND(a.income_9m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI270\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI300",
+        "expression": "ROUND(a.income_10m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI300\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI330",
+        "expression": "ROUND(a.income_11m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI330\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "ROI360",
+        "expression": "ROUND(a.income_12m / NULLIF(NULLIF(s.month_spend, 0), 0), 4) AS \"ROI360\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_create_v3_1d",
+    "const",
+    "new_user_dedup",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "order_txn",
+    "sub_txn",
+    "txn_union",
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "trade_revenue",
+    "ad_revenue",
+    "new_user",
+    "user_income",
+    "user_window",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "cohort_agg",
+    "spend_month"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "非净（StarRocks 版本，按注册月；保留同一用户的多注册日）",
+    "2": "在“分月新用户回本预测”的基础 SQL 上，补齐月度消耗，直接输出 ROI30~ROI300 底表",
+    "191": "建表语句：按 as_of_date 保留每日 cohort 回本快照"
+  },
+  "business_enrichment": {
+    "summary": "统计按月注册用户的ROI及回本周期，用于评估营销获客的回收效果。",
+    "use_case": "市场投放与分析师使用。用于追踪各月新用户的变现收入与营销成本，优化投放预算分配。",
+    "metric_meanings": {
+      "trade_revenue": "用户的内购交易总收入（含订单与订阅）",
+      "ad_revenue": "用户的广告变现总收入",
+      "roi": "投资回报率（总变现收入除以总营销成本）",
+      "payback_days": "用户生命周期内的平均回本天数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "CAST(o.order_status AS VARCHAR) IN ('2', '5')",
+        "meaning": "筛选已支付或已完成的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "CAST(s.status AS VARCHAR) IN ('1', '2', '5')",
+        "meaning": "筛选生效或已支付的有效订阅记录"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_create_v3_1d": "提供新用户注册明细及设备匹配信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次购买订单的交易收入",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户连续订阅的交易收入",
+      "dwm.dwm_ad_user_ad_revenue": "提供用户观看广告产生的变现收入"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "file": "ads/ads_bi_short_play_popularity_1h.sql",
+  "target_table": "ads.ads_bi_short_play_popularity_1h",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": []
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "14": ",bitmap_agg(if(event_name='reel_show', a.user_id,null))                                                                   reel_show_unt",
+    "15": ",count(DISTINCT if(event_name='reel_show', a.event_id,null))                                                              reel_show_cnt",
+    "26": "'reel_show',"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧小时级别的热度指标，用于BI看板展示短剧实时热度趋势",
+    "use_case": "内容运营和投放团队使用，监控短剧上线后的小时级表现，辅助调整买量策略",
+    "metric_meanings": {
+      "play_vv": "短剧在当前小时内的总播放次数",
+      "play_uv": "短剧在当前小时内的去重观看人数",
+      "popularity_score": "基于播放和互动加权计算的小时热度分"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm_short_play_action_1h",
+        "condition": "is_valid = 1",
+        "meaning": "仅统计有效播放和互动行为"
+      }
+    ],
+    "source_roles": {
+      "dwm_short_play_action_1h": "提供短剧播放与互动的小时级汇总数据"
+    }
+  }
+}

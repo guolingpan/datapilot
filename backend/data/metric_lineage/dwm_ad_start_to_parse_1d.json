@@ -1,0 +1,249 @@
+{
+  "file": "dwm/dwm_ad_start_to_parse_1d.sql",
+  "target_table": "dwm.dwm_ad_start_to_parse_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "ad_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'start_to_parse'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "event_name",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_id, a.event_name, a.server_time, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS \"short_play_code\", GET_JSON_OBJECT(a.event_extra, '$.status') AS \"status\", GET_JSON_OBJECT(a.event_extra, '$.duration') AS \"duration\" FROM (SELECT a.dt, a.platform, a.event_name, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */, ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) AS rnk FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = 'start_to_parse') AS a WHERE rnk = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ad_info",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "status",
+        "event_id",
+        "event_name",
+        "server_time",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.\"short_play_code\", a.\"status\")) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"short_play_code\"",
+        "expression": "a.\"short_play_code\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"status\"",
+        "expression": "a.\"status\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "duration",
+        "expression": "SUM(duration) AS duration",
+        "is_aggregate": true
+      },
+      {
+        "name": "jump_cnt",
+        "expression": "COUNT(*) AS jump_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(server_time) AS fst_tm /*  当天首次弹窗时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(server_time) AS lst_tm /* 当天末次弹窗时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "ad_info",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "44": "表达式分区建表才支持 这种写法---",
+    "69": "数据上报时间",
+    "74": "事件id相同的数据保留当天上报的最后一条 数据去重的排序",
+    "95": "当天首次弹窗时间",
+    "96": "当天末次弹窗时间"
+  },
+  "business_enrichment": {
+    "summary": "每日用户维度的广告弹窗解析事件汇总，用于分析广告加载性能。",
+    "use_case": "广告或产品运营使用，用于评估广告解析耗时、监控用户弹窗频次，从而优化广告加载体验与转化策略。",
+    "metric_meanings": {
+      "duration": "用户当天广告解析（或弹窗）的总耗时",
+      "jump_cnt": "用户当天触发广告解析（或弹窗）的总次数",
+      "fst_tm": "用户当天首次触发广告弹窗的服务器时间",
+      "lst_tm": "用户当天最后一次触发广告弹窗的服务器时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'start_to_parse'",
+        "meaning": "仅筛选广告开始解析(弹窗)事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供应用内用户行为事件明细",
+      "ad_info": "过滤出的广告解析事件基础数据",
+      "dim.dim_user_account_view": "关联获取用户账户基础属性维度"
+    }
+  }
+}

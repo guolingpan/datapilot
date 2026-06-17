@@ -1,0 +1,98 @@
+{
+  "file": "ads/ads_wide_reel_episode_info_1d.sql",
+  "target_table": "来写",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE reel_id > 0",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, short_play_code AS reel_id, episode, user_id, 1 AS tps, 0 AS play_view /* 算次数需要去重一下 event_id */, SUM(eff_watch_cnt) AS effected_play_view FROM dwm.dwm_watch_user_reel_cut_1d AS a WHERE dt >= '${date_var}' AND dt <= DATE_ADD('${date_var}', '1', 'DAY') AND MONTH(CAST(dt AS DATE)) = MONTH(CAST('${date_var}' AS DATE)) AND eff_watch_cnt > 0 /* 有效观看次数（观看时长>=5s的次数） */ GROUP BY 1, 2, 3, 4, 5 UNION ALL /* reel_play reel_cut 预告片时因为没有集数有可能出现-1或0 */ SELECT dt, short_play_code AS reel_id, episode,"
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "reel_id",
+        "expression": "reel_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_view",
+        "expression": "SUM(play_view) AS play_view",
+        "is_aggregate": true
+      },
+      {
+        "name": "play_user",
+        "expression": "BITMAP_AGG(CASE WHEN tps = 2 THEN user_id ELSE NULL END) AS play_user /* bitmap */",
+        "is_aggregate": true
+      },
+      {
+        "name": "effected_play_view",
+        "expression": "SUM(effected_play_view) AS effected_play_view",
+        "is_aggregate": true
+      },
+      {
+        "name": "effected_play_user",
+        "expression": "BITMAP_AGG(CASE WHEN tps = 1 THEN user_id ELSE NULL END) AS effected_play_user /* bitmap */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "按月分区，一个分桶键 ，使用insert into  来写",
+    "9": "bitmap",
+    "11": "bitmap",
+    "20": "算次数需要去重一下 event_id",
+    "26": "有效观看次数（观看时长>=5s的次数）",
+    "29": "reel_play reel_cut 预告片时因为没有集数有可能出现-1或0",
+    "46": "同分区的历史数据"
+  },
+  "business_enrichment": {
+    "summary": "统计每日短剧剧集的播放与有效播放指标，用于短剧效果评估。",
+    "use_case": "内容运营和短剧业务人员使用，用于评估短剧剧集的受欢迎程度和用户观看质量，指导短剧推广和内容优化决策。",
+    "metric_meanings": {
+      "play_view": "短剧剧集的总播放次数。",
+      "play_user": "短剧剧集的总播放去重用户数。",
+      "effected_play_view": "短剧剧集的有效播放总次数。",
+      "effected_play_user": "短剧剧集的有效播放去重用户数。"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_reel_cut_1d",
+        "condition": "eff_watch_cnt > 0",
+        "meaning": "仅保留观看时长大于等于5秒的有效观看记录"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_watch_user_reel_cut_1d": "提供用户观看短剧剧集的每日汇总基础数据"
+    }
+  }
+}

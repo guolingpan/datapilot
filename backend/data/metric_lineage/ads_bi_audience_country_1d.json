@@ -1,0 +1,110 @@
+{
+  "file": "ads/ads_bi_audience_country_1d.sql",
+  "target_table": "ads.ads_bi_audience_country_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "temp",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_audiences_event_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.audience_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "audience_id",
+            "user_id",
+            "event_extra",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.audience_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT GET_JSON_OBJECT(a.event_extra, '$.countryCode') AS country_code, GET_JSON_OBJECT(a.event_extra, '$.language') AS language, b.platform, a.audience_id, BITMAP_AGG(a.user_id) FROM dwd.dwd_flow_app_audiences_event_view AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id WHERE a.dt = '${date_var}' AND a.audience_id > 0 GROUP BY 1, 2, 3, 4"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "temp",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "platform",
+        "user_id"
+      ],
+      "a": [
+        "audience_id",
+        "user_id",
+        "event_extra",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', country_code, language, platform, audience_id)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_audiences_event_view",
+    "dim.dim_user_account_view",
+    "temp"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日各国家及地区的受众活跃分布情况，面向BI看板展示。",
+    "use_case": "运营与创作者团队使用，分析受众地域分布，指导区域化内容分发与精准营销策略。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_audiences_event_view",
+        "condition": "a.audience_id > 0",
+        "meaning": "过滤掉无效或未知的受众记录"
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "a.audience_id > 0",
+        "meaning": "过滤掉无效或未知的受众记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_audiences_event_view": "提供App受众行为事件及受众标识",
+      "dim.dim_user_account_view": "提供用户账户基础属性及平台信息",
+      "temp": "关联行为明细与用户维度的中间数据集"
+    }
+  }
+}

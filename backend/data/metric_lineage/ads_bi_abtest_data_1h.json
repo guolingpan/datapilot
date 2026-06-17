@@ -1,0 +1,155 @@
+{
+  "file": "ads/ads_bi_abtest_data_1h.sql",
+  "target_table": "ads.ads_bi_abtest_data_1h",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "base_data",
+      "sources": [
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "short_play_id",
+            "dt",
+            "user_id",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'reel_show'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_name",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_server_event_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.strategy_id, a.short_play_code, b.user_id FROM (SELECT a.dt, a.strategy_id, b.short_play_code, a.user_id FROM (/* -----------ab测试策略Id---------- */ SELECT dt, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.strategyId') AS INT) AS strategy_id, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.shortPlayId') AS INT) AS short_play_id, user_id FROM dwd.dwd_flow_server_event_view WHERE dt = '${date_var}') AS a LEFT JOIN dim.dim_short_play_id_info AS b ON a.short_play_id = b.short_play_id GROUP BY 1, 2, 3, 4) AS a LEFT JOIN (SELECT dt /* ------------剧曝光-------------- */, user_id, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) AS short_play_code FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'reel_show' GROUP BY 1, 2, 3) AS b ON a.dt = b.dt"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "base_data",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = b.dt AND a.user_id = b.user_id AND a.short_play_code = b.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, short_play_code FROM dwm.dwm_watch_user_enter_reel_play_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "strategy_id",
+        "short_play_code",
+        "user_id",
+        "short_play_id"
+      ],
+      "b": [
+        "short_play_code",
+        "user_id",
+        "dt",
+        "short_play_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.strategy_id",
+        "expression": "a.strategy_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "show_unt",
+        "expression": "COALESCE(COUNT(DISTINCT a.user_id), 0) AS show_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_unt",
+        "expression": "COALESCE(COUNT(DISTINCT b.user_id), 0) AS click_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_id_info",
+    "dwd.dwd_flow_app_event_all_view",
+    "dwd.dwd_flow_server_event_view",
+    "base_data"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "10": "-----------ab测试策略Id----------",
+    "26": "------------剧曝光--------------",
+    "41": "--------点击数据---------------"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧AB实验的小时级曝光与点击人数，用于评估策略效果。",
+    "use_case": "算法和产品经理使用，用于监控短剧AB实验效果，通过对比不同策略的曝光与点击转化率，辅助全量决策。",
+    "metric_meanings": {
+      "show_unt": "短剧曝光人数，基于曝光事件按用户去重计算",
+      "click_unt": "短剧点击进房人数，基于进房事件按用户去重计算"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND event_name = 'reel_show'",
+        "meaning": "限定为短剧曝光事件"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_short_play_id_info": "提供短剧基础维度信息",
+      "dwd.dwd_flow_app_event_all_view": "提供客户端短剧曝光行为明细",
+      "dwd.dwd_flow_server_event_view": "提供服务端相关行为明细",
+      "dwm.dwm_watch_user_enter_reel_play_1d": "提供用户进入短剧播放页行为",
+      "base_data": "整合曝光与短剧维度的中间数据"
+    }
+  }
+}

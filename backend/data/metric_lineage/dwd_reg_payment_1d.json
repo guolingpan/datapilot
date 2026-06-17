@@ -1,0 +1,172 @@
+{
+  "file": "dwd/dwd_reg_payment_1d.sql",
+  "target_table": "dwd.dwd_reg_payment_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, dollar, CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' AS pay_time, dollar AS order_dollar, user_id AS order_user_id, 0 AS subscription_dollar, NULL AS subscription_user_id, 0 AS subscription_net FROM ods.ods_bs_order WHERE CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= '${date_var}' AND CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < DATE_ADD('${date_var}', '1', 'DAY') AND order_status IN (2,"
+      },
+      {
+        "table": "ods.ods_bs_user",
+        "alias": "",
+        "join_type": "OUTER",
+        "on_condition": "ods_bs_user.user_id = t.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ods.ods_bs_ad_match",
+        "alias": "",
+        "join_type": "OUTER",
+        "on_condition": "ods_bs_ad_match.user_id = t.user_id AND ods_bs_ad_match.is_stat_report = 1",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ods.ods_bs_white_device",
+        "alias": "",
+        "join_type": "ANTI",
+        "on_condition": "ods_bs_white_device.device_code = ods_bs_user.device_code OR ods_bs_white_device.user_id = ods_bs_user.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "ods_bs_user": [
+        "country_code",
+        "user_id",
+        "create_time",
+        "device_code"
+      ],
+      "ods_bs_ad_match": [
+        "campaign_id",
+        "user_id",
+        "is_stat_report"
+      ],
+      "t": [
+        "subscription_net",
+        "user_id"
+      ],
+      "ods_bs_white_device": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "reg_date",
+      "dt",
+      "ods_bs_user.country_code",
+      "ods_bs_ad_match.campaign_id"
+    ],
+    "output_metrics": [
+      {
+        "name": "reg_date",
+        "expression": "CAST(CAST(ods_bs_user.create_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' AS DATE) AS reg_date",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "ods_bs_user.country_code AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "ods_bs_ad_match.campaign_id AS campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_pay",
+        "expression": "SUM(dollar) AS all_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_order",
+        "expression": "SUM(order_dollar) AS all_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription",
+        "expression": "SUM(subscription_dollar) AS all_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription_net",
+        "expression": "SUM(t.subscription_net) AS all_subscription_net",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_user",
+    "ods.ods_bs_ad_match",
+    "ods.ods_bs_white_device"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "drop table if exists dwd.dwd_reg_payment_1d;",
+    "4": "CREATE TABLE dwd.dwd_reg_payment_1d (",
+    "5": "`reg_date` date COMMENT '注册日期',",
+    "6": "`dt` date COMMENT '统计日期',",
+    "7": "`country_code` string COMMENT '投放国家',",
+    "8": "`campaign_id` string COMMENT '推广系列Id',",
+    "9": "`all_pay` DECIMAL(20,5) COMMENT '内购+订阅收入',",
+    "10": "`all_order` DECIMAL(20,5) COMMENT '内购收入',",
+    "11": "`all_subscription` DECIMAL(20,5) COMMENT '订阅收入',",
+    "12": "`all_subscription_net` DECIMAL(20,5) COMMENT '订阅净收入'",
+    "13": ")",
+    "14": "PARTITION BY date_trunc('day', dt)",
+    "15": "DISTRIBUTED BY HASH (country_code)",
+    "16": "PROPERTIES (",
+    "17": "\"enable_persistent_index\" = \"true\"",
+    "18": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计各国家及广告计划下真实用户的每日营收，用于营收归因分析。",
+    "use_case": "商业化团队与优化师使用，用于评估各国家及广告计划的ROI，优化投放策略，监控支付与订阅收入健康度。",
+    "metric_meanings": {
+      "all_pay": "总支付金额，即所有订单的支付总额",
+      "all_order": "普通订单支付金额，即非订阅类订单总额",
+      "all_subscription": "订阅订单支付金额，即订阅类订单总额",
+      "all_subscription_net": "订阅订单净收入，即扣除费用后的订阅总额"
+    },
+    "filter_meanings": [
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' >= '${date_var}' AND CAST(pay_time AS TIMESTAMPNTZ) AT TIME ZONE '+00:00' AT TIME ZONE '+08:00' < DATE_ADD('${date_var}', '1'",
+        "meaning": "限定支付时间在指定日期内（北京时间）"
+      },
+      {
+        "table": "ods.ods_bs_ad_match",
+        "condition": "ods_bs_ad_match.is_stat_report = 1",
+        "meaning": "仅统计需要上报的有效广告匹配数据"
+      },
+      {
+        "table": "ods.ods_bs_white_device",
+        "condition": "ANTI JOIN ON ods_bs_white_device.device_code = ods_bs_user.device_code OR ods_bs_white_device.user_id = ods_bs_user.user_id",
+        "meaning": "排除内部测试设备或测试账号的支付数据"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_bs_order": "提供用户订单支付金额及时间等交易明细",
+      "ods.ods_bs_user": "提供用户所属国家及设备基础信息",
+      "ods.ods_bs_ad_match": "提供用户匹配的广告计划信息用于归因",
+      "ods.ods_bs_white_device": "用于过滤内部测试设备及账号保证数据真实"
+    }
+  }
+}

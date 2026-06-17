@@ -1,0 +1,241 @@
+{
+  "file": "dwm/dwm_watch_user_playback_progress_track_1d_mid_mod0.sql",
+  "target_table": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod0",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "playback_progress_track",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('playback_progress_track') AND PMOD(user_id, 3) = 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('playback_progress_track') AND PMOD(user_id, 3) = 0 QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "playback_progress_track",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) > 0 AND CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.watch_progress_percent') AS TEXT) < 101 /* 过滤掉没有剧code的数据------------- */",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "event_id",
+        "server_time",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_extra",
+        "event_name"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id_mod",
+        "expression": "PMOD(user_id, 3) AS user_id_mod",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.event_id",
+        "expression": "a.event_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.server_time",
+        "expression": "a.server_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.episode') AS INT) AS episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.scene') AS TEXT) AS scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_free",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.is_free') AS INT) AS is_free",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.from') AS TEXT) AS page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "type",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.type') AS TEXT) AS type",
+        "is_aggregate": false
+      },
+      {
+        "name": "ab_test_id",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.ab_test_id') AS TEXT) AS ab_test_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_type",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.level_type') AS TEXT) AS level_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "level_num",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.level') AS TEXT) AS level_num",
+        "is_aggregate": false
+      },
+      {
+        "name": "logic",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.logic') AS TEXT) AS logic",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_type",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.unlock_type') AS TEXT) AS unlock_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.lock_begin') AS TEXT) AS lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_progress_percent",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.watch_progress_percent') AS TEXT) AS watch_progress_percent",
+        "is_aggregate": false
+      },
+      {
+        "name": "speed_level",
+        "expression": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.speed_level') AS TEXT) AS speed_level",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "playback_progress_track"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "module_type    埋点文档里没有",
+    "5": "short_play_id  埋点文档里没有",
+    "6": "module_id    模块id",
+    "7": "",
+    "8": "",
+    "9": "position_id  模块中剧位置id",
+    "15": "------------------------------",
+    "18": "表达式分区建表才支持 这种写法---",
+    "19": "要先去重",
+    "30": "数据上报时间",
+    "61": "过滤掉没有剧code的数据-------------"
+  },
+  "business_enrichment": {
+    "summary": "统计用户每日剧集播放进度事件的中间表（分片0），用于后续观看行为分析。",
+    "use_case": "数据开发和分析师使用。用于清洗和提取合法的用户播放进度事件，作为下游计算完播率等指标的中间层。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('playback_progress_track')",
+        "meaning": "仅筛选“播放进度跟踪”事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "PMOD(user_id, 3) = 0",
+        "meaning": "按用户ID取模，提取分片0的数据"
+      },
+      {
+        "table": "playback_progress_track",
+        "condition": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) > 0",
+        "meaning": "过滤掉没有关联剧集ID的无效数据"
+      },
+      {
+        "table": "playback_progress_track",
+        "condition": "CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.watch_progress_percent') AS TEXT) < 101",
+        "meaning": "剔除观看进度异常（大于100%）的数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端所有用户行为事件的底层明细",
+      "playback_progress_track": "提取并初步过滤出的播放进度事件临时数据集"
+    }
+  }
+}

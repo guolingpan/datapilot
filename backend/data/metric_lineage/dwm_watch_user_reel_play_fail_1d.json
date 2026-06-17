@@ -1,0 +1,271 @@
+{
+  "file": "dwm/dwm_watch_user_reel_play_fail_1d.sql",
+  "target_table": "dwm.dwm_watch_user_reel_play_fail_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "order_info",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'reel_play_fail'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "event_name",
+            "user_id",
+            "event_id",
+            "os_version",
+            "sys_language",
+            "country_code",
+            "app_language",
+            "app_version",
+            "event_extra",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.event_id, a.event_name, a.server_time, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(a.event_extra, '$.scene') AS scene, GET_JSON_OBJECT(a.event_extra, '$.play_direction') AS play_direction, GET_JSON_OBJECT(a.event_extra, '$.episode_id') AS \"episode_id\", GET_JSON_OBJECT(a.event_extra, '$.errorCode') AS \"errorCode\", GET_JSON_OBJECT(a.event_extra, '$.episode') AS \"episode\" FROM (SELECT a.dt, a.platform, a.event_name, a.user_id, a.event_id, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.event_extra, a.server_time /*  数据上报时间 */ FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name = '"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "order_info",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "play_direction",
+        "scene",
+        "episode_id",
+        "errorCode",
+        "episode",
+        "event_id",
+        "event_name",
+        "server_time",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.short_play_code, a.scene, a.play_direction, a.\"episode_id\", a.\"errorCode\", a.\"e",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.play_direction",
+        "expression": "a.play_direction",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.scene",
+        "expression": "a.scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"episode_id\"",
+        "expression": "a.\"episode_id\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"errorCode\"",
+        "expression": "a.\"errorCode\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"episode\"",
+        "expression": "a.\"episode\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "err_cnt",
+        "expression": "SUM(1) AS err_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "MIN(server_time) AS fst_watch_tm /*  当天首次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "MAX(server_time) AS lst_watch_tm /* 当天末次会话时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "order_info",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "49": "表达式分区建表才支持 这种写法---",
+    "77": "数据上报时间",
+    "81": "事件id相同的数据保留当天上报的最后一条 数据去重的排序",
+    "117": "当天首次会话时间",
+    "118": "当天末次会话时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日用户观看短剧播放失败的汇总情况，用于监控播放异常。",
+    "use_case": "研发与产品团队使用，用于监控短剧播放异常，定位高频错误码及受影响用户，优化播放体验。",
+    "metric_meanings": {
+      "err_cnt": "用户当日短剧播放失败的总次数",
+      "fst_watch_tm": "用户当日首次发生播放失败的时间",
+      "lst_watch_tm": "用户当日末次发生播放失败的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE a.dt = '${date_var}' AND a.event_name = 'reel_play_fail'",
+        "meaning": "筛选当日短剧播放失败事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端播放失败事件的基础流水数据",
+      "order_info": "过滤后的当日播放失败事件明细中间结果",
+      "dim.dim_user_account_view": "提供发生异常的用户的账户维度信息"
+    }
+  }
+}

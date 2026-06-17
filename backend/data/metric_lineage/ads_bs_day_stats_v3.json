@@ -1,0 +1,10 @@
+{
+  "file": "ads/ads_bs_day_stats_v3.sql",
+  "target_table": "",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {},
+  "all_source_tables": [],
+  "parse_error": "SQL parse failed",
+  "inline_comments": {}
+}

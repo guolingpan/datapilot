@@ -1,0 +1,224 @@
+{
+  "file": "dwm/dwm_watch_user_enter_reel_play_1d.sql",
+  "target_table": "dwm.dwm_watch_user_enter_reel_play_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "a",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('enter_reel_play') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('enter_reel_play') AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(a.event_extra, '$.from') AS page_from, GET_JSON_OBJECT(a.event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(a.event_extra, '$.first_drama') AS first_drama, GET_JSON_OBJECT(a.event_extra, '$.module_id') AS module_id, GET_JSON_OBJECT(a.event_extra, '$.module_name') AS module_name, GET_JSON_OBJECT(a.event_extra, '$.module_type') AS module_type, b.create_time AS"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "event_extra"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, page_from, short_play_code, first_drama, module_id, module_name, module_type, reg_tm, reg_days, reg_devi",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "first_drama",
+        "expression": "first_drama",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_id",
+        "expression": "module_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_name",
+        "expression": "module_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "module_type",
+        "expression": "module_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "enter_cnt",
+        "expression": "enter_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "fst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_tm",
+        "expression": "lst_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "44": "要先去重",
+    "99": "展示次数",
+    "100": "当天首次展示时间",
+    "101": "当天末次展示时间"
+  },
+  "business_enrichment": {
+    "summary": "统计单日各用户进入短剧播放页的行为汇总，用于短剧转化分析。",
+    "use_case": "产品和运营用于分析短剧播放页的用户触达规模与活跃度，评估引流效果并优化短剧分发与推荐策略。",
+    "metric_meanings": {
+      "enter_reel_play_cnt": "单日内该用户进入短剧播放页的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('enter_reel_play') AND NOT user_id IS NULL",
+        "meaning": "筛选进入短剧播放页的有效登录用户"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端底层用户行为事件明细数据"
+    }
+  }
+}

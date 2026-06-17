@@ -1,0 +1,1 @@
+insert overwrite table test.test_app_event_all_server_time1 select 'aaa1','reel_play',from_unixtime(unix_timestamp('${date_var}', 'yyyy-MM-dd'), 'yyyy-MM-dd');

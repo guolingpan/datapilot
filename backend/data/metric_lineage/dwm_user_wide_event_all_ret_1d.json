@@ -1,0 +1,100 @@
+{
+  "file": "dwm/dwm_user_wide_event_all_ret_1d.sql",
+  "target_table": "dwm.dwm_user_wide_event_all_ret_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "a",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "server_time",
+            "event_id",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, server_time, rn FROM (SELECT dt, user_id, server_time, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "a",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(server_time) AS fst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(server_time) AS lst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "a"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "要先去重"
+  },
+  "business_enrichment": {
+    "summary": "统计App用户每日首次和末次活跃时间，作为留存和活跃分析的中间层数据。",
+    "use_case": "数据分析师和数仓开发使用，用于计算用户日活时长、留存率等指标，辅助产品运营评估用户粘性。",
+    "metric_meanings": {
+      "fst_tm": "用户当日首次触发App事件的服务器时间",
+      "lst_tm": "用户当日最后一次触发App事件的服务器时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "WHERE dt = '${date_var}' AND NOT user_id IS NULL",
+        "meaning": "限定统计日期并剔除无用户ID的匿名事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App端全量用户行为事件明细数据",
+      "a": "过滤后的有效用户事件中间结果"
+    }
+  }
+}

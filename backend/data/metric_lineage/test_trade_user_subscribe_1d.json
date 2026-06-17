@@ -1,0 +1,69 @@
+{
+  "file": "test/test_trade_user_subscribe_1d.sql",
+  "target_table": "test.test_trade_user_subscribe_1d",
+  "layer": "test",
+  "ctes": [],
+  "final_select": {
+    "sources": [],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "DATEDIFF(NOW(), '${date_var}', MINUTE)",
+        "expression": "DATEDIFF(NOW(), '${date_var}', MINUTE)",
+        "is_aggregate": false
+      },
+      {
+        "name": "'TH'",
+        "expression": "'TH'",
+        "is_aggregate": false
+      },
+      {
+        "name": "'iOS'",
+        "expression": "'iOS'",
+        "is_aggregate": false
+      },
+      {
+        "name": "3",
+        "expression": "3",
+        "is_aggregate": false
+      },
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日各用户的订阅交易汇总数据，面向会员订阅业务场景。",
+    "use_case": "会员运营与财务团队使用，用于分析每日用户订阅转化率、续费情况及订阅营收趋势。",
+    "metric_meanings": {
+      "total_subscribe_amount_1d": "用户单日成功订阅的总金额",
+      "total_subscribe_count_1d": "用户单日成功订阅的总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_trade_subscribe_di",
+        "condition": "is_paid = 1",
+        "meaning": "仅统计已支付成功的订阅记录"
+      }
+    ],
+    "source_roles": {
+      "dwd_trade_subscribe_di": "提供用户每日订阅交易明细数据"
+    }
+  }
+}

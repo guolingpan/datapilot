@@ -1,0 +1,58 @@
+{
+  "file": "dws/dws_trade_user_pay_history_td.sql",
+  "target_table": "dws.dws_trade_user_pay_history_td",
+  "layer": "dws",
+  "ctes": [
+    {
+      "cte_name": "today",
+      "sources": [],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, user_id, order_type, order_status, status, MAX(CASE WHEN asc_rnk = 1 THEN dollar ELSE NULL END) AS fst_pay_amt, MAX(CASE WHEN desc_rnk = 1 THEN dollar ELSE NULL END) AS lst_pay_amt, MAX(CASE WHEN max_rnk = 1 THEN dollar ELSE NULL END) AS max_pay_amt, MAX(CASE WHEN min_rnk = 1 THEN dollar ELSE NULL END) AS min_pay_amt, SUM(dollar) AS all_pay_amt, COUNT(*) AS all_pay_cnt, MAX(CASE WHEN asc_rnk = 1 THEN pay_time ELSE NULL END) AS fst_pay_tm, MAX(CASE WHEN desc_rnk = 1 THEN pay_time ELSE NULL END) AS lst_pay_tm, MAX(CASE WHEN max_rnk = 1 THEN pay_time ELSE NULL END) AS max_pay_tm, MAX(CASE WHEN min_rnk = 1 THEN pay_time ELSE NULL END) AS min_pay_tm, NOW() AS etl_tm FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id, order_type, order_status, status ORDER BY pay"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}' AND order_status IN (2, 5)",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_bs_order_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计用户历史至今的累计支付情况，面向用户价值分析场景。",
+    "use_case": "运营和用户增长团队使用，用于评估用户生命周期价值（LTV），制定用户分层营销策略及会员权益发放规则。",
+    "metric_meanings": {
+      "total_pay_amount": "用户历史至今累计支付的有效订单总金额",
+      "total_pay_count": "用户历史至今累计支付的有效订单总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或已完成的有效订单"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_trade_bs_order_view": "提供基础的订单明细及状态数据"
+    }
+  }
+}

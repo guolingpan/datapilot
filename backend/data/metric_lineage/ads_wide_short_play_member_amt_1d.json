@@ -1,0 +1,82 @@
+{
+  "file": "ads/ads_wide_short_play_member_amt_1d.sql",
+  "target_table": "ads.ads_wide_short_play_member_amt_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, short_play_code, SUM(eff_watch_times) AS seconds, MAX(total_seconds) AS total_seconds FROM (SELECT dt, user_id, short_play_code, eff_watch_times, SUM(eff_watch_times) OVER (PARTITION BY user_id) AS total_seconds FROM dwm.dwm_watch_user_play_time_real_1d AS a WHERE dt = '${date_var}') AS t GROUP BY 1, 2, 3"
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, SUM(real_dollar * member_seconds / NULLIF(def_member_seconds, 0)) AS member_value FROM (SELECT user_id, real_dollar, CASE WHEN CAST(start_time AS DATE) = '${date_var}' THEN UNIX_TIMESTAMP(CAST(start_time + INTERVAL '1' DAY AS DATE)) - UNIX_TIMESTAMP(start_time) WHEN CAST(end_time AS DATE) = '${date_var}' THEN UNIX_TIMESTAMP(end_time) - UNIX_TIMESTAMP(CAST(end_time AS DATE)) ELSE 86400 END AS member_seconds, CASE SPLIT_PART(sku_id, '.', 6) WHEN 'week' THEN 7 * 24 * 3600 WHEN 'mont"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "total_seconds",
+        "seconds"
+      ],
+      "b": [
+        "user_id",
+        "member_value"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code /*  ,sum(seconds) seconds */",
+        "expression": "short_play_code /*  ,sum(seconds) seconds */",
+        "is_aggregate": true
+      },
+      {
+        "name": "member_amount",
+        "expression": "SUM(b.member_value * a.seconds / NULLIF(a.total_seconds, 0)) AS member_amount",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "6": ",sum(seconds) seconds"
+  },
+  "business_enrichment": {
+    "summary": "统计每日各短剧按用户观看时长占比分摊的会员收入金额。",
+    "use_case": "内容运营和财务使用。用于评估各短剧对会员收入的实际贡献，指导短剧采购、制作及推广资源的分配决策。",
+    "metric_meanings": {
+      "member_amount": "按短剧观看时长占用户总时长的比例，分摊计算出的会员收入金额。"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户在各短剧的观看时长及总时长",
+      "b表(会员价值表)": "提供用户的会员价值或收入金额"
+    }
+  }
+}

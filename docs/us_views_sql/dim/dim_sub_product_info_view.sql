@@ -1,0 +1,35 @@
+CREATE VIEW `dim`.`dim_sub_product_info_view`
+(
+  `product_id` COMMENT "主键ID",
+  `country_code` COMMENT "国家短码",
+  `subscription_id` COMMENT "订阅ID",
+  `name` COMMENT "订阅商品名称",
+  `platform` COMMENT "安卓: 1.Android 苹果 :2.iOS",
+  `sku_id` COMMENT "SKU ID",
+  `test_sku_id` COMMENT "test SKU ID",
+  `pay_amount` COMMENT "支付金额",
+  `source_coins` COMMENT "原金币数",
+  `source_bonus` COMMENT "原bonus数",
+  `coins` COMMENT "coins数量",
+  `bonus` COMMENT "bonus数量",
+  `duration` COMMENT "订阅时长(天)",
+  `type` COMMENT "订阅类型：1.周卡，2.月卡，3.季卡，4.年卡",
+  `rights` COMMENT "订阅权益：多个使用','号分割",
+  `rights_desc` COMMENT "权益描述",
+  `first_amount` COMMENT "首充金额",
+  `create_by` COMMENT "创建人",
+  `create_time` COMMENT "创建时间",
+  `update_by` COMMENT "修改人",
+  `update_time` COMMENT "修改时间",
+  `del_flag` COMMENT "是否已删除：0未删除，1已删除",
+  `group_code` COMMENT "聚合ID",
+  `group_sort` COMMENT "聚合排序,asc",
+  `show_scene` COMMENT "展示场景(1.订阅聚合页、2.解锁弹框、3.充值页)：多个使用','号分割",
+  `card_style` COMMENT "卡片样式",
+  `sku_type` COMMENT "SKU类型",
+  `subscription_template_id` COMMENT "订阅模版主表ID",
+  `is_main` COMMENT "是否主推，1是，0否",
+  `sort` COMMENT "排序"
+) AS
+SELECT `ods`.`a`.`id` AS `product_id`, `ods`.`a`.`country_code`, `ods`.`a`.`subscription_id`, `ods`.`b`.`name`, `ods`.`a`.`platform`, `ods`.`a`.`sku_id`, `ods`.`a`.`test_sku_id`, `ods`.`a`.`pay_amount`, `ods`.`a`.`source_coins`, `ods`.`a`.`source_bonus`, `ods`.`a`.`coins`, `ods`.`a`.`bonus`, `ods`.`a`.`duration`, `ods`.`a`.`type`, `ods`.`a`.`rights`, `ods`.`a`.`rights_desc`, `ods`.`a`.`first_amount`, `ods`.`a`.`create_by`, hours_add(`ods`.`a`.`create_time`, 8) AS `create_time`, `ods`.`a`.`update_by`, hours_add(`ods`.`a`.`update_time`, 8) AS `update_time`, `ods`.`a`.`del_flag`, `ods`.`a`.`group_code`, `ods`.`a`.`group_sort`, `ods`.`a`.`show_scene`, `ods`.`a`.`card_style`, `ods`.`a`.`sku_type`, `ods`.`a`.`subscription_template_id`, `ods`.`a`.`is_main`, `ods`.`a`.`sort`
+FROM `ods`.`ods_mg_subscription_product` AS `a` LEFT OUTER JOIN `ods`.`ods_mg_subscription_config` AS `b` ON `ods`.`a`.`subscription_id` = `ods`.`b`.`id`;

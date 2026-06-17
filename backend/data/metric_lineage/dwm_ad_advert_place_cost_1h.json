@@ -1,0 +1,242 @@
+{
+  "file": "dwm/dwm_ad_advert_place_cost_1h.sql",
+  "target_table": "dwm.dwm_ad_advert_place_cost_1h",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "rate",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' /* and dt<=date_add('${date_var}',interval 1 day ) -- and month(create_time)=month('${date_var}') */ AND /*   and campaign_id =120214391389520618 */ is_valid_report_v3 = 1 AND NOT campaign_id IS NULL AND campaign_id <> ''",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "campaign_id",
+            "user_id",
+            "is_valid_report_v3",
+            "platform"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, campaign_id, COUNT(DISTINCT CASE WHEN platform = 2 THEN user_id ELSE NULL END) /* utm_source, */ / NULLIF(COUNT(DISTINCT CASE WHEN platform IN (1, 2) THEN user_id ELSE NULL END), 0) AS ios_rate, COUNT(DISTINCT CASE WHEN platform = 1 THEN user_id ELSE NULL END) / NULLIF(COUNT(DISTINCT CASE WHEN platform IN (1, 2) THEN user_id ELSE NULL END), 0) AS Android_rate FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' /* and dt<=date_add('${date_var}',interval 1 day ) -- and month(create_time)=month('${date_var}') */ AND /*   and campaign_id =120214391389520618 */ is_valid_report_v3 = 1 AND NOT campaign_id IS NULL AND campaign_id <> '' GROUP BY 1, 2 ORDER BY 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------android 的部分数据 --------- */ SELECT a.dt, a.hours, a.campaign_id, COALESCE(a.country_code, '') AS country_code, CASE WHEN NOT c.android_rate IS NULL THEN 1 ELSE -1 END AS platform /* 1：匹配到的android   -1:位匹配到的android */, SUM(a.spend * COALESCE(c.android_rate, 0.5)) AS cost_amt /* 投放费用 */, SUM(a.spend * COALESCE(c.android_rate, 0.5)) AS cost_net_amt /* 净投放费用（净消耗） */, SUM(a.impressions * COALESCE(c.android_rate, 0.5)) AS impress_cnt /* 展示数 */, SUM(a.clicks * COALESCE(c.android_rate, 0.5)) A"
+      },
+      {
+        "table": "dim.dim_mg_campaign_info_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.campaign_id = b.campaign_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "hours",
+        "campaign_id",
+        "country_code",
+        "platform",
+        "cost_amt",
+        "cost_net_amt",
+        "impress_cnt",
+        "click_cnt",
+        "lst_update_time",
+        "update_time",
+        "spend",
+        "impressions",
+        "clicks"
+      ],
+      "b": [
+        "campaign_name",
+        "channel",
+        "invest",
+        "optimizer",
+        "short_play_id",
+        "short_play_code",
+        "account_id",
+        "campaign_id"
+      ],
+      "c": [
+        "campaign_id",
+        "dt",
+        "android_rate",
+        "ios_rate"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.hours",
+        "expression": "a.hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.campaign_id",
+        "expression": "a.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.channel",
+        "expression": "b.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.invest",
+        "expression": "b.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer",
+        "expression": "b.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id",
+        "expression": "b.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_code",
+        "expression": "b.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.account_id",
+        "expression": "b.account_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.cost_amt",
+        "expression": "a.cost_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.cost_net_amt",
+        "expression": "a.cost_net_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.impress_cnt",
+        "expression": "a.impress_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.click_cnt",
+        "expression": "a.click_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.lst_update_time",
+        "expression": "a.lst_update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_mg_campaign_info_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "utm_source,",
+    "10": "and dt<=date_add('${date_var}',interval 1 day ) -- and month(create_time)=month('${date_var}')",
+    "11": "and campaign_id =120214391389520618",
+    "29": "--------android 的部分数据 ---------",
+    "35": "1：匹配到的android   -1:位匹配到的android",
+    "36": "投放费用",
+    "37": "净投放费用（净消耗）",
+    "38": "展示数",
+    "40": "点击数",
+    "42": "投放费用表",
+    "44": "区分终端的投放费用",
+    "47": "and  a.dt<=date_add('${date_var}',interval 1 day ) -- and month(a.dt)=month('${date_var}')",
+    "51": "--------ios 的部分数据 ---------",
+    "57": "2：匹配到的 ios   -12:位匹配到的 ios",
+    "58": "投放费用",
+    "59": "净投放费用（净消耗）",
+    "60": "展示数",
+    "62": "点击数",
+    "64": "投放费用表",
+    "66": "区分终端的投放费用",
+    "69": "and  a.dt<=date_add('${date_var}',interval 1 day ) --  and month(a.dt)=month('${date_var}')",
+    "74": "与投放维表的关系",
+    "117": "-----------初始化数据 -------------------------",
+    "123": "utm_source,",
+    "129": "and campaign_id =120214391389520618",
+    "147": "--------android 的部分数据 ---------",
+    "153": "1：匹配到的android   -1:位匹配到的android",
+    "154": "投放费用",
+    "155": "净投放费用（净消耗）",
+    "156": "展示数",
+    "158": "点击数",
+    "160": "投放费用表",
+    "162": "区分终端的投放费用",
+    "169": "--------ios 的部分数据 ---------",
+    "175": "2：匹配到的 ios   -12:位匹配到的 ios",
+    "176": "投放费用",
+    "177": "净投放费用（净消耗）",
+    "178": "展示数",
+    "180": "点击数",
+    "182": "投放费用表",
+    "184": "区分终端的投放费用",
+    "192": "与投放维表的关系"
+  },
+  "business_enrichment": {
+    "summary": "统计广告计划及广告位的小时级消耗数据，用于短剧投放实时监控。",
+    "use_case": "广告优化师和投放主管使用，用于实时监控各渠道、短剧的广告消耗进度，及时调整投放策略和预算。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1 AND NOT campaign_id IS NULL AND campaign_id <> ''",
+        "meaning": "仅保留有效且关联了广告计划的数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_bs_ad_match_view": "提供广告匹配及消耗的基础明细数据",
+      "dim.dim_mg_campaign_info_view": "补充广告计划关联的短剧及渠道等维度信息"
+    }
+  }
+}

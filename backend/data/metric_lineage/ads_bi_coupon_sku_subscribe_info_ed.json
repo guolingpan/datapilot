@@ -1,0 +1,260 @@
+{
+  "file": "ads/ads_bi_coupon_sku_subscribe_info_ed.sql",
+  "target_table": "ads.ads_bi_coupon_sku_subscribe_info_ed",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND a.status IN (1, 2, 5) AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "order_no",
+            "first_subscription",
+            "first_subscription_order_no",
+            "real_dollar",
+            "coupon_id",
+            "country_code",
+            "app_language",
+            "platform",
+            "app_version",
+            "sku_id",
+            "product_id",
+            "status"
+          ]
+        },
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND a.status IN (1, 2, 5) AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "app_version",
+            "sku_id",
+            "subscription_id",
+            "name",
+            "product_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_coupon_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND a.status IN (1, 2, 5) AND a.coupon_id > 0",
+          "on_condition": "",
+          "fields_used": [
+            "coupon_name",
+            "app_version",
+            "id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, COALESCE(a.coupon_id, '') AS coupon_id, COALESCE(d.coupon_name, '') AS coupon_name, COALESCE(a.country_code, '') AS country_code, COALESCE(a.app_language, '') AS app_language, COALESCE(a.platform, '') AS platform, COALESCE(app_version, '') AS app_version, COALESCE(a.sku_id, b.sku_id, '') AS sku_id /* 商品名称,先取业务表，取不到再去取配置表 */, COALESCE(b.subscription_id, '') AS product_id, COALESCE(b.name, '') AS product_name, a.user_id, a.order_no, a.first_subscription, a.first_subscription_order_no, a.real_dollar AS pay_amt FROM dwd.dwd_trade_subscription_user_view AS a LEFT JOIN dim.dim_sub_product_info_view AS b ON a.product_id = b.product_id LEFT JOIN dim.dim_mg_coupon_view AS d ON a.coupon_id = d.id WHERE dt <= '${date_var}' AND a.status IN (1, 2, 5) AND a.coupon_id > 0"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE rn > 1",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT f1.dt, f1.coupon_id, f1.coupon_name, f1.country_code, f1.app_language, f1.platform, f1.app_version, f1.first_subscription, f1.sku_id, f1.product_id, f1.product_name, ROW_NUMBER() OVER (PARTITION BY f1.order_no ORDER BY p1.dt, p1.order_no) AS rn, p1.dt AS pay_dt, p1.user_id, p1.pay_amt FROM pay AS f1 LEFT JOIN (SELECT a1.dt, a1.order_no, a1.user_id, a1.product_id, b2.sku_id AS sku_id, a1.real_dollar AS pay_amt, a1.first_subscription_order_no, a1.first_subscription FROM dwd.dwd_trade_subscr"
+      }
+    ],
+    "fields_used": {
+      "f1": [
+        "dt",
+        "coupon_id",
+        "coupon_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "first_subscription",
+        "sku_id",
+        "product_id",
+        "product_name",
+        "order_no",
+        "first_subscription_order_no"
+      ],
+      "p1": [
+        "user_id",
+        "pay_amt",
+        "dt",
+        "sku_id",
+        "order_no",
+        "first_subscription_order_no"
+      ],
+      "a": [
+        "dt",
+        "user_id",
+        "order_no",
+        "first_subscription",
+        "first_subscription_order_no",
+        "real_dollar",
+        "coupon_id",
+        "country_code",
+        "app_language",
+        "platform",
+        "sku_id",
+        "product_id",
+        "status"
+      ],
+      "d": [
+        "coupon_name",
+        "id"
+      ],
+      "b": [
+        "sku_id",
+        "subscription_id",
+        "name",
+        "product_id"
+      ],
+      "a1": [
+        "dt",
+        "order_no",
+        "user_id",
+        "product_id",
+        "first_subscription_order_no",
+        "first_subscription",
+        "real_dollar"
+      ],
+      "b2": [
+        "sku_id",
+        "product_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "pay_dt AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', coupon_id, coupon_name, country_code, app_language, platform, app_version, sku_id, product_id, product_name)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "coupon_id",
+        "expression": "coupon_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "coupon_name",
+        "expression": "coupon_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_name",
+        "expression": "product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "BITMAP_AGG(user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_amt",
+        "expression": "SUM(pay_amt) AS pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_subscription_user_view",
+    "dim.dim_sub_product_info_view",
+    "dim.dim_mg_coupon_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "10": "商品名称,先取业务表，取不到再去取配置表"
+  },
+  "business_enrichment": {
+    "summary": "统计使用优惠券的订阅产品支付用户数与金额，用于评估优惠券转化效果。",
+    "use_case": "运营和产品团队使用，用于分析各优惠券及SKU的订阅转化效果，评估促销活动ROI，优化发券策略。",
+    "metric_meanings": {
+      "pay_unt": "使用优惠券的去重支付用户数",
+      "pay_amt": "使用优惠券的支付总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.status IN (1, 2, 5)",
+        "meaning": "限定订阅状态为成功或有效状态"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.coupon_id > 0",
+        "meaning": "限定必须是使用了优惠券的订单"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅交易明细及支付金额",
+      "dim.dim_sub_product_info_view": "提供订阅SKU及产品基础信息",
+      "dim.dim_mg_coupon_view": "提供优惠券名称等基础信息"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "file": "ads/ads_core_hours_metrics_monitoring_1h.sql",
+  "target_table": "ads.ads_core_hours_metrics_monitoring_1h",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, hours, platform, app_version, SUM(amount) AS amount, NULL AS dau FROM (SELECT dt, HOUR(create_time) AS hours, platform, app_version, SUM(dollar) AS amount FROM dwd.dwd_trade_bs_order_view WHERE dt = '${date_var}' AND order_status IN (2, 5) GROUP BY 1, 2, 3, 4 UNION ALL SELECT dt, HOUR(create_time) AS hours, platform, app_version, SUM(real_dollar) AS amount FROM dwd.dwd_trade_subscription_user_view WHERE dt = '${date_var}' AND status IN (1, 2, 5) GROUP BY 1, 2, 3, 4) AS t GROUP BY 1, 2"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "hours",
+        "platform",
+        "app_version",
+        "ad_unit_id",
+        "country_code"
+      ],
+      "c": [
+        "ad_unit",
+        "rate",
+        "dt",
+        "country_code"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "hours",
+        "expression": "hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "NULL",
+        "expression": "NULL",
+        "is_aggregate": false
+      },
+      {
+        "name": "hours_income",
+        "expression": "COALESCE(SUM(amount), 0) AS hours_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "hours_active_user_count",
+        "expression": "COALESCE(SUM(dau), 0) AS hours_active_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "hours_arpu",
+        "expression": "COALESCE(SUM(amount) / NULLIF(SUM(dau), 0), 0) AS hours_arpu",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "短剧播放率",
+    "45": "付费面板转化率",
+    "92": "ARPU小时"
+  },
+  "business_enrichment": {
+    "summary": "统计每小时的收入、活跃用户及ARPU，用于核心业务小时级监控。",
+    "use_case": "运营和管理层使用。用于小时级监控大盘收入、活跃用户及客单价趋势，及时发现业务异常或评估活动效果。",
+    "metric_meanings": {
+      "hours_income": "统计每小时的业务总收入（订单金额求和）",
+      "hours_active_user_count": "统计每小时的活跃用户总数（DAU求和）",
+      "hours_arpu": "每用户平均收入（小时总收入除以活跃用户数）"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwd.dwd_trade_bs_order_view": "提供订单交易明细，用于计算收入",
+      "dwd.dwd_trade_subscription_user_view": "提供用户活跃与订阅状态，用于计算DAU"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "file": "dws/dws_watch_user_short_play_new_episode_td.sql",
+  "target_table": "dws.dws_watch_user_short_play_new_episode_td",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}' AS dt, user_id, app_language, short_play_code, max_episode, fst_tm, lst_tm FROM dws.dws_watch_user_short_play_new_episode_td WHERE dt = DATE_SUB('${date_var}', '1', DAY) UNION ALL SELECT '${date_var}' AS dt, a.user_id, a.app_language, a.short_play_code, MAX(episode) AS max_episode, MIN(fst_tm) AS fst_tm, MAX(lst_tm) AS lst_tm FROM dwm.dwm_watch_user_play_time_real_1d AS a WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "app_language",
+        "short_play_code"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "max_episode",
+        "expression": "MAX(max_episode) AS max_episode",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(fst_tm) AS fst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(lst_tm) AS lst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "24": "每日脚本",
+    "47": "初始化数据"
+  },
+  "business_enrichment": {
+    "summary": "统计用户观看各短剧的历史最高集数及首末次观看时间，用于追剧进度分析。",
+    "use_case": "运营和推荐算法团队使用，用于分析用户短剧追剧进度、判断流失节点，支持精准推送和个性化续集推荐。",
+    "metric_meanings": {
+      "max_episode": "用户历史观看到该短剧的最大集数（即最新追剧进度）。",
+      "fst_tm": "用户首次观看该短剧的具体时间。",
+      "lst_tm": "用户最后一次观看该短剧的具体时间。"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dws.dws_watch_user_short_play_new_episode_td": "提供截至昨日的用户历史追剧进度数据。",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供今日用户观看短剧的增量进度数据。"
+    }
+  }
+}

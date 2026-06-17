@@ -1,0 +1,297 @@
+{
+  "file": "dwm/dwm_csum_user_episode_unlock_success_1d.sql",
+  "target_table": "dwm.dwm_csum_user_episode_unlock_success_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "episode_unlock_success",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('episode_unlock_success')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "event_id",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version",
+            "event_extra",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, event_id, server_time, platform, os_version, sys_language, app_language, country_code, app_version, coins, bonus, short_play_code, episode, price, is_auto, is_ep_end, account_coins, account_tickets, lock_begin FROM (SELECT a.dt, a.user_id, a.event_id, a.server_time, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, GET_JSON_OBJECT(event_extra, '$.coins') AS coins, GET_JSON_OBJECT(event_extra, '$.bonus') AS bonus, GET_JSON_OBJECT(event_extra, '$.reel_id') AS short_play_code, GET_JSON_OBJECT(event_extra, '$.episode') AS episode, GET_JSON_OBJECT(event_extra, '$.price') AS price, GET_JSON_OBJECT(event_extra, '$.is_auto') AS is_auto, GET_JSON_OBJECT(event_extra, '$.is_ep_end') AS is_ep_end, GET_JSON_OBJECT(event_extra, '$.account_coins'"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "episode_unlock_success",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "INNER",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "user_id",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "episode",
+        "price",
+        "is_auto",
+        "is_ep_end",
+        "account_coins",
+        "account_tickets",
+        "lock_begin",
+        "coins",
+        "bonus",
+        "event_id",
+        "server_time",
+        "event_name"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.user_id, a.platform, a.os_version, a.sys_language, a.country_code, a.app_language, a.app_version, a.short_play_code, a.episode, a.price, a.is_auto, a.is_ep_end, a.account_coins, a",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "CAST(a.short_play_code AS BIGINT) AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "CAST(a.episode AS BIGINT) AS episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "price",
+        "expression": "CAST(a.price AS DECIMAL(20, 6)) AS price",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_auto",
+        "expression": "CAST(a.is_auto AS INT) AS is_auto",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_ep_end",
+        "expression": "CAST(a.is_ep_end AS INT) AS is_ep_end",
+        "is_aggregate": false
+      },
+      {
+        "name": "account_coins",
+        "expression": "CAST(a.account_coins AS INT) AS account_coins",
+        "is_aggregate": false
+      },
+      {
+        "name": "account_tickets",
+        "expression": "CAST(a.account_tickets AS INT) AS account_tickets",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "CAST(a.lock_begin AS INT) AS lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "unlock_cnt",
+        "expression": "COUNT(1) AS unlock_cnt /* 解锁次数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "coins",
+        "expression": "SUM(a.coins) AS coins",
+        "is_aggregate": true
+      },
+      {
+        "name": "bonus",
+        "expression": "SUM(a.bonus) AS bonus",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(server_time) AS fst_tm /*  当天首次曝光时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(server_time) AS lst_tm /* 当天末次曝光时间 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "CURRENT_TIMESTAMP() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "episode_unlock_success",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "要先去重",
+    "73": "解锁次数",
+    "77": "当天首次曝光时间",
+    "78": "当天末次曝光时间"
+  },
+  "business_enrichment": {
+    "summary": "统计用户每日剧集解锁成功及金币消耗情况，用于短剧消费分析。",
+    "use_case": "运营和内容团队使用，分析用户解锁频次与金币/赠币消耗，指导短剧定价、内容评估及促销策略。",
+    "metric_meanings": {
+      "unlock_cnt": "用户当天成功解锁剧集的总次数",
+      "coins": "用户当天解锁剧集消耗的金币总额",
+      "bonus": "用户当天解锁剧集消耗的赠币总额",
+      "fst_tm": "用户当天首次成功解锁剧集的时间",
+      "lst_tm": "用户当天末次成功解锁剧集的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('episode_unlock_success')",
+        "meaning": "仅筛选剧集解锁成功事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP全量用户行为事件明细",
+      "episode_unlock_success": "提供剧集解锁成功的事件明细",
+      "dim.dim_user_account_view": "补充用户账户及设备等基础维度信息"
+    }
+  }
+}

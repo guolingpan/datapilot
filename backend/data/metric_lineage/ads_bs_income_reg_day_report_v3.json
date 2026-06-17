@@ -1,0 +1,215 @@
+{
+  "file": "ads/ads_bs_income_reg_day_report_v3.sql",
+  "target_table": "ads.ads_bs_income_reg_day_report_v3",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_wide_user_order_subscrible_ad_1d",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE a.dt = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = COALESCE(b.user_id, b.match_id)",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id, match_id FROM ads.ads_wide_user_create_v3_1d WHERE dt <= '${date_var}' QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id) ORDER BY dt DESC) = 1"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "campaign_id",
+        "platform",
+        "user_id",
+        "all_income_amt",
+        "ad_amt",
+        "order_amt",
+        "subscription_amt",
+        "subscription_net_amt",
+        "all_income_fix_amt",
+        "ad_amt_fix",
+        "order_net_amt",
+        "is_order_user",
+        "is_subscription_user"
+      ],
+      "b": [
+        "dt",
+        "user_id",
+        "match_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "9 /* drop table  ads.ads_bs_income_reg_day_report_v3; */ /* CREATE  TABLE  ads.ads_bs_income_reg_day_report_v3 ( */ /* `dt`                date       COMMENT '统计日期', */ /* `reg_date`                 varchar(11)       COMMENT '注册日期', */ /* `country_code`             varchar(10)     COMMENT '投放国家', */ /* `campaign_id`              varchar(50)     COMMENT '推广系列Id', */ /* `platform`                 bigint     COMMENT '平台 1-安卓 2-ios', */ /* `all_income`               double     COMMENT '总收入', */ /* `all_pay`                  double     COMMENT '内购+订阅总收入', */ /* `all_ad_income`            double     COMMENT '广告总收入', */ /* `days`                     bigint     COMMENT '注册日期和统计日期差值', */ /* `create_time`              dateTime   COMMENT '创建时间', */ /* `update_time`              dateTime   COMMENT '更新时间', */ /* `all_order`                double     COMMENT '内购收入', */ /* `all_subscription`         double     COMMENT '订阅收入', */ /* `all_subscription_net`     double     COMMENT '订阅净收入', */ /* `order_user_count`         bigint     COMMENT '内购用户数', */ /* `subscription_user_count`  bigint     COMMENT '订阅用户数', */ /* `all_income_fix`           double     COMMENT '总收入（修正后）', */ /* `all_ad_income_fix`        double     COMMENT '广告总收入（修正后）', */ /* `pay_net_amt`     double     COMMENT '内购净收入' */ /* ) */ /* PRIMARY KEY(`dt`,`reg_date`, `country_code`,`campaign_id`) */ /* PARTITION BY date_trunc('day', dt); */"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_date",
+        "expression": "COALESCE(b.dt, '') AS reg_date",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(a.country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "COALESCE(a.campaign_id, '') AS campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(a.platform, 0) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(SUM(a.all_income_amt), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_pay",
+        "expression": "COALESCE(SUM(a.order_amt), 0) + COALESCE(SUM(a.subscription_amt), 0) AS all_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income",
+        "expression": "COALESCE(SUM(a.ad_amt), 0) AS all_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "days",
+        "expression": "DATEDIFF(a.dt, b.dt, DAY) AS days",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "'2024-09-09 10:11:10' AS create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "NOW() AS update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "all_order",
+        "expression": "COALESCE(SUM(a.order_amt), 0) AS all_order",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription",
+        "expression": "COALESCE(SUM(a.subscription_amt), 0) AS all_subscription",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscription_net",
+        "expression": "COALESCE(SUM(a.subscription_net_amt), 0) AS all_subscription_net",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_user_count",
+        "expression": "COUNT(DISTINCT CASE WHEN a.is_order_user = 1 THEN a.user_id ELSE NULL END) AS order_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "subscription_user_count",
+        "expression": "COUNT(DISTINCT CASE WHEN a.is_subscription_user = 1 THEN a.user_id ELSE NULL END) AS subscription_user_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "COALESCE(SUM(a.all_income_fix_amt), 0) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income_fix",
+        "expression": "COALESCE(SUM(a.ad_amt_fix), 0) AS all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_net_amt",
+        "expression": "COALESCE(SUM(a.order_net_amt), 0) AS pay_net_amt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_order_subscrible_ad_1d"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "tmp1",
+    "39": "drop table  ads.ads_bs_income_reg_day_report_v3;",
+    "40": "CREATE  TABLE  ads.ads_bs_income_reg_day_report_v3 (",
+    "41": "`dt`                date       COMMENT '统计日期',",
+    "42": "`reg_date`                 varchar(11)       COMMENT '注册日期',",
+    "43": "`country_code`             varchar(10)     COMMENT '投放国家',",
+    "44": "`campaign_id`              varchar(50)     COMMENT '推广系列Id',",
+    "45": "`platform`                 bigint     COMMENT '平台 1-安卓 2-ios',",
+    "46": "`all_income`               double     COMMENT '总收入',",
+    "47": "`all_pay`                  double     COMMENT '内购+订阅总收入',",
+    "48": "`all_ad_income`            double     COMMENT '广告总收入',",
+    "49": "`days`                     bigint     COMMENT '注册日期和统计日期差值',",
+    "50": "`create_time`              dateTime   COMMENT '创建时间',",
+    "51": "`update_time`              dateTime   COMMENT '更新时间',",
+    "52": "`all_order`                double     COMMENT '内购收入',",
+    "53": "`all_subscription`         double     COMMENT '订阅收入',",
+    "54": "`all_subscription_net`     double     COMMENT '订阅净收入',",
+    "55": "`order_user_count`         bigint     COMMENT '内购用户数',",
+    "56": "`subscription_user_count`  bigint     COMMENT '订阅用户数',",
+    "57": "`all_income_fix`           double     COMMENT '总收入（修正后）',",
+    "58": "`all_ad_income_fix`        double     COMMENT '广告总收入（修正后）',",
+    "59": "`pay_net_amt`     double     COMMENT '内购净收入'",
+    "61": ")",
+    "62": "PRIMARY KEY(`dt`,`reg_date`, `country_code`,`campaign_id`)",
+    "63": "PARTITION BY date_trunc('day', dt);"
+  },
+  "business_enrichment": {
+    "summary": "按注册日期和投放维度统计用户每日收入回收情况，用于ROI分析。",
+    "use_case": "投放优化师和商业化团队使用。用于评估不同国家、推广系列的买量回收效果，优化投放策略。",
+    "metric_meanings": {
+      "all_income": "用户的总收入金额汇总",
+      "all_pay": "用户的内购与订阅收入总和",
+      "all_ad_income": "用户的广告变现总收入",
+      "all_order": "用户的内购（单次购买）总收入",
+      "all_subscription": "用户的订阅总收入",
+      "all_subscription_net": "用户的订阅净收入（扣除分成等）",
+      "order_user_count": "发生内购行为的去重用户数",
+      "subscription_user_count": "发生订阅行为的去重用户数",
+      "all_income_fix": "修正后的总收入（如汇率调整等）",
+      "all_ad_income_fix": "修正后的广告总收入"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_wide_user_create_v3_1d",
+        "condition": "dt <= '${date_var}' QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(user_id, match_id)",
+        "meaning": "获取用户最新的注册基础信息"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_order_subscrible_ad_1d": "提供用户每日各项收入及付费行为明细",
+      "ads.ads_wide_user_create_v3_1d": "提供用户注册时间及投放归因维度信息"
+    }
+  }
+}

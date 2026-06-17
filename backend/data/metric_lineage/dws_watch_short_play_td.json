@@ -1,0 +1,191 @@
+{
+  "file": "dws/dws_watch_short_play_td.sql",
+  "target_table": "dws.dws_watch_short_play_td",
+  "layer": "dws",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT '${date_var}' AS dt, app_language, short_play_code, watch_unt, eff_watch_unt, fst_episode_watch_unt, fst_eff_episode_watch_unt, episode_2_watch_unt, episode_10_watch_unt, episode_20_watch_unt, episode_30_watch_unt, episode_40_watch_unt, episode_50_watch_unt, episode_60_watch_unt, episode_70_watch_unt, episode_80_watch_unt, episode_90_watch_unt, episode_more100_watch_unt, end_episode_watch_unt, end_eff_episode_watch_unt, watch_cnt, watch_times, eff_watch_times FROM dws.dws_watch_short_play"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "app_language",
+        "short_play_code",
+        "dt",
+        "user_id",
+        "eff_watch_cnt",
+        "episode"
+      ],
+      "b": [
+        "short_play_code",
+        "total_episodes"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_unt",
+        "expression": "BITMAP_UNION(watch_unt) AS watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt",
+        "expression": "BITMAP_UNION(eff_watch_unt) AS eff_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_episode_watch_unt",
+        "expression": "BITMAP_UNION(fst_episode_watch_unt) AS fst_episode_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_eff_episode_watch_unt",
+        "expression": "BITMAP_UNION(fst_eff_episode_watch_unt) AS fst_eff_episode_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_2_watch_unt",
+        "expression": "BITMAP_UNION(episode_2_watch_unt) AS episode_2_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_10_watch_unt",
+        "expression": "BITMAP_UNION(episode_10_watch_unt) AS episode_10_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_20_watch_unt",
+        "expression": "BITMAP_UNION(episode_20_watch_unt) AS episode_20_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_30_watch_unt",
+        "expression": "BITMAP_UNION(episode_30_watch_unt) AS episode_30_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_40_watch_unt",
+        "expression": "BITMAP_UNION(episode_40_watch_unt) AS episode_40_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_50_watch_unt",
+        "expression": "BITMAP_UNION(episode_50_watch_unt) AS episode_50_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_60_watch_unt",
+        "expression": "BITMAP_UNION(episode_60_watch_unt) AS episode_60_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_70_watch_unt",
+        "expression": "BITMAP_UNION(episode_70_watch_unt) AS episode_70_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_80_watch_unt",
+        "expression": "BITMAP_UNION(episode_80_watch_unt) AS episode_80_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_90_watch_unt",
+        "expression": "BITMAP_UNION(episode_90_watch_unt) AS episode_90_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode_more100_watch_unt",
+        "expression": "BITMAP_UNION(episode_more100_watch_unt) AS episode_more100_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "end_episode_watch_unt",
+        "expression": "BITMAP_UNION(end_episode_watch_unt) AS end_episode_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "end_eff_episode_watch_unt",
+        "expression": "BITMAP_UNION(end_eff_episode_watch_unt) AS end_eff_episode_watch_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "SUM(watch_cnt) AS watch_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_times",
+        "expression": "SUM(watch_times) AS watch_times",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_times",
+        "expression": "SUM(eff_watch_times) AS eff_watch_times",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "每日脚本",
+    "62": "初始化脚本"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧历史至今的累计观看及各集留存用户数。",
+    "use_case": "短剧运营和内容分析师使用，用于评估短剧整体吸量能力及各集用户流失情况，指导内容优化与采买决策。",
+    "metric_meanings": {
+      "watch_unt": "历史累计观看去重用户数",
+      "eff_watch_unt": "历史累计有效观看去重用户数",
+      "fst_episode_watch_unt": "历史累计观看第一集的去重用户数",
+      "fst_eff_episode_watch_unt": "历史累计有效观看第一集的去重用户数",
+      "episode_2_watch_unt": "历史累计观看第二集的去重用户数",
+      "episode_10_watch_unt": "历史累计观看第十集的去重用户数",
+      "episode_20_watch_unt": "历史累计观看第二十集的去重用户数",
+      "episode_30_watch_unt": "历史累计观看第三十集的去重用户数",
+      "episode_40_watch_unt": "历史累计观看第四十集的去重用户数",
+      "episode_50_watch_unt": "历史累计观看第五十集的去重用户数",
+      "episode_60_watch_unt": "历史累计观看第六十集的去重用户数",
+      "episode_70_watch_unt": "历史累计观看第七十集的去重用户数",
+      "episode_80_watch_unt": "历史累计观看第八十集的去重用户数",
+      "episode_90_watch_unt": "历史累计观看第九十集的去重用户数",
+      "episode_more100_watch_unt": "历史累计观看第一百集及以上的去重用户数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dws.dws_watch_short_play": "提供短剧基础观看数据用于累计计算"
+    }
+  }
+}

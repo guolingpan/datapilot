@@ -1,0 +1,577 @@
+{
+  "file": "ads/ads_bi_watch_rate_1d.sql",
+  "target_table": "ads.ads_bi_watch_rate_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "user",
+      "sources": [
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "country_code",
+            "platform",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "short_play_code",
+            "short_play_name",
+            "channel",
+            "invest",
+            "optimizer",
+            "optimizer_group_id",
+            "optimizer_group_name",
+            "user_id",
+            "match_id",
+            "reg_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, CASE WHEN a.country_code IS NULL OR TRIM(a.country_code) = '' THEN 'other' ELSE a.country_code END AS country_code, COALESCE(a.platform, 0) AS platform, CASE WHEN a.platform = 1 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('Android', ' ', SPLIT(a.os_version, '.')[0]) WHEN a.platform = 2 AND NOT SPLIT(a.os_version, '.')[0] IS NULL THEN CONCAT('iOS', ' ', SPLIT(a.os_version, '.')[0]) ELSE 'other' END AS os_version, CASE WHEN a.app_language IS NULL OR TRIM(a.app_language) = '' THEN 'other' ELSE a.app_language END AS app_language, CASE WHEN a.app_version IS NULL OR TRIM(a.app_version) = '' THEN 'other' ELSE a.app_version END AS app_version, CASE WHEN a.channel IS NULL OR TRIM(a.channel) = '' THEN 'other' ELSE a.channel END AS channel, CASE WHEN (a.reg_day"
+    },
+    {
+      "cte_name": "request",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('parse_to_jump', 'start_to_parse')",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "event_name",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, CASE WHEN SUM(jump) > 0 THEN 1 ELSE 0 END AS jump, CASE WHEN SUM(install) > 0 THEN 1 ELSE 0 END AS install FROM (SELECT user_id, CASE WHEN event_name = 'parse_to_jump' AND GET_JSON_OBJECT(event_extra, '$.reel_id') <> '' THEN 1 ELSE 0 END AS jump, CASE WHEN event_name = 'start_to_parse' AND GET_JSON_OBJECT(event_extra, '$.reel_id') <> '' THEN 1 ELSE 0 END AS install FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('parse_to_jump', 'start_to_parse')) AS a GROUP BY user_id"
+    },
+    {
+      "cte_name": "enter_reel_play",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_enter_reel_play_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT user_id FROM dwm.dwm_watch_user_enter_reel_play_1d WHERE dt = '${date_var}'"
+    },
+    {
+      "cte_name": "reel_play",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_reel_play_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "short_play_code",
+            "watch_cnt",
+            "scene",
+            "episode",
+            "page_from"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, COUNT(DISTINCT CASE WHEN scene = 'immersion' THEN CONCAT_WS('_', short_play_code, episode) ELSE NULL END) AS play_cnt, COUNT(DISTINCT short_play_code) AS short_cnt, COUNT(CASE WHEN scene = 'shorts' THEN user_id ELSE NULL END) AS feed_user_cnt, COUNT(CASE WHEN page_from = 'shorts' AND scene = 'immersion' THEN user_id ELSE NULL END) AS feed_from_user_cnt, SUM(CASE WHEN page_from = 'shorts' AND scene = 'shorts' THEN watch_cnt ELSE 0 END) AS feed_enter_cnt FROM dwm.dwm_watch_user_reel_play_1d WHERE dt = '${date_var}' GROUP BY user_id"
+    },
+    {
+      "cte_name": "active",
+      "sources": [
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('interactive', 'app_start', 'app_launch')",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT DISTINCT user_id FROM dwm.dwm_user_wide_active_1d WHERE dt = '${date_var}' AND event_name IN ('interactive', 'app_start', 'app_launch')"
+    },
+    {
+      "cte_name": "playtime",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND eff_watch_cnt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "eff_watch_cnt",
+            "dt",
+            "short_play_code",
+            "episode",
+            "scene"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, COUNT(DISTINCT CONCAT_WS('_', short_play_code, episode)) AS play_time_cnt, SUM(CASE WHEN scene = 'shorts' THEN eff_watch_cnt ELSE 0 END) AS feed_real_cnt FROM dwm.dwm_watch_user_play_time_real_1d WHERE dt = '${date_var}' AND eff_watch_cnt > 0 GROUP BY user_id"
+    },
+    {
+      "cte_name": "reelshow",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "event_name",
+            "event_extra"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'reel_show'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "event_name",
+            "event_extra"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* select user_id,count(distinct short_play_code) show_cnt from dwm.dwm_flow_user_reel_show_1d where dt = '${date_var}' group by user_id */ SELECT a.* FROM (SELECT user_id, COUNT(DISTINCT GET_JSON_OBJECT(event_extra, 'reel_id')) AS show_cnt FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name = 'reel_show' GROUP BY user_id) AS a INNER JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id"
+    },
+    {
+      "cte_name": "playtimereal",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('play_time_real') AND GET_JSON_OBJECT(event_extra, '$.seconds') > 0 AND GET_JSON_OBJECT(event_extra, '$.seconds') < 300",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "event_extra",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, SUM(GET_JSON_OBJECT(event_extra, '$.seconds')) AS play_real_seconds FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('play_time_real') AND GET_JSON_OBJECT(event_extra, '$.seconds') > 0 AND GET_JSON_OBJECT(event_extra, '$.seconds') < 300 GROUP BY user_id"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "user",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "request",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "enter_reel_play",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = c.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "reel_play",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = d.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "active",
+        "alias": "e",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = e.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "playtime",
+        "alias": "f",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = f.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "reelshow",
+        "alias": "g",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = g.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "playtimereal",
+        "alias": "h",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = h.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "platform",
+        "os_version",
+        "app_language",
+        "app_version",
+        "channel",
+        "user_type",
+        "short_play_code",
+        "campaign_id",
+        "optimizer_group_name",
+        "optimizer",
+        "invest",
+        "campaign_name",
+        "user_id",
+        "*",
+        "short_play_name",
+        "optimizer_group_id",
+        "reg_days"
+      ],
+      "b": [
+        "jump",
+        "install",
+        "user_id"
+      ],
+      "g": [
+        "show_cnt",
+        "user_id"
+      ],
+      "d": [
+        "play_cnt",
+        "short_cnt",
+        "feed_enter_cnt",
+        "user_id",
+        "feed_user_cnt",
+        "feed_from_user_cnt"
+      ],
+      "f": [
+        "play_time_cnt",
+        "feed_real_cnt",
+        "user_id"
+      ],
+      "h": [
+        "play_real_seconds",
+        "user_id"
+      ],
+      "c": [
+        "user_id"
+      ],
+      "e": [
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.os_version",
+        "expression": "a.os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_language",
+        "expression": "a.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.channel",
+        "expression": "a.channel",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_type",
+        "expression": "a.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.campaign_id",
+        "expression": "a.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.optimizer_group_name",
+        "expression": "a.optimizer_group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.optimizer",
+        "expression": "a.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.invest",
+        "expression": "a.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.campaign_name",
+        "expression": "a.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "jump",
+        "expression": "SUM(b.jump) AS jump",
+        "is_aggregate": true
+      },
+      {
+        "name": "install",
+        "expression": "SUM(b.install) AS install /* 拉剧率 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "enter_cnt",
+        "expression": "COUNT(DISTINCT c.user_id) AS enter_cnt /* 进入剧人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "reel_play_cnt",
+        "expression": "COUNT(DISTINCT d.user_id) AS reel_play_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "active_cnt",
+        "expression": "COUNT(DISTINCT e.user_id) AS active_cnt /* 剧集播放率 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "enter_scene_cnt",
+        "expression": "COUNT(DISTINCT c.user_id) AS enter_scene_cnt /* 剧集进入率 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_cnt",
+        "expression": "COUNT(DISTINCT f.user_id) AS eff_watch_cnt /* 有效播放人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "show_cnt",
+        "expression": "SUM(g.show_cnt) AS show_cnt /* 人均剧曝光次数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "play_cnt",
+        "expression": "SUM(d.play_cnt) AS play_cnt /* 人均进入剧集数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "short_cnt",
+        "expression": "SUM(d.short_cnt) AS short_cnt /* 人均播放剧数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "play_time_cnt",
+        "expression": "SUM(f.play_time_cnt) AS play_time_cnt /* 人均有效播放集数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "play_real_seconds",
+        "expression": "SUM(h.play_real_seconds) AS play_real_seconds /* 人均播放时长 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "feed_user_cnt",
+        "expression": "SUM(CASE WHEN d.feed_user_cnt > 0 THEN 1 ELSE 0 END) AS feed_user_cnt /* Feed流浏览人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "feed_from_user_cnt",
+        "expression": "SUM(CASE WHEN d.feed_from_user_cnt > 0 THEN 1 ELSE 0 END) AS feed_from_user_cnt /* Feed流沉浸页进入人数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "feed_real_cnt",
+        "expression": "SUM(f.feed_real_cnt) AS feed_real_cnt /* Feed流有效播放次数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "feed_enter_cnt",
+        "expression": "SUM(d.feed_enter_cnt) AS feed_enter_cnt /* Feed流进入次数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /* 清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_wide_user_create_v3_1d",
+    "dwd.dwd_flow_app_event_all_view",
+    "dwm.dwm_watch_user_enter_reel_play_1d",
+    "dwm.dwm_watch_user_reel_play_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "dim.dim_user_account_view",
+    "user",
+    "request",
+    "enter_reel_play",
+    "reel_play",
+    "active",
+    "playtime",
+    "reelshow",
+    "playtimereal"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "99": "select user_id,count(distinct short_play_code) show_cnt from dwm.dwm_flow_user_reel_show_1d where dt = '${date_var}' group by user_id",
+    "109": "拉剧率",
+    "110": "进入剧人数",
+    "111": "剧集播放率",
+    "112": "剧集进入率",
+    "113": "有效播放人数",
+    "114": "人均剧曝光次数",
+    "115": "人均进入剧集数",
+    "116": "人均播放剧数",
+    "117": "人均有效播放集数",
+    "118": "人均播放时长",
+    "119": "Feed流浏览人数",
+    "120": "Feed流沉浸页进入人数",
+    "121": "Feed流有效播放次数",
+    "122": "Feed流进入次数",
+    "123": "清洗时间"
+  },
+  "business_enrichment": {
+    "summary": "统计每日短剧用户的曝光、进入、播放等转化漏斗指标。",
+    "use_case": "运营和产品团队用于监控短剧播放漏斗转化率，评估剧集吸引力，优化内容分发与推荐策略。",
+    "metric_meanings": {
+      "jump": "解析并跳转的总次数",
+      "install": "成功拉取剧集资源的总次数",
+      "enter_cnt": "进入短剧播放页的去重用户数",
+      "reel_play_cnt": "发生短剧播放行为的去重用户数",
+      "active_cnt": "发生互动或启动APP的活跃用户数",
+      "enter_scene_cnt": "进入特定剧集场景的去重用户数",
+      "eff_watch_cnt": "产生有效播放时长的去重用户数",
+      "show_cnt": "短剧展现给用户的曝光总次数",
+      "play_cnt": "短剧被用户播放的总次数",
+      "short_cnt": "用户播放的短剧部数总和"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('parse_to_jump', 'start_to_parse')",
+        "meaning": "筛选解析与跳转相关行为事件"
+      },
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('interactive', 'app_start', 'app_launch')",
+        "meaning": "筛选互动与APP启动等活跃事件"
+      },
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "condition": "eff_watch_cnt > 0",
+        "meaning": "筛选产生实际有效播放的数据"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_wide_user_create_v3_1d": "提供基础用户画像与设备属性",
+      "dwd.dwd_flow_app_event_all_view": "提供用户行为事件明细",
+      "dwm.dwm_watch_user_enter_reel_play_1d": "提供用户进入剧集页汇总数据",
+      "dwm.dwm_watch_user_reel_play_1d": "提供用户实际播放剧集汇总数据",
+      "dwm.dwm_user_wide_active_1d": "提供用户每日活跃状态数据",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户有效播放时长与次数"
+    }
+  }
+}

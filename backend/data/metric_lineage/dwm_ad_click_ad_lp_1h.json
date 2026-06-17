@@ -1,0 +1,189 @@
+{
+  "file": "dwm/dwm_ad_click_ad_lp_1h.sql",
+  "target_table": "dwm.dwm_ad_click_ad_lp_1h",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwd.dwd_ad_mg_click_ad_lp_view",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}' AND NOT a.campaign_id IS NULL AND a.campaign_id <> ''",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_campaign_info_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.campaign_id = b.campaign_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "campaign_id",
+        "platform",
+        "country_code",
+        "create_time",
+        "event_type"
+      ],
+      "b": [
+        "channel",
+        "invest",
+        "campaign_name",
+        "account_id",
+        "optimizer",
+        "short_play_id",
+        "short_play_code",
+        "campaign_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "CAST(a.create_time AS DATE) AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "hours",
+        "expression": "HOUR(a.create_time) AS hours",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.campaign_id, a.platform, a.country_code, b.channel /* 归因表的维度---- */, b.invest, b.campaign_name, b.account_id, b.optimizer, b.short_play_id, b.short_play_code)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.campaign_id",
+        "expression": "a.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.channel /* 归因表的维度---- */",
+        "expression": "b.channel /* 归因表的维度---- */",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.invest",
+        "expression": "b.invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.campaign_name",
+        "expression": "b.campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.account_id",
+        "expression": "b.account_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.optimizer",
+        "expression": "b.optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_id",
+        "expression": "b.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "b.short_play_code",
+        "expression": "b.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "pv_cnt",
+        "expression": "COUNT(CASE WHEN a.event_type = 1 THEN 1 ELSE NULL END) AS pv_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_cnt",
+        "expression": "COUNT(CASE WHEN a.event_type = 2 THEN 1 ELSE NULL END) AS click_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(a.create_time) AS fst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(a.create_time) AS lst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_mg_click_ad_lp_view",
+    "dim.dim_mg_campaign_info_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "表达式分区建表才支持 这种写法---",
+    "6": "select sum(pv_cnt),sum(click_cnt)",
+    "11": "归因表的维度----",
+    "23": "归因表的维度----",
+    "42": "and campaign_id not REGEXP '[^0-9]'-- dwd层表已经 过滤掉上报成字符串的测试数据 ------",
+    "50": "表达式分区建表才支持 这种写法---",
+    "65": "and campaign_id not REGEXP '[^0-9]'-- dwd层表已经 过滤掉上报成字符串的测试数据 ------"
+  },
+  "business_enrichment": {
+    "summary": "广告落地页小时级浏览与点击汇总表，用于监控广告投放效果。",
+    "use_case": "广告投放优化师使用，用于小时级监控各广告计划在落地页的浏览与点击转化情况，及时调整投放策略。",
+    "metric_meanings": {
+      "pv_cnt": "落地页浏览量（事件类型为1的触发次数）",
+      "click_cnt": "落地页点击量（事件类型为2的触发次数）",
+      "fst_tm": "统计周期内首次浏览或点击的时间",
+      "lst_tm": "统计周期内最后一次浏览或点击的时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_mg_click_ad_lp_view",
+        "condition": "NOT a.campaign_id IS NULL AND a.campaign_id <> ''",
+        "meaning": "剔除广告计划ID为空的无效数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_mg_click_ad_lp_view": "提供落地页浏览与点击行为明细数据",
+      "dim.dim_mg_campaign_info_view": "补充广告计划、渠道及短剧等维度属性"
+    }
+  }
+}

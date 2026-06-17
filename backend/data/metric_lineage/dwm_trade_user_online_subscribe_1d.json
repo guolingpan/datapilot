@@ -1,0 +1,284 @@
+{
+  "file": "dwm/dwm_trade_user_online_subscribe_1d.sql",
+  "target_table": "dwm.dwm_trade_user_online_subscribe_1d",
+  "layer": "dwm",
+  "ctes": [
+    {
+      "cte_name": "se",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE status = 1",
+          "on_condition": "",
+          "fields_used": [
+            "status",
+            "start_time",
+            "end_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT CAST(MIN(start_time) AS DATE) AS start_dt, CAST(MAX(end_time) AS DATE) AS end_dt FROM dwd.dwd_trade_subscription_user_view WHERE status = 1"
+    },
+    {
+      "cte_name": "dt_range",
+      "sources": [
+        {
+          "table": "se",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "start_dt",
+            "end_dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT CAST(DATE_ADD(start_dt, rn - 1, 'DAY') AS DATE) AS dt FROM (SELECT start_dt, ROW_NUMBER() OVER () AS rn FROM (SELECT start_dt, SPLIT(REPEAT(',', DATEDIFF(end_dt, start_dt, DAY)), ',') AS arr FROM se) AS t1, UNNEST(arr) AS unnest(unnest)) AS t2"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dt_range",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "alias": "a",
+        "join_type": "LEFT",
+        "on_condition": "a.status = 1 AND CAST(a.start_time AS DATE) <= dt_range.dt AND CAST(a.end_time AS DATE) >= dt_range.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_user_account_view",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "dt_range": [
+        "dt"
+      ],
+      "a": [
+        "user_id",
+        "product_id",
+        "platform",
+        "country_code",
+        "source",
+        "app_version",
+        "campaign_id",
+        "ad_match_id",
+        "short_play_id",
+        "short_play_code",
+        "episode",
+        "end_time",
+        "create_time",
+        "status",
+        "start_time"
+      ],
+      "b": [
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt_range.dt",
+        "expression": "dt_range.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', a.product_id, a.platform, a.country_code, a.source, a.app_version, a.campaign_id, a.ad_match_id, a.short_play_id, a.short_play_code, a.episode)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.product_id",
+        "expression": "a.product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.source",
+        "expression": "a.source",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.app_version",
+        "expression": "a.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.campaign_id",
+        "expression": "a.campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.ad_match_id",
+        "expression": "a.ad_match_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_id",
+        "expression": "a.short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.short_play_code",
+        "expression": "a.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.episode",
+        "expression": "a.episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscrible_type",
+        "expression": "CASE WHEN sku_id LIKE '%week%' THEN 5 WHEN sku_id LIKE '%month%' THEN 6 WHEN sku_id LIKE '%year%' THEN 7 ELSE NULL END AS subscrible_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.end_time",
+        "expression": "a.end_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "b.create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "DATEDIFF(dt_range.dt, b.create_time, DAY) AS reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "b.device_id AS reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "b.country_code AS reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "b.platform AS reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "b.short_play_id AS fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_tm",
+        "expression": "MIN(a.create_time) AS fst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "lst_tm",
+        "expression": "MAX(a.create_time) AS lst_tm",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_trade_subscription_user_view",
+    "se",
+    "dt_range",
+    "dim.dim_user_account_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计每日有效订阅用户明细及首末次订阅时间，用于订阅业务分析。",
+    "use_case": "运营和产品人员使用，用于分析各维度每日有效订阅用户规模，评估订阅产品健康度及营销效果。",
+    "metric_meanings": {
+      "fst_tm": "用户在该统计维度下的首次订阅创建时间",
+      "lst_tm": "用户在该统计维度下的最后一次订阅创建时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "WHERE status = 1",
+        "meaning": "筛选处于有效状态的订阅记录"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "a.status = 1 AND CAST(a.start_time AS DATE) <= dt_range.dt AND CAST(a.end_time AS DATE) >= dt_range.dt",
+        "meaning": "筛选在统计日期当天处于有效订阅期内的记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅明细、状态及起止时间",
+      "se": "提取有效订阅记录用于生成日期范围",
+      "dt_range": "生成有效订阅覆盖的连续日期序列",
+      "dim.dim_user_account_view": "提供用户账户基础维度信息"
+    }
+  }
+}

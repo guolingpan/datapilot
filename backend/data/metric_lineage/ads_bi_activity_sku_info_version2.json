@@ -1,0 +1,322 @@
+{
+  "file": "ads/ads_bi_activity_sku_info_version2.sql",
+  "target_table": "ads.ads_bi_activity_sku_info_version2",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dws.dws_trade_user_first_activity_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "sku_id",
+            "product_id",
+            "product_name",
+            "activity_id",
+            "activity_name",
+            "country_code",
+            "app_language",
+            "platform",
+            "app_version",
+            "resource_bit_id",
+            "user_id",
+            "pay_amt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, COALESCE(activity_id, '') AS activity_id, COALESCE(activity_name, '') AS activity_name, COALESCE(country_code, '') AS country_code, COALESCE(app_language, '') AS app_language, COALESCE(platform, '') AS platform, COALESCE(app_version, '') AS app_version, COALESCE(resource_bit_id, '') AS resource_bit_id, sku_id, product_id, product_name, BITMAP_AGG(user_id) AS pay_unt, COUNT(1) AS pay_cnt, SUM(pay_amt) AS pay_amt FROM dws.dws_trade_user_first_activity_1d WHERE dt = '${date_var}' GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11"
+    },
+    {
+      "cte_name": "create_order",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_wide_order_create_info_1d",
+          "alias": "a1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> '' AND order_create_cnt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "activity_id",
+            "activity_name",
+            "country_code",
+            "app_language",
+            "platform",
+            "app_version",
+            "resource_bit_id",
+            "sku",
+            "user_id",
+            "order_create_cnt",
+            "product_id"
+          ]
+        },
+        {
+          "table": "dim.dim_inapp_sku_product_view",
+          "alias": "b1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> '' AND order_create_cnt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "resource_bit_id",
+            "product_id",
+            "product_name",
+            "order_create_cnt",
+            "dt",
+            "activity_id"
+          ]
+        },
+        {
+          "table": "dim.dim_sub_product_info_view",
+          "alias": "b2",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> '' AND order_create_cnt > 0",
+          "on_condition": "",
+          "fields_used": [
+            "resource_bit_id",
+            "subscription_id",
+            "name",
+            "product_id",
+            "order_create_cnt",
+            "dt",
+            "activity_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, COALESCE(a1.activity_id, '') AS activity_id, COALESCE(a1.activity_name, '') AS activity_name, COALESCE(a1.country_code, '') AS country_code, COALESCE(a1.app_language, '') AS app_language, COALESCE(a1.platform, '') AS platform, COALESCE(a1.app_version, '') AS app_version, COALESCE(resource_bit_id, '') AS resource_bit_id, COALESCE(a1.sku, '') AS sku_id, COALESCE(b1.product_id, b2.subscription_id, '') AS product_id, COALESCE(b1.product_name, b2.name, '') AS product_name, BITMAP_AGG(a1.user_id) AS order_create_unt, SUM(a1.order_create_cnt) AS order_create_cnt FROM dwm.dwm_trade_wide_order_create_info_1d AS a1 LEFT JOIN dim.dim_inapp_sku_product_view AS b1 ON a1.product_id = b1.product_id LEFT JOIN dim.dim_sub_product_info_view AS b2 ON a1.product_id = b2.product_id WHERE dt = '${"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(p.dt, c.dt) AS dt, COALESCE(p.activity_id, c.activity_id) AS activity_id, COALESCE(p.activity_name, c.activity_name) AS activity_name, COALESCE(p.country_code, c.country_code) AS country_code, COALESCE(p.app_language, c.app_language) AS app_language, COALESCE(p.platform, c.platform) AS platform, COALESCE(p.app_version, c.app_version) AS app_version, COALESCE(p.resource_bit_id, c.resource_bit_id) AS resource_bit_id, COALESCE(p.sku_id, c.sku_id) AS sku_id, COALESCE(p.product_id, c."
+      },
+      {
+        "table": "dim.dim_resource_recommend_view",
+        "alias": "rr",
+        "join_type": "LEFT",
+        "on_condition": "t1.resource_bit_id = rr.id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "resource_bit_id",
+        "sku_id",
+        "product_id",
+        "product_name"
+      ],
+      "rr": [
+        "audiences_ids",
+        "id"
+      ],
+      "c": [
+        "order_create_unt",
+        "order_create_cnt",
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "resource_bit_id",
+        "sku_id",
+        "product_id",
+        "product_name"
+      ],
+      "p": [
+        "pay_unt",
+        "pay_cnt",
+        "pay_amt",
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "resource_bit_id",
+        "sku_id",
+        "product_id",
+        "product_name"
+      ],
+      "a1": [
+        "dt",
+        "activity_id",
+        "activity_name",
+        "country_code",
+        "app_language",
+        "platform",
+        "app_version",
+        "sku",
+        "user_id",
+        "order_create_cnt",
+        "product_id"
+      ],
+      "b1": [
+        "product_id",
+        "product_name"
+      ],
+      "b2": [
+        "subscription_id",
+        "name",
+        "product_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', t1.activity_id, t1.activity_name, t1.country_code, t1.app_language, t1.platform, t1.app_version, t1.resource_bit_id, t1.sku_id, t1.product_id, t1.product_name)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.activity_id",
+        "expression": "t1.activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.activity_name",
+        "expression": "t1.activity_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.country_code",
+        "expression": "t1.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.app_language",
+        "expression": "t1.app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.platform",
+        "expression": "t1.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.app_version",
+        "expression": "t1.app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.resource_bit_id",
+        "expression": "t1.resource_bit_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.sku_id",
+        "expression": "t1.sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.product_id",
+        "expression": "t1.product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.product_name",
+        "expression": "t1.product_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "rr.audiences_ids",
+        "expression": "rr.audiences_ids",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_create_unt",
+        "expression": "order_create_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_create_cnt",
+        "expression": "order_create_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_unt",
+        "expression": "pay_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_cnt",
+        "expression": "pay_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amt",
+        "expression": "pay_amt",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dws.dws_trade_user_first_activity_1d",
+    "dwm.dwm_trade_wide_order_create_info_1d",
+    "dim.dim_inapp_sku_product_view",
+    "dim.dim_sub_product_info_view",
+    "dim.dim_resource_recommend_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各活动下不同SKU的创单与支付转化情况，用于活动商品分析。",
+    "use_case": "运营人员用于评估活动中各商品的售卖表现，分析转化漏斗，从而优化活动选品和资源位投放策略。",
+    "metric_meanings": {
+      "pay_amt": "活动商品的支付总金额",
+      "order_create_cnt": "活动商品的创建订单总数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_wide_order_create_info_1d",
+        "condition": "NOT activity_id IS NULL AND CAST(activity_id AS TEXT) <> ''",
+        "meaning": "仅保留有关联活动的数据"
+      },
+      {
+        "table": "dwm.dwm_trade_wide_order_create_info_1d",
+        "condition": "order_create_cnt > 0",
+        "meaning": "仅保留有实际创单行为的数据"
+      }
+    ],
+    "source_roles": {
+      "dws.dws_trade_user_first_activity_1d": "提供活动用户的支付金额及明细",
+      "dwm.dwm_trade_wide_order_create_info_1d": "提供活动维度的订单创建数量",
+      "dim.dim_inapp_sku_product_view": "补充应用内SKU商品基础信息",
+      "dim.dim_sub_product_info_view": "补充订阅类商品基础信息",
+      "dim.dim_resource_recommend_view": "关联资源位及受众推荐信息"
+    }
+  }
+}

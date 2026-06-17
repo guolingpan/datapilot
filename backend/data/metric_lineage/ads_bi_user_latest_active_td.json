@@ -1,0 +1,86 @@
+{
+  "file": "ads/ads_bi_user_latest_active_td.sql",
+  "target_table": "ads.ads_bi_user_latest_active_td",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.user_id, a.last_active_time FROM (SELECT user_id, last_active_time FROM ads.ads_bi_user_latest_active_td WHERE dt = CAST(DATE_SUB('${date_var}', '1', DAY) AS DATE) UNION ALL SELECT user_id, last_active_time FROM ads.ads_bi_user_latest_active_1d WHERE dt = '${date_var}') AS a QUALIFY ROW_NUMBER() OVER (PARTITION BY a.user_id ORDER BY a.last_active_time DESC) = 1"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "last_active_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_id",
+        "expression": "a.user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.last_active_time",
+        "expression": "a.last_active_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_user_latest_active_td (",
+    "2": "`dt` date NOT NULL COMMENT \"每天\",",
+    "3": "`user_id` bigint NOT NULL COMMENT \"用户user_id\",",
+    "4": "`id` bigint NOT NULL AUTO_INCREMENT COMMENT \"自增id\",",
+    "5": "`last_active_time` datetime comment \"最后一次app_start的时间\",",
+    "6": "`etl_tm` datetime NULL COMMENT \"清洗时间\"",
+    "7": ") ENGINE=OLAP",
+    "8": "primary KEY(`dt`, `user_id`)",
+    "9": "COMMENT \"活跃用户数据表\"",
+    "10": "PARTITION BY date_trunc('day', dt)",
+    "11": "DISTRIBUTED BY HASH(`user_id`) BUCKETS 3",
+    "12": "PROPERTIES (",
+    "13": "\"fast_schema_evolution\" = \"true\",",
+    "14": "\"replicated_storage\" = \"true\",",
+    "15": "\"replication_num\" = \"3\"",
+    "16": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计全量用户的最新活跃时间，用于用户生命周期管理。",
+    "use_case": "运营和增长团队使用，用于判断用户流失状态、圈选沉默用户及制定精准唤醒策略。",
+    "metric_meanings": {
+      "last_active_time": "用户历史至今的最后一次活跃时间"
+    },
+    "filter_meanings": [
+      {
+        "table": "a",
+        "condition": "QUALIFY ROW_NUMBER() OVER (PARTITIO...",
+        "meaning": "获取用户最新的一次活跃记录"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_bi_user_latest_active_td": "提供历史截至昨日的全量用户活跃状态",
+      "ads.ads_bi_user_latest_active_1d": "提供当日最新活跃的用户增量数据"
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "file": "ads/ads_bi_user_login_device_td.sql",
+  "target_table": "ads.ads_bi_user_login_device_td",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT user_id, platform, device_id, device_model, MIN(first_login_time) AS first_login_time, MAX(last_login_time) AS last_login_time, SUM(login_count) AS login_count FROM (SELECT user_id, platform, device_id, device_model, login_time AS first_login_time, login_time AS last_login_time, 1 AS login_count FROM ads.ads_bi_user_login_device_1d WHERE dt = '${date_var}' UNION ALL SELECT user_id, platform, device_id, device_model, first_login_time, last_login_time, login_count FROM ads.ads_bi_user_login"
+      }
+    ],
+    "fields_used": {},
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_id",
+        "expression": "device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "device_model",
+        "expression": "device_model",
+        "is_aggregate": false
+      },
+      {
+        "name": "first_login_time",
+        "expression": "first_login_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "last_login_time",
+        "expression": "last_login_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "login_count",
+        "expression": "login_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "1": "CREATE TABLE ads.ads_bi_user_login_device_td (",
+    "2": "`dt` date NOT NULL COMMENT '日期，分区字段',",
+    "3": "`user_id` bigint NOT NULL COMMENT '用户id',",
+    "4": "platform int COMMENT '平台 1-安卓 2-ios',",
+    "5": "`device_id` string COMMENT '设备id',",
+    "6": "`device_model` string COMMENT '设备型号',",
+    "7": "first_login_time datetime COMMENT '首次登录时间',",
+    "8": "last_login_time datetime COMMENT '最后登录时间',",
+    "9": "login_count int COMMENT '登录次数',",
+    "10": "`etl_tm` datetime COMMENT '清洗时间'",
+    "11": ") ENGINE=OLAP",
+    "12": "duplicate KEY(`dt`, `user_id`, platform, device_id)",
+    "13": "COMMENT \"用户登录设备信息汇总表\"",
+    "14": "PARTITION BY date_trunc('day', dt)",
+    "15": "DISTRIBUTED BY HASH(`dt`, `user_id`) BUCKETS 1",
+    "16": "PROPERTIES (",
+    "17": "\"compression\" = \"ZSTD\",",
+    "18": "\"enable_persistent_index\" = \"false\",",
+    "19": "\"fast_schema_evolution\" = \"true\",",
+    "20": "\"replicated_storage\" = \"true\"",
+    "21": ");"
+  },
+  "business_enrichment": {
+    "summary": "统计截至当日的用户登录设备累计信息及登录次数，面向用户设备画像场景。",
+    "use_case": "产品和运营团队使用，用于分析用户设备偏好、追踪设备生命周期，辅助制定APP设备适配策略及精准营销。",
+    "metric_meanings": {
+      "first_login_time": "用户在该设备的首次登录时间",
+      "last_login_time": "用户在该设备的最近一次登录时间",
+      "login_count": "用户在该设备的累计登录总次数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "ads.ads_bi_user_login_device_1d": "提供单日新增或更新的用户设备登录明细",
+      "ads.ads_bi_user_login": "提供历史累计的用户设备登录基础数据"
+    }
+  }
+}

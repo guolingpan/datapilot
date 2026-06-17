@@ -1,0 +1,268 @@
+{
+  "file": "ads/ads_bi_user_dau_composition_1d.sql",
+  "target_table": "ads.ads_bi_user_dau_composition_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay_data",
+      "sources": [
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT user_id, MAX(iap_tp) AS iap_tp, MAX(sub_tp) AS sub_tp FROM (/* 内购 */ SELECT user_id, 1 AS iap_tp, 0 AS sub_tp FROM dwm.dwm_trade_user_order_1d WHERE dt <= '${date_var}' AND order_status IN (2, 5) GROUP BY 1 UNION ALL SELECT user_id, 0 AS iap_tp, 1 AS sub_tp FROM dwm.dwm_trade_user_subscribe_1d WHERE dt <= '${date_var}' AND status IN (1, 2, 5) GROUP BY 1) AS a GROUP BY 1"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('app_launch', 'app_start', 'interactive')",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "pay_data",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:c)",
+        "alias": "c",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = c.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* 广告 */ SELECT user_id, COUNT(1) FROM dwm.dwm_ad_user_ad_real_impressions_1d WHERE dt = '${date_var}' GROUP BY 1"
+      },
+      {
+        "table": "(subquery:d)",
+        "alias": "d",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = d.user_id AND a.dt = d.dt",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id FROM dwm.dwm_trade_user_online_subscribe_1d WHERE dt = '${date_var}' GROUP BY 1, 2"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "reg_days",
+        "country_code",
+        "app_version",
+        "app_language",
+        "user_id",
+        "event_name",
+        "platform"
+      ],
+      "b": [
+        "user_id",
+        "iap_tp",
+        "sub_tp"
+      ],
+      "c": [
+        "user_id"
+      ],
+      "d": [
+        "user_id",
+        "dt"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8 /* ) v where platform is null */"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "CASE WHEN a.platform = 1 THEN 'android' WHEN a.platform = 2 THEN 'ios' ELSE 'other' END AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.country_code, 'other')",
+        "expression": "COALESCE(a.country_code, 'other')",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.app_version, 'other')",
+        "expression": "COALESCE(a.app_version, 'other')",
+        "is_aggregate": false
+      },
+      {
+        "name": "COALESCE(a.app_language, 'other')",
+        "expression": "COALESCE(a.app_language, 'other')",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "CASE WHEN a.reg_days = 0 THEN 1 WHEN a.reg_days = 1 THEN 2 WHEN a.reg_days = 2 THEN 3 WHEN a.reg_days = 3 THEN 4 WHEN a.reg_days >= 4 AND a.reg_days <= 7 THEN 5 WHEN a.reg_days >= 8 AND a.reg_days <= ",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.reg_days /*  新增字段 */",
+        "expression": "a.reg_days /*  新增字段 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_sub_status",
+        "expression": "CASE WHEN NOT d.user_id IS NULL THEN 1 ELSE 0 END AS is_sub_status /* 1：是在期会员  0：非在期会员 */",
+        "is_aggregate": false
+      },
+      {
+        "name": "dau",
+        "expression": "BITMAP_AGG(a.user_id) AS dau",
+        "is_aggregate": true
+      },
+      {
+        "name": "sub_user",
+        "expression": "BITMAP_AGG(CASE WHEN b.iap_tp = 0 AND b.sub_tp = 1 THEN b.user_id ELSE NULL END) AS sub_user /* 历史仅订阅的用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "iap_user",
+        "expression": "BITMAP_AGG(CASE WHEN b.iap_tp = 1 AND b.sub_tp = 0 THEN b.user_id ELSE NULL END) AS iap_user /*   历史仅内购的用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "iap_sub_user",
+        "expression": "BITMAP_AGG(CASE WHEN b.iap_tp = 1 AND b.sub_tp = 1 THEN b.user_id ELSE NULL END) AS iap_sub_user /* 历史有内购且订阅的用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user",
+        "expression": "BITMAP_AGG(b.user_id) AS pay_user /*  历史有付费用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_user",
+        "expression": "BITMAP_AGG(CASE WHEN b.user_id IS NULL AND NOT c.user_id IS NULL THEN c.user_id ELSE NULL END) AS ad_user /* 历史无付费且当日有广告行为用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "inactive_user",
+        "expression": "BITMAP_AGG(CASE WHEN b.user_id IS NULL AND c.user_id IS NULL THEN a.user_id ELSE NULL END) AS inactive_user /* 历史无付费且当日无广告行为用户 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "dwm.dwm_user_wide_active_1d",
+    "pay_data"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "8": "内购",
+    "11": "订阅",
+    "17": "select * from (",
+    "38": "新增字段",
+    "41": "1：是在期会员  0：非在期会员",
+    "43": "历史仅订阅的用户",
+    "44": "历史仅内购的用户",
+    "45": "历史有内购且订阅的用户",
+    "47": "历史有付费用户",
+    "48": "历史无付费且当日有广告行为用户",
+    "49": "历史无付费且当日无广告行为用户",
+    "56": "广告",
+    "60": "判断是否在期会员",
+    "67": ") v where platform is null",
+    "85": "--------------旧版本---------------",
+    "97": "内购",
+    "100": "订阅",
+    "105": "select * from (",
+    "126": "1：是在期会员  0：非在期会员",
+    "128": "历史有订阅用户",
+    "129": "历史有内购用户",
+    "130": "历史有内购且订阅的用户",
+    "132": "历史有付费用户",
+    "133": "历史无付费且当日有广告行为用户",
+    "134": "历史无付费且当日无广告行为用户",
+    "147": "广告",
+    "151": "判断是否在期会员",
+    "158": ") v where platform is null"
+  },
+  "business_enrichment": {
+    "summary": "统计日活用户的商业化构成，用于分析大盘变现结构及用户价值。",
+    "use_case": "商业化和运营团队使用。用于监控各类变现用户规模占比，评估商业化策略效果及指导后续转化。",
+    "metric_meanings": {
+      "dau": "触发启动或交互事件的去重活跃用户数",
+      "sub_user": "历史至今仅产生过订阅行为的活跃用户数",
+      "iap_user": "历史至今仅产生过内购行为的活跃用户数",
+      "iap_sub_user": "历史至今既有内购又有订阅的活跃用户数",
+      "pay_user": "历史至今产生过任意付费行为的活跃用户数",
+      "ad_user": "历史无付费且当日有广告展示的活跃用户数",
+      "inactive_user": "历史无付费且当日无广告展示的活跃用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或已完成的有效内购订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选处于生效或特定有效状态的订阅记录"
+      },
+      {
+        "table": "dwm.dwm_user_wide_active_1d",
+        "condition": "event_name IN ('app_launch', 'app_start', 'interactive')",
+        "meaning": "筛选启动或交互等代表真实活跃的事件"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_user_wide_active_1d": "提供当日活跃用户大盘底座及基础维度",
+      "dwm.dwm_trade_user_order_1d": "提供用户历史内购付费状态判定依据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户历史订阅付费状态判定依据",
+      "dwm.dwm_ad_user_ad_real_impressions_1d": "提供用户当日广告展示变现状态判定依据",
+      "dwm.dwm_trade_user_online_subscribe_1d": "提供用户当日在线订阅状态判定依据"
+    }
+  }
+}

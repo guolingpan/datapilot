@@ -1,0 +1,99 @@
+{
+  "file": "ads/ads_core_day_metrics_monitoring_1d.sql",
+  "target_table": "ads.ads_core_day_metrics_monitoring_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ads.ads_core_day_metrics_monitoring_1d_mid",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE dt = '${date_var}' AND platform IN (1, 2) AND NOT country_code IS NULL",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_all_income",
+        "expression": "SUM(new_all_income) AS new_all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_unt",
+        "expression": "BITMAP_UNION_COUNT(new_unt) AS new_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_arpu",
+        "expression": "COALESCE(SUM(new_all_income) / NULLIF(BITMAP_UNION_COUNT(new_unt), 0), 0) AS new_arpu",
+        "is_aggregate": true
+      },
+      {
+        "name": "NOW()",
+        "expression": "NOW()",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ads.ads_core_day_metrics_monitoring_1d_mid"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "4": "新增arpu监控",
+    "24": "arpu天",
+    "41": "arpu天分国家",
+    "58": "新增ARPU版本",
+    "76": "新增ARPU国家",
+    "98": "分端-付费面板转化率",
+    "117": "新增付费率"
+  },
+  "business_enrichment": {
+    "summary": "每日核心业务监控报表，统计新增用户、收入及ARPU趋势。",
+    "use_case": "管理层和运营团队用于监控每日新增用户规模与变现能力，辅助评估获客质量及调整运营策略。",
+    "metric_meanings": {
+      "new_all_income": "新增总收入，计算当日新增用户产生的总收入金额",
+      "new_unt": "新增去重用户数，使用Bitmap精确去重计算当日新增用户量",
+      "new_arpu": "新增用户ARPU，计算公式为：新增总收入/新增去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_core_day_metrics_monitoring_1d_mid",
+        "condition": "platform IN (1, 2)",
+        "meaning": "限定主流平台（如iOS与安卓双端）"
+      },
+      {
+        "table": "ads.ads_core_day_metrics_monitoring_1d_mid",
+        "condition": "NOT country_code IS NULL",
+        "meaning": "排除国家/地区信息缺失的无效数据"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_core_day_metrics_monitoring_1d_mid": "提供每日核心指标的轻度汇总基础数据"
+    }
+  }
+}

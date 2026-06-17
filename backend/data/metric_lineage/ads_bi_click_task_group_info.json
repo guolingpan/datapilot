@@ -1,0 +1,624 @@
+{
+  "file": "ads/ads_bi_click_task_group_info.sql",
+  "target_table": "ads.ads_bi_click_task_group_info",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay",
+      "sources": [
+        {
+          "table": "dwm.dwm_ad_user_ad_revenue_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "ecpm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "fst_tm",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_amt",
+            "fst_tm",
+            "status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, user_id, SUM(pay_amt) AS pay_amt, MIN(fst_tm) AS fst_tm FROM (SELECT dt, 1 AS type, user_id, pay_amt, fst_tm FROM dwm.dwm_trade_user_order_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT dt, 2 AS type, user_id, pay_amt, fst_tm FROM dwm.dwm_trade_user_subscribe_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5) UNION ALL SELECT dt, 3 AS type, user_id, ecpm AS pay_amt, '9999-12-31' AS fst_tm FROM dwm.dwm_ad_user_ad_revenue_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}') AS p GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "play_pay",
+      "sources": [
+        {
+          "table": "ads.ads_bi_click_task_group_info_mid",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "group_name",
+            "user_id",
+            "watch_times",
+            "fst_tm",
+            "reg_tm"
+          ]
+        },
+        {
+          "table": "dwm.dwm_watch_user_play_time_real_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "watch_times"
+          ]
+        },
+        {
+          "table": "pay",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "fst_tm"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.group_name, COUNT(DISTINCT a.user_id) AS unt, SUM(b.watch_times) AS watch_times, COUNT(DISTINCT CASE WHEN SECONDS_DIFF(pay2.fst_tm, a.reg_tm) >= 0 AND SECONDS_DIFF(pay2.fst_tm, a.reg_tm) <= 24 * 3600 THEN a.user_id ELSE NULL END) AS pay_24h_unt FROM ads.ads_bi_click_task_group_info_mid AS a LEFT JOIN (SELECT dt, user_id, SUM(watch_times) AS watch_times FROM dwm.dwm_watch_user_play_time_real_1d WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' GROUP BY 1, 2) AS b ON a.dt = b.dt AND a.user_id = b.user_id LEFT JOIN (SELECT user_id, MIN(fst_tm) AS fst_tm FROM pay GROUP BY 1) AS pay2 ON a.user_id = pay2.user_id WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "ltv",
+      "sources": [
+        {
+          "table": "ads.ads_bi_click_task_group_info_mid",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "group_name",
+            "user_id",
+            "pay_amt"
+          ]
+        },
+        {
+          "table": "pay",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "pay_amt",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.group_name, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) = 0 THEN pay_amt ELSE NULL END) AS ltv0, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt, DAY) <= 1 THEN pay_amt ELSE NULL END) AS ltv1, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt, DAY) <= 2 THEN pay_amt ELSE NULL END) AS ltv2, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt, DAY) <= 3 THEN pay_amt ELSE NULL END) AS ltv3, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt, DAY) <= 4 THEN pay_amt ELSE NULL END) AS ltv4, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt, DAY) <= 5 THEN pay_amt ELSE NULL END) AS ltv5, SUM(CASE WHEN DATEDIFF(pay.dt, a.dt, DAY) >= 0 AND DATEDIFF(pay.dt, a.dt,"
+    },
+    {
+      "cte_name": "retention",
+      "sources": [
+        {
+          "table": "ads.ads_bi_click_task_group_info_mid",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt >= DATE_SUB('${date_var}', '30', DAY) AND a.dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "platform",
+            "group_name",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_user_wide_active_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.platform, a.group_name, COUNT(DISTINCT CASE WHEN DATEDIFF(active.dt, a.dt, DAY) >= 0 AND DATEDIFF(active.dt, a.dt, DAY) = 1 THEN active.user_id ELSE NULL END) AS retention1, COUNT(DISTINCT CASE WHEN DATEDIFF(active.dt, a.dt, DAY) >= 0 AND DATEDIFF(active.dt, a.dt, DAY) = 2 THEN active.user_id ELSE NULL END) AS retention2, COUNT(DISTINCT CASE WHEN DATEDIFF(active.dt, a.dt, DAY) >= 0 AND DATEDIFF(active.dt, a.dt, DAY) = 3 THEN active.user_id ELSE NULL END) AS retention3, COUNT(DISTINCT CASE WHEN DATEDIFF(active.dt, a.dt, DAY) >= 0 AND DATEDIFF(active.dt, a.dt, DAY) = 4 THEN active.user_id ELSE NULL END) AS retention4, COUNT(DISTINCT CASE WHEN DATEDIFF(active.dt, a.dt, DAY) >= 0 AND DATEDIFF(active.dt, a.dt, DAY) = 5 THEN active.user_id ELSE NULL END) AS retention5, COUNT(DISTI"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "play_pay",
+        "alias": "",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "retention",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "play_pay.dt = retention.dt AND play_pay.platform = retention.platform AND play_pay.group_name = retention.group_name",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "ltv",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "play_pay.dt = ltv.dt AND play_pay.platform = ltv.platform AND play_pay.group_name = ltv.group_name",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "play_pay": [
+        "dt",
+        "group_name",
+        "platform"
+      ],
+      "retention": [
+        "group_name",
+        "dt",
+        "platform"
+      ],
+      "ltv": [
+        "group_name",
+        "dt",
+        "platform"
+      ],
+      "a": [
+        "dt",
+        "platform",
+        "group_name",
+        "user_id",
+        "reg_tm"
+      ],
+      "b": [
+        "watch_times",
+        "dt",
+        "user_id"
+      ],
+      "pay2": [
+        "user_id",
+        "fst_tm"
+      ],
+      "pay": [
+        "user_id",
+        "dt"
+      ],
+      "active": [
+        "user_id",
+        "dt"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "play_pay.dt",
+        "expression": "play_pay.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(play_pay.platform, -99) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "play_pay.group_name",
+        "expression": "play_pay.group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "unt",
+        "expression": "unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_times",
+        "expression": "watch_times",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_24h_unt",
+        "expression": "pay_24h_unt",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention1",
+        "expression": "retention1",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention2",
+        "expression": "retention2",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention3",
+        "expression": "retention3",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention4",
+        "expression": "retention4",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention5",
+        "expression": "retention5",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention6",
+        "expression": "retention6",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention7",
+        "expression": "retention7",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention8",
+        "expression": "retention8",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention9",
+        "expression": "retention9",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention10",
+        "expression": "retention10",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention11",
+        "expression": "retention11",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention12",
+        "expression": "retention12",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention13",
+        "expression": "retention13",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention14",
+        "expression": "retention14",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention15",
+        "expression": "retention15",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention16",
+        "expression": "retention16",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention17",
+        "expression": "retention17",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention18",
+        "expression": "retention18",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention19",
+        "expression": "retention19",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention20",
+        "expression": "retention20",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention21",
+        "expression": "retention21",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention22",
+        "expression": "retention22",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention23",
+        "expression": "retention23",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention24",
+        "expression": "retention24",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention25",
+        "expression": "retention25",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention26",
+        "expression": "retention26",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention27",
+        "expression": "retention27",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention28",
+        "expression": "retention28",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention29",
+        "expression": "retention29",
+        "is_aggregate": false
+      },
+      {
+        "name": "retention30",
+        "expression": "retention30",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv0",
+        "expression": "ltv0",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv1",
+        "expression": "ltv1",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv2",
+        "expression": "ltv2",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv3",
+        "expression": "ltv3",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv4",
+        "expression": "ltv4",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv5",
+        "expression": "ltv5",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv6",
+        "expression": "ltv6",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv7",
+        "expression": "ltv7",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv8",
+        "expression": "ltv8",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv9",
+        "expression": "ltv9",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv10",
+        "expression": "ltv10",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv11",
+        "expression": "ltv11",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv12",
+        "expression": "ltv12",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv13",
+        "expression": "ltv13",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv14",
+        "expression": "ltv14",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv15",
+        "expression": "ltv15",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv16",
+        "expression": "ltv16",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv17",
+        "expression": "ltv17",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv18",
+        "expression": "ltv18",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv19",
+        "expression": "ltv19",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv20",
+        "expression": "ltv20",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv21",
+        "expression": "ltv21",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv22",
+        "expression": "ltv22",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv23",
+        "expression": "ltv23",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv24",
+        "expression": "ltv24",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv25",
+        "expression": "ltv25",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv26",
+        "expression": "ltv26",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv27",
+        "expression": "ltv27",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv28",
+        "expression": "ltv28",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv29",
+        "expression": "ltv29",
+        "is_aggregate": false
+      },
+      {
+        "name": "ltv30",
+        "expression": "ltv30",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_ad_user_ad_revenue_1d",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "ads.ads_bi_click_task_group_info_mid",
+    "dwm.dwm_watch_user_play_time_real_1d",
+    "pay",
+    "dwm.dwm_user_wide_active_1d",
+    "play_pay",
+    "retention",
+    "ltv"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计近30天点击任务分组用户的留存、LTV及付费转化表现。",
+    "use_case": "供运营和商业化团队评估各点击任务分组的流量质量、用户粘性及变现ROI，优化投放与任务策略。",
+    "metric_meanings": {
+      "pay_amt": "近30天内用户的订单及订阅支付总金额",
+      "watch_times": "近30天内用户的实际观看次数或时长",
+      "ecpm": "广告千次展现收益，反映广告变现效率",
+      "ltv": "基于近30天付费金额计算的用户生命周期价值",
+      "retention": "基于用户活跃记录计算的留存率"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "筛选已支付或成功的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "筛选生效中或已完成的有效订阅"
+      }
+    ],
+    "source_roles": {
+      "dwm.dwm_ad_user_ad_revenue_1d": "提供用户每日广告变现收益数据",
+      "dwm.dwm_trade_user_order_1d": "提供用户购买订单的付费数据",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅服务的付费数据",
+      "ads.ads_bi_click_task_group_info_mid": "提供点击任务分组的基础用户底表",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户真实的观看行为数据",
+      "dwm.dwm_user_wide_active_1d": "提供用户活跃记录用于计算留存"
+    }
+  }
+}

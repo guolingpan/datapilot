@@ -1,0 +1,302 @@
+{
+  "file": "dwd/dwd_bs_order_research.sql",
+  "target_table": "dwd.dwd_bs_order_research",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "ods.ods_bs_order",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "WHERE CAST(HOURS_ADD(a.pay_time, 8) AS DATE) = '${date_var}'",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.user_id = b.raw_user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, raw_user_id, MAX(fixed_user_id) AS fixed_user_id FROM dwm.dwm_order_fix_decision_1d WHERE dt = '${date_var}' GROUP BY dt, raw_user_id"
+      }
+    ],
+    "fields_used": {
+      "b": [
+        "fixed_user_id",
+        "raw_user_id"
+      ],
+      "a": [
+        "user_id",
+        "pay_time"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "id",
+        "expression": "id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_id",
+        "expression": "sku_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_amount",
+        "expression": "pay_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_by",
+        "expression": "create_by",
+        "is_aggregate": false
+      },
+      {
+        "name": "create_time",
+        "expression": "create_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_by",
+        "expression": "update_by",
+        "is_aggregate": false
+      },
+      {
+        "name": "update_time",
+        "expression": "update_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "remark",
+        "expression": "remark",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "COALESCE(b.fixed_user_id, user_id) AS user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_no",
+        "expression": "order_no",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_time",
+        "expression": "pay_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_status",
+        "expression": "order_status",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku_type",
+        "expression": "sku_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "coins",
+        "expression": "coins",
+        "is_aggregate": false
+      },
+      {
+        "name": "give_coins",
+        "expression": "give_coins",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_test",
+        "expression": "is_test",
+        "is_aggregate": false
+      },
+      {
+        "name": "report",
+        "expression": "report",
+        "is_aggregate": false
+      },
+      {
+        "name": "naturally_install",
+        "expression": "naturally_install",
+        "is_aggregate": false
+      },
+      {
+        "name": "currency",
+        "expression": "currency",
+        "is_aggregate": false
+      },
+      {
+        "name": "quantity",
+        "expression": "quantity",
+        "is_aggregate": false
+      },
+      {
+        "name": "pay_token",
+        "expression": "pay_token",
+        "is_aggregate": false
+      },
+      {
+        "name": "signature",
+        "expression": "signature",
+        "is_aggregate": false
+      },
+      {
+        "name": "dollar",
+        "expression": "dollar",
+        "is_aggregate": false
+      },
+      {
+        "name": "is_retain",
+        "expression": "is_retain",
+        "is_aggregate": false
+      },
+      {
+        "name": "given_coin_type",
+        "expression": "given_coin_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "client_version",
+        "expression": "client_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "config_version",
+        "expression": "config_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "external_id",
+        "expression": "external_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "utm_source",
+        "expression": "utm_source",
+        "is_aggregate": false
+      },
+      {
+        "name": "match_source",
+        "expression": "match_source",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_type",
+        "expression": "order_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_match_id",
+        "expression": "ad_match_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "del_flag",
+        "expression": "del_flag",
+        "is_aggregate": false
+      },
+      {
+        "name": "real_dollar_net",
+        "expression": "real_dollar_net",
+        "is_aggregate": false
+      },
+      {
+        "name": "fee_rate",
+        "expression": "fee_rate",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_code",
+        "expression": "language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "coupon_id",
+        "expression": "coupon_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id_v5",
+        "expression": "campaign_id_v5",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad_match_id_v5",
+        "expression": "ad_match_id_v5",
+        "is_aggregate": false
+      },
+      {
+        "name": "strategy_id",
+        "expression": "strategy_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "activity_id",
+        "expression": "activity_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_id",
+        "expression": "product_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "sku1_id",
+        "expression": "sku1_id",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "ods.ods_bs_order"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "记录每日订单支付明细及修复决策信息，用于底层订单分析。",
+    "use_case": "数据分析师和运营人员使用，用于追踪用户支付行为与订单修复情况，辅助订单转化与异常处理的业务决策。",
+    "metric_meanings": {},
+    "filter_meanings": [
+      {
+        "table": "ods.ods_bs_order",
+        "condition": "WHERE CAST(HOURS_ADD(a.pay_time, 8) AS DATE) = '${date_var}'",
+        "meaning": "筛选北京时间指定日期的支付订单"
+      }
+    ],
+    "source_roles": {
+      "ods.ods_bs_order": "提供基础订单支付明细数据",
+      "dwm.dwm_order_fix_decision_1d": "提供订单修复决策状态数据"
+    }
+  }
+}

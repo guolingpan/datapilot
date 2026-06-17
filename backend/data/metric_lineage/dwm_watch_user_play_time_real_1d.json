@@ -1,0 +1,248 @@
+{
+  "file": "dwm/dwm_watch_user_play_time_real_1d.sql",
+  "target_table": "dwm.dwm_watch_user_play_time_real_1d",
+  "layer": "dwm",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:v)",
+        "alias": "v",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, b.user_id, a.platform, a.os_version, a.sys_language, a.app_language, a.country_code, a.app_version, a.short_play_code, a.episode, a.scene, a.page_from, a.lock_begin, b.create_time AS reg_tm, DATEDIFF(a.dt, CAST(b.create_time AS DATE), DAY) AS reg_days, b.device_id AS reg_device_id, b.country_code AS reg_country_code, b.platform AS reg_platform, b.short_play_id AS fst_unlock_sp_id, COUNT(1) AS watch_cnt /* 观看次数 */, SUM(seconds) AS watch_times /* 总观看时长 */, MAX(seconds) AS max_seconds "
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "platform",
+        "os_version",
+        "sys_language",
+        "app_language",
+        "country_code",
+        "app_version",
+        "short_play_code",
+        "episode",
+        "scene",
+        "page_from",
+        "lock_begin",
+        "user_id"
+      ],
+      "b": [
+        "user_id",
+        "create_time",
+        "device_id",
+        "country_code",
+        "platform",
+        "short_play_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('_', platform, os_version, sys_language, app_language, country_code, app_version, short_play_code, episode, scene, page_from, lock_begin)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "sys_language",
+        "expression": "sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "episode",
+        "expression": "episode",
+        "is_aggregate": false
+      },
+      {
+        "name": "scene",
+        "expression": "scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_from",
+        "expression": "page_from",
+        "is_aggregate": false
+      },
+      {
+        "name": "lock_begin",
+        "expression": "lock_begin",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_days",
+        "expression": "reg_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_device_id",
+        "expression": "reg_device_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_country_code",
+        "expression": "reg_country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_platform",
+        "expression": "reg_platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_unlock_sp_id",
+        "expression": "fst_unlock_sp_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_cnt",
+        "expression": "watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "watch_times",
+        "expression": "watch_times",
+        "is_aggregate": false
+      },
+      {
+        "name": "max_seconds",
+        "expression": "max_seconds",
+        "is_aggregate": false
+      },
+      {
+        "name": "min_seconds",
+        "expression": "min_seconds",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff_watch_cnt",
+        "expression": "eff_watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff_watch_times",
+        "expression": "eff_watch_times",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff15_watch_cnt",
+        "expression": "eff15_watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff15_watch_times",
+        "expression": "eff15_watch_times",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff30_watch_cnt",
+        "expression": "eff30_watch_cnt",
+        "is_aggregate": false
+      },
+      {
+        "name": "eff30_watch_times",
+        "expression": "eff30_watch_times",
+        "is_aggregate": false
+      },
+      {
+        "name": "fst_watch_tm",
+        "expression": "fst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "lst_watch_tm",
+        "expression": "lst_watch_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm /*  清洗时间 */",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "8": "------------------------------",
+    "11": "表达式分区建表才支持 这种写法---",
+    "33": "清洗时间",
+    "55": "观看次数",
+    "56": "总观看时长",
+    "57": "最长的一次观看时长",
+    "58": "最短的一次观看时长",
+    "59": "有效观看次数",
+    "60": "有效观看时长",
+    "62": "15s有效观看次数",
+    "63": "15s有效观看时长",
+    "65": "15s有效观看次数",
+    "66": "15s有效观看时长",
+    "68": "当天首次观看时间",
+    "69": "当天末次观看时间"
+  },
+  "business_enrichment": {
+    "summary": "统计单日用户维度的实际观看总时长，用于分析用户内容消费粘性。",
+    "use_case": "产品与运营团队用于监控大盘用户活跃度，评估内容吸引力及制定促活策略。",
+    "metric_meanings": {
+      "play_time_real_1d": "用户单日累计实际观看时长（剔除异常或无效播放）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd_watch_play_detail",
+        "condition": "play_time > 0",
+        "meaning": "剔除播放时长为0的无效记录"
+      }
+    ],
+    "source_roles": {
+      "dwd_watch_play_detail": "提供用户每次观看行为的明细时长数据"
+    }
+  }
+}

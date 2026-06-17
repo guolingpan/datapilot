@@ -1,0 +1,487 @@
+{
+  "file": "ads/ads_interface_short_play_data_td.sql",
+  "target_table": "ads.ads_interface_short_play_data_td",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "pay2",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "pay_cnt",
+            "user_id",
+            "dt",
+            "status",
+            "device_code",
+            "pay_amt",
+            "order_status",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "e",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "pay_cnt",
+            "campaign_id",
+            "dt",
+            "user_id",
+            "status",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dim.dim_white_device_view",
+          "alias": "d",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "pay_cnt",
+            "device_code",
+            "user_id",
+            "dt",
+            "status",
+            "pay_amt",
+            "order_status",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_cnt",
+            "pay_amt",
+            "order_status",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_cnt",
+            "status",
+            "pay_amt",
+            "campaign_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT COALESCE(short_play_code, -99) AS short_play_code, BITMAP_AGG(user_id) AS repeat_paying_uv FROM (SELECT a.dt, e.short_play_code, a.user_id, SUM(pay_cnt) AS pay_cnt FROM (/* --------------内购 + 订阅的数据 合并一起 */ SELECT dt, user_id, pay_amt AS dollar, CASE WHEN NOT campaign_id LIKE '%{{campaign.id}}%' THEN campaign_id ELSE NULL END AS campaign_id, pay_cnt, order_status AS status, 1 AS tps /* 内购充值 */ FROM dwm.dwm_trade_user_order_1d WHERE dt <= '${date_var}' AND order_status IN (2, 5) UNION ALL SELECT dt, user_id, pay_amt AS dollar, CASE WHEN NOT campaign_id LIKE '%{{campaign.id}}%' THEN campaign_id ELSE NULL END AS campaign_id, pay_cnt, status, 2 AS tps /* 订阅 */ FROM dwm.dwm_trade_user_subscribe_1d WHERE dt <= '${date_var}' AND status IN (1, 2, 5)) AS a LEFT JOIN dim.dim_user_account_view "
+    },
+    {
+      "cte_name": "base",
+      "sources": [
+        {
+          "table": "dim.dim_mg_campaign_info_view",
+          "alias": "e",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE NOT a.campaign_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_code",
+            "dollar",
+            "campaign_id",
+            "dt",
+            "match_id",
+            "user_id",
+            "pay_cnt",
+            "status",
+            "pay_amt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND NOT match_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "match_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_order_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_cnt",
+            "pay_amt",
+            "order_status",
+            "campaign_id"
+          ]
+        },
+        {
+          "table": "dwm.dwm_trade_user_subscribe_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "pay_cnt",
+            "status",
+            "pay_amt",
+            "campaign_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT short_play_code, SUM(CASE WHEN pay_days <= 0 THEN pay_amt ELSE 0 END) AS l0, SUM(CASE WHEN pay_days <= 3 AND DATEDIFF('${date_var}', dt, DAY) >= 3 THEN pay_amt ELSE 0 END) AS l3, SUM(CASE WHEN pay_days <= 7 AND DATEDIFF('${date_var}', dt, DAY) >= 7 THEN pay_amt ELSE 0 END) AS l7, SUM(CASE WHEN pay_days <= 14 AND DATEDIFF('${date_var}', dt, DAY) >= 14 THEN pay_amt ELSE 0 END) AS l14, SUM(CASE WHEN pay_days <= 30 AND DATEDIFF('${date_var}', dt, DAY) >= 30 THEN pay_amt ELSE 0 END) AS l30 FROM (SELECT b.dt, COALESCE(e.short_play_code, -99) AS short_play_code, DATEDIFF(a.dt, b.dt, DAY) AS pay_days, SUM(dollar) AS pay_amt FROM (/* --------------内购 + 订阅的数据 合并一起 */ SELECT dt, user_id, pay_amt AS dollar, CASE WHEN NOT campaign_id LIKE '%{{campaign.id}}%' THEN campaign_id ELSE NULL END AS cam"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:main)",
+        "alias": "main",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT drama_id, MAX(continuous_launch_days) AS continuous_launch_days, SUM(recharge_amount) AS recharge_amount, SUM(launch_consumption) AS launch_consumption, SUM(recharge_order_count) AS recharge_order_count, BITMAP_UNION(paying_users_count) AS paying_users_count, BITMAP_UNION(viewer_count) AS viewer_count, BITMAP_UNION(last_ep_play_unt) AS last_ep_play_unt, BITMAP_UNION(paywall_count) AS paywall_count, BITMAP_UNION(material_quantity) AS material_quantity, SUM(new_amt) AS new_amt, BITMAP_UNION"
+      },
+      {
+        "table": "pay2",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "main.drama_id = pay2.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "sp",
+        "join_type": "LEFT",
+        "on_condition": "main.drama_id = sp.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "base",
+        "alias": "",
+        "join_type": "LEFT",
+        "on_condition": "main.drama_id = base.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_default_config_view",
+        "alias": "dc",
+        "join_type": "LEFT",
+        "on_condition": "dc.config_type = 'lock_begin'",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "main": [
+        "drama_id",
+        "continuous_launch_days",
+        "recharge_amount",
+        "launch_consumption",
+        "recharge_order_count",
+        "paying_users_count",
+        "viewer_count",
+        "paywall_count",
+        "launch_consumption3",
+        "launch_consumption7",
+        "launch_consumption14",
+        "launch_consumption30",
+        "last_ep_play_unt",
+        "match_unt",
+        "new_user_pay_unt"
+      ],
+      "sp": [
+        "short_play_name",
+        "release_time",
+        "short_play_code"
+      ],
+      "dc": [
+        "config_value",
+        "config_type"
+      ],
+      "pay2": [
+        "repeat_paying_uv",
+        "short_play_code"
+      ],
+      "base": [
+        "short_play_code",
+        "l0",
+        "l3",
+        "l7",
+        "l14",
+        "l30"
+      ],
+      "a": [
+        "dt",
+        "user_id",
+        "campaign_id"
+      ],
+      "e": [
+        "short_play_code",
+        "campaign_id"
+      ],
+      "b": [
+        "dt",
+        "user_id",
+        "lead_dt",
+        "device_code",
+        "match_id"
+      ],
+      "d": [
+        "device_code",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "stat_date",
+        "expression": "'${date_var}' AS stat_date",
+        "is_aggregate": false
+      },
+      {
+        "name": "drama_id",
+        "expression": "COALESCE(main.drama_id, -99) AS drama_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "drama_name",
+        "expression": "COALESCE(sp.short_play_name, '无') AS drama_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "first_launch_time",
+        "expression": "COALESCE(sp.release_time, '9999-12-31 23:59:59') AS first_launch_time",
+        "is_aggregate": false
+      },
+      {
+        "name": "continuous_launch_days",
+        "expression": "COALESCE(main.continuous_launch_days, 0) AS continuous_launch_days",
+        "is_aggregate": false
+      },
+      {
+        "name": "paid_checkpoint_chapter_info",
+        "expression": "COALESCE(dc.config_value, 0) AS paid_checkpoint_chapter_info",
+        "is_aggregate": false
+      },
+      {
+        "name": "recharge_amount",
+        "expression": "COALESCE(main.recharge_amount, 0) AS recharge_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "launch_consumption",
+        "expression": "COALESCE(main.launch_consumption, 0) AS launch_consumption",
+        "is_aggregate": false
+      },
+      {
+        "name": "chapter_completion_rate",
+        "expression": "COALESCE(ROUND(BITMAP_COUNT(main.last_ep_play_unt) / NULLIF(BITMAP_COUNT(main.viewer_count), 0), 2), 0) AS chapter_completion_rate",
+        "is_aggregate": true
+      },
+      {
+        "name": "chapter_bounce_rate",
+        "expression": "COALESCE(1 - ROUND(BITMAP_COUNT(main.last_ep_play_unt) / NULLIF(BITMAP_COUNT(main.viewer_count), 0), 2), 0) AS chapter_bounce_rate",
+        "is_aggregate": true
+      },
+      {
+        "name": "recharge_order_count",
+        "expression": "COALESCE(main.recharge_order_count, 0) AS recharge_order_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "paying_users_count",
+        "expression": "BITMAP_COUNT(main.paying_users_count) AS paying_users_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "viewer_count",
+        "expression": "BITMAP_COUNT(main.viewer_count) AS viewer_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "repeat_paying_uv",
+        "expression": "BITMAP_COUNT(pay2.repeat_paying_uv) AS repeat_paying_uv",
+        "is_aggregate": true
+      },
+      {
+        "name": "paywall_count",
+        "expression": "BITMAP_COUNT(main.paywall_count) AS paywall_count",
+        "is_aggregate": true
+      },
+      {
+        "name": "paywall_rate",
+        "expression": "COALESCE(ROUND(BITMAP_COUNT(main.paywall_count) / NULLIF(BITMAP_COUNT(main.viewer_count), 0), 2), 0) AS paywall_rate",
+        "is_aggregate": true
+      },
+      {
+        "name": "recharge_rate",
+        "expression": "COALESCE(ROUND(BITMAP_COUNT(main.paying_users_count) / NULLIF(BITMAP_COUNT(main.viewer_count), 0), 2), 0) AS recharge_rate",
+        "is_aggregate": true
+      },
+      {
+        "name": "arpu",
+        "expression": "COALESCE(ROUND(main.recharge_amount / NULLIF(BITMAP_COUNT(main.viewer_count), 0), 2), 0) AS arpu",
+        "is_aggregate": true
+      },
+      {
+        "name": "arppu",
+        "expression": "COALESCE(ROUND(main.recharge_amount / NULLIF(BITMAP_COUNT(main.paying_users_count), 0), 2), 0) AS arppu",
+        "is_aggregate": true
+      },
+      {
+        "name": "cpi",
+        "expression": "COALESCE(ROUND(main.launch_consumption / NULLIF(BITMAP_COUNT(main.match_unt), 0), 2), 0) AS cpi",
+        "is_aggregate": true
+      },
+      {
+        "name": "paid_cpa",
+        "expression": "COALESCE(ROUND(main.launch_consumption / NULLIF(BITMAP_COUNT(main.new_user_pay_unt), 0), 2), 0) AS paid_cpa",
+        "is_aggregate": true
+      },
+      {
+        "name": "roi0",
+        "expression": "COALESCE(ROUND(base.l0 / NULLIF(main.launch_consumption, 0), 2), 0) AS roi0",
+        "is_aggregate": false
+      },
+      {
+        "name": "roi3",
+        "expression": "COALESCE(ROUND(base.l3 / NULLIF(main.launch_consumption3, 0), 2), 0) AS roi3",
+        "is_aggregate": false
+      },
+      {
+        "name": "roi7",
+        "expression": "COALESCE(ROUND(base.l7 / NULLIF(main.launch_consumption7, 0), 2), 0) AS roi7",
+        "is_aggregate": false
+      },
+      {
+        "name": "roi14",
+        "expression": "COALESCE(ROUND(base.l14 / NULLIF(main.launch_consumption14, 0), 2), 0) AS roi14",
+        "is_aggregate": false
+      },
+      {
+        "name": "roi30",
+        "expression": "COALESCE(ROUND(base.l30 / NULLIF(main.launch_consumption30, 0), 2), 0) AS roi30",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "dim.dim_mg_campaign_info_view",
+    "dim.dim_white_device_view",
+    "dwm.dwm_trade_user_order_1d",
+    "dwm.dwm_trade_user_subscribe_1d",
+    "ads.ads_wide_user_create_v3_1d",
+    "pay2",
+    "dim.dim_short_play_id_info",
+    "base",
+    "dim.dim_default_config_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "7": "--------------内购 + 订阅的数据 合并一起",
+    "9": "内购充值",
+    "14": "订阅",
+    "19": "获取归因信息 ---------------",
+    "28": "还没到时间的要赋值0",
+    "38": "--------------内购 + 订阅的数据 合并一起",
+    "40": "内购充值",
+    "45": "订阅",
+    "55": "获取归因信息 ---------------",
+    "103": "各自要计算的归因用户数"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧累计观看、完播及付费转化指标，服务于短剧运营分析。",
+    "use_case": "短剧运营和投放团队使用，用于评估各短剧的吸金能力、用户留存及投放ROI，从而优化短剧内容与投放策略。",
+    "metric_meanings": {
+      "chapter_completion_rate": "完播率（最后一集播放人数 / 总观看人数）",
+      "chapter_bounce_rate": "跳出率（1 - 完播率）",
+      "paying_users_count": "累计付费用户总数",
+      "viewer_count": "累计观看用户总数",
+      "repeat_paying_uv": "产生多次付费行为的复购用户数",
+      "paywall_count": "观看到付费墙（需付费解锁）的用户数",
+      "paywall_rate": "付费墙触达率（触达付费墙人数 / 总观看人数）",
+      "recharge_rate": "充值转化率（付费人数 / 总观看人数）",
+      "arpu": "单用户平均收入（总充值金额 / 总观看人数）",
+      "arppu": "每付费用户平均收入（总充值金额 / 付费人数）"
+    },
+    "filter_meanings": [
+      {
+        "table": "dim.dim_user_account_view",
+        "condition": "WHERE d.device_code IS NULL AND d.user_id IS NULL",
+        "meaning": "排除内部白名单测试用户和设备"
+      },
+      {
+        "table": "dwm.dwm_trade_user_order_1d",
+        "condition": "WHERE dt <= '${date_var}' AND order_status IN (2, 5)",
+        "meaning": "筛选支付成功的有效订单"
+      },
+      {
+        "table": "dwm.dwm_trade_user_subscribe_1d",
+        "condition": "WHERE dt <= '${date_var}' AND status IN (1, 2, 5)",
+        "meaning": "筛选生效中的有效订阅记录"
+      },
+      {
+        "table": "dim.dim_mg_campaign_info_view",
+        "condition": "WHERE NOT a.campaign_id IS NULL",
+        "meaning": "筛选有关联投放计划的数据"
+      },
+      {
+        "table": "ads.ads_wide_user_create_v3_1d",
+        "condition": "WHERE dt <= '${date_var}' AND NOT match_id IS NULL",
+        "meaning": "筛选成功匹配归因的新增用户"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供用户账户基础状态信息",
+      "dim.dim_mg_campaign_info_view": "提供投放计划与短剧关联信息",
+      "dim.dim_white_device_view": "用于识别并过滤内部测试设备",
+      "dwm.dwm_trade_user_order_1d": "提供用户单次购买订单明细",
+      "dwm.dwm_trade_user_subscribe_1d": "提供用户订阅扣费明细",
+      "ads.ads_wide_user_create_v3_1d": "提供用户新增与归因匹配信息",
+      "dim.dim_short_play_id_info": "提供短剧基础属性信息",
+      "dim.dim_default_config_view": "提供系统默认配置参数"
+    }
+  }
+}

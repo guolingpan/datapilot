@@ -1,0 +1,54 @@
+{
+  "file": "ads/ads_bs_day_report_v2_bak.sql",
+  "target_table": "ads.ads_bs_day_report_v2_bak",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t5)",
+        "alias": "t5",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(t1.dt, ''), COALESCE(t1.country_code, ''), COALESCE(t1.campaign_id, ''), '', COALESCE(spend, 0.00000), COALESCE(spend_net, 0.00000), COALESCE(clicks, 0), COALESCE(impressions, 0), COALESCE(gross_impressions, 0), COALESCE(pv, 0), COALESCE(button_clicks, 0), (COALESCE(all_pay, 0.00000) + COALESCE(all_ad_income, 0.00000)) AS all_income, COALESCE(all_pay, 0.00000), COALESCE(all_ad_income, 0.00000), (COALESCE(new_user_pay, 0.00000) + COALESCE(new_ad_income, 0.00000)) AS new_user_incom"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "dt",
+        "country_code",
+        "campaign_id"
+      ],
+      "t2": [
+        "dt",
+        "campaign_id",
+        "country_code"
+      ],
+      "t3": [
+        "dt",
+        "campaign_id",
+        "country_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "*",
+        "expression": "*",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "B端业务每日核心经营指标报表（V2版本）的备份表",
+    "use_case": "数据研发与分析师，用于历史日报数据的容灾备份、版本迭代时的数据快照对比与异常排查",
+    "metric_meanings": {},
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

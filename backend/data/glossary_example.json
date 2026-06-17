@@ -1,0 +1,61 @@
+{
+  "_comment": "业务词典示例文件 — 用于 POST /api/lineage/training/glossary",
+  "_usage": "curl -X POST http://localhost:8000/api/lineage/training/glossary -H 'Content-Type: application/json' -d @backend/data/glossary_example.json",
+  "_note": [
+    "1. 将本文件复制为 glossary.json，按实际业务修改后提交",
+    "2. term：用户自然语言中常说的词，越贴近口语越好",
+    "3. description：重点说明分区字段、特殊类型（bitmap/hll）的查询方式",
+    "4. sample_sql：提供一条正确的 SQL 示例，效果最显著（可选但强烈建议）",
+    "5. 提交是追加写入，多次提交不会覆盖旧条目；如需全量重训请先删除 backend/data/chroma"
+  ],
+  "entries": [
+    {
+      "term": "日活",
+      "table": "ads.ads_user_active_daily",
+      "description": "日活跃用户数宽表。dt 为分区字段（DATE 类型），查询时必须带 dt 过滤条件。dau 字段为已聚合好的日活数（bigint），直接使用即可，无需再用 bitmap_count()。查询昨日日活示例：WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY)。",
+      "sample_sql": "SELECT dt, dau FROM ads.ads_user_active_daily WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY)"
+    },
+    {
+      "term": "月活",
+      "table": "ads.ads_user_active_monthly",
+      "description": "月活跃用户数宽表。dt 为月份字段（格式 YYYY-MM），mau 为月活用户数（bigint）。查询上个月月活：WHERE dt = DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m')。",
+      "sample_sql": "SELECT dt, mau FROM ads.ads_user_active_monthly WHERE dt = DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m')"
+    },
+    {
+      "term": "新增用户",
+      "table": "ads.ads_user_new_daily",
+      "description": "每日新增注册用户数宽表。dt 为分区日期，new_user_cnt 为当日新增用户数（bigint）。若要查新增趋势，按 dt 分组聚合 new_user_cnt 即可。",
+      "sample_sql": "SELECT dt, new_user_cnt FROM ads.ads_user_new_daily WHERE dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) ORDER BY dt"
+    },
+    {
+      "term": "订单",
+      "table": "ads.ads_order_daily",
+      "description": "每日订单汇总宽表。dt 为分区日期，order_cnt 为订单数，gmv 为交易总金额（单位：分），avg_price 为客单价（单位：分）。查询时 gmv 和 avg_price 若要转换为元，需除以 100。status 字段：1=待支付 2=已支付 3=已完成 4=已取消。",
+      "sample_sql": "SELECT dt, order_cnt, gmv / 100 AS gmv_yuan FROM ads.ads_order_daily WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY)"
+    },
+    {
+      "term": "GMV",
+      "table": "ads.ads_order_daily",
+      "description": "GMV（Gross Merchandise Volume）为交易总金额，存储在 ads.ads_order_daily 的 gmv 字段（单位：分，需除以 100 转换为元）。查询 GMV 时默认过滤 status IN (2,3)，即仅统计已支付和已完成的订单。",
+      "sample_sql": "SELECT dt, SUM(gmv) / 100 AS gmv_yuan FROM ads.ads_order_daily WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) AND status IN (2, 3)"
+    },
+    {
+      "term": "留存率",
+      "table": "ads.ads_user_retention",
+      "description": "用户留存率宽表。dt 为基准日期（首次活跃日），retention_1d 为次日留存率，retention_7d 为7日留存率，retention_30d 为30日留存率（均为 DECIMAL 类型，范围 0~1，乘以 100 得百分比）。",
+      "sample_sql": "SELECT dt, ROUND(retention_1d * 100, 2) AS next_day_retention_pct FROM ads.ads_user_retention WHERE dt = DATE_SUB(CURDATE(), INTERVAL 2 DAY)"
+    },
+    {
+      "term": "广告点击率",
+      "table": "ads.ads_ad_scene_metrics",
+      "description": "广告场景指标宽表。dt 为分区日期，scene_id 为广告场景ID，imp_cnt 为展示次数，click_cnt 为点击次数，ctr 为点击率（click_cnt/imp_cnt，DECIMAL 类型）。",
+      "sample_sql": "SELECT dt, scene_id, imp_cnt, click_cnt, ROUND(ctr * 100, 2) AS ctr_pct FROM ads.ads_ad_scene_metrics WHERE dt = DATE_SUB(CURDATE(), INTERVAL 1 DAY) ORDER BY ctr DESC LIMIT 10"
+    },
+    {
+      "term": "用户画像",
+      "table": "dws.dws_user_profile",
+      "description": "用户画像汇总宽表（DWS 层，全量更新）。user_id 为用户唯一标识，age_group 为年龄段（18-24/25-34/35-44/45+），gender 为性别（M/F/U），city_level 为城市等级（一线/新一线/二线/三线以下）。",
+      "sample_sql": "SELECT age_group, gender, COUNT(*) AS user_cnt FROM dws.dws_user_profile GROUP BY age_group, gender ORDER BY user_cnt DESC"
+    }
+  ]
+}

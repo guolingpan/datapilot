@@ -1,0 +1,235 @@
+{
+  "file": "ads/ads_bi_third_funnel_conversion_data_1d.sql",
+  "target_table": "ads.ads_bi_third_funnel_conversion_data_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "third",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_page_show', 'third_party_payment_pay_now_click') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "server_time",
+            "platform",
+            "os_version",
+            "sys_language",
+            "app_language",
+            "country_code",
+            "app_version"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, scene, \"from\" FROM (SELECT dt, event_id, event_name, user_id, event_extra, server_time, platform, os_version, sys_language, app_language, country_code, app_version, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.scene') AS TEXT) AS scene, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.from') AS TEXT) AS \"from\", ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name ORDER BY server_time DESC) AS rn FROM dwd.dwd_flow_app_event_all_view WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_page_show', 'third_party_payment_pay_now_click') AND NOT user_id IS NULL) AS a1 WHERE rn = 1"
+    },
+    {
+      "cte_name": "base_data",
+      "sources": [
+        {
+          "table": "third",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'third_party_payment_page_show'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "country_code",
+            "sys_language",
+            "platform",
+            "scene",
+            "from",
+            "event_name"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "acc",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.event_name = 'third_party_payment_page_show'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "dt",
+            "scene",
+            "from",
+            "create_time",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.dt, a.user_id, a.country_code, a.sys_language, a.platform, a.scene, a.\"from\", CASE WHEN a.dt = CAST(acc.create_time AS DATE) THEN 1 ELSE 2 END AS user_type, b.user_id AS clcik_user FROM third AS a INNER JOIN dim.dim_user_account_view AS acc ON a.user_id = acc.user_id /* --------点击数据 ----------- */ LEFT JOIN (SELECT dt, user_id, a.country_code, a.sys_language, a.platform, scene, \"from\" FROM third AS a WHERE event_name = 'third_party_payment_pay_now_click') AS b ON a.user_id = b.user_id AND a.dt = b.dt AND a.scene = b.scene AND a.\"from\" = b.\"from\" AND a.country_code = b.country_code AND a.sys_language = b.sys_language AND a.platform = b.platform WHERE a.event_name = 'third_party_payment_page_show' GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "base_data",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:b)",
+        "alias": "b",
+        "join_type": "LEFT",
+        "on_condition": "a.dt = b.dt AND a.user_id = b.user_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, user_id FROM dwm.dwm_trade_user_order_1d AS a WHERE a.dt = '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.order_status IN (2, 5) GROUP BY 1, 2 UNION ALL SELECT dt, user_id FROM dwd.dwd_trade_subscription_user_view AS a WHERE a.dt = '${date_var}' AND a.order_type IN (3, 4, 5, 6) AND a.status IN (1, 2, 5) GROUP BY 1, 2"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "country_code",
+        "sys_language",
+        "platform",
+        "scene",
+        "from",
+        "user_type",
+        "user_id",
+        "clcik_user",
+        "event_name",
+        "order_status",
+        "status",
+        "order_type"
+      ],
+      "b": [
+        "user_id",
+        "dt",
+        "platform",
+        "sys_language",
+        "country_code",
+        "from",
+        "scene"
+      ],
+      "acc": [
+        "user_id",
+        "create_time"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "output_metrics": [
+      {
+        "name": "a.dt",
+        "expression": "a.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.country_code",
+        "expression": "a.country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.sys_language",
+        "expression": "a.sys_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.platform",
+        "expression": "a.platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.scene",
+        "expression": "a.scene",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.\"from\"",
+        "expression": "a.\"from\"",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.user_type",
+        "expression": "a.user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "show_unt",
+        "expression": "COUNT(DISTINCT a.user_id) AS show_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_unt",
+        "expression": "COUNT(DISTINCT a.clcik_user) AS click_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_unt",
+        "expression": "COUNT(DISTINCT b.user_id) AS pay_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "third",
+    "dim.dim_user_account_view",
+    "base_data"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "3": "要先去重",
+    "31": "--------点击数据 -----------"
+  },
+  "business_enrichment": {
+    "summary": "统计每日第三方支付页面的曝光、点击到支付的漏斗转化数据。",
+    "use_case": "产品和商业化运营使用，用于监控第三方支付转化漏斗，评估支付流程体验，从而优化并提升最终支付转化率。",
+    "metric_meanings": {
+      "show_unt": "第三方支付页面曝光的去重用户数",
+      "click_unt": "在第三方支付页点击支付的去重用户数",
+      "pay_unt": "最终完成订单支付或订阅的去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('third_party_payment_page_show', 'third_party_payment_pay_now_click')",
+        "meaning": "限定为第三方支付页的曝光和点击事件"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "NOT user_id IS NULL",
+        "meaning": "排除未登录或无ID的用户"
+      },
+      {
+        "table": "third",
+        "condition": "a.event_name = 'third_party_payment_page_show'",
+        "meaning": "以支付页曝光作为漏斗分析起点"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供App内支付页曝光与点击行为明细",
+      "dim.dim_user_account_view": "提供用户账户相关的基础维度信息",
+      "dwm.dwm_trade_user_order_1d": "提供用户订单交易汇总状态用于判断支付",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅交易明细用于判断支付"
+    }
+  }
+}

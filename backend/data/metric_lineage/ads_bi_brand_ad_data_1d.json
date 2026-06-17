@@ -1,0 +1,157 @@
+{
+  "file": "ads/ads_bi_brand_ad_data_1d.sql",
+  "target_table": "ads.ads_bi_brand_ad_data_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "brand_ad",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND a.event_name IN ('brand_ad_impression', 'brand_ad_click')",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_name",
+            "user_id",
+            "event_extra",
+            "event_id",
+            "server_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT dt, event_name, user_id, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.brand_ad_id') AS INT) AS brand_ad_id, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.reel_id') AS INT) AS short_play_code FROM (SELECT a.dt, a.event_name, a.user_id, a.event_extra FROM dwd.dwd_flow_app_event_all_view AS a WHERE a.dt = '${date_var}' AND a.event_name IN ('brand_ad_impression', 'brand_ad_click') QUALIFY ROW_NUMBER() OVER (PARTITION BY a.dt, a.event_id, a.event_name ORDER BY a.server_time DESC) = 1) AS b"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:im)",
+        "alias": "im",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/*  曝光----------- */ SELECT a.dt, a.user_id, brand_ad_id, short_play_code, COUNT(1) AS impression_cnt FROM brand_ad AS a WHERE event_name = 'brand_ad_impression' AND NOT short_play_code IS NULL AND NOT brand_ad_id IS NULL GROUP BY 1, 2, 3, 4"
+      },
+      {
+        "table": "(subquery:cl)",
+        "alias": "cl",
+        "join_type": "LEFT",
+        "on_condition": "im.dt = cl.dt AND im.brand_ad_id = cl.brand_ad_id AND im.user_id = cl.user_id AND im.short_play_code = cl.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "/* --------点击------------------- */ SELECT a.dt, a.user_id, brand_ad_id, short_play_code, COUNT(1) AS click_cnt FROM brand_ad AS a WHERE event_name = 'brand_ad_click' AND NOT short_play_code IS NULL AND NOT brand_ad_id IS NULL GROUP BY 1, 2, 3, 4"
+      }
+    ],
+    "fields_used": {
+      "im": [
+        "dt",
+        "brand_ad_id",
+        "short_play_code",
+        "impression_cnt",
+        "user_id"
+      ],
+      "cl": [
+        "click_cnt",
+        "user_id",
+        "short_play_code",
+        "dt",
+        "brand_ad_id"
+      ],
+      "a": [
+        "dt",
+        "user_id",
+        "event_name",
+        "event_extra",
+        "event_id",
+        "server_time"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3"
+    ],
+    "output_metrics": [
+      {
+        "name": "im.dt",
+        "expression": "im.dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "im.brand_ad_id",
+        "expression": "im.brand_ad_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "im.short_play_code",
+        "expression": "im.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "impression_cnt",
+        "expression": "SUM(im.impression_cnt) AS impression_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "impression_unt",
+        "expression": "BITMAP_AGG(im.user_id) AS impression_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_cnt",
+        "expression": "SUM(cl.click_cnt) AS click_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "click_unt",
+        "expression": "BITMAP_AGG(cl.user_id) AS click_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "5": "要先去重",
+    "20": "事件id相同的数据保留当天上报的第一条 数据去重的排序",
+    "34": "曝光-----------",
+    "45": "--------点击-------------------"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧内品牌广告的每日曝光与点击数据，用于广告效果分析。",
+    "use_case": "商业化运营和广告优化师使用，用于评估短剧品牌广告的转化漏斗，优化投放策略。",
+    "metric_meanings": {
+      "impression_cnt": "品牌广告的每日总曝光次数",
+      "impression_unt": "品牌广告的每日曝光去重总人数",
+      "click_cnt": "品牌广告的每日总点击次数",
+      "click_unt": "品牌广告的每日点击去重总人数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "a.event_name IN ('brand_ad_impression', 'brand_ad_click')",
+        "meaning": "仅筛选品牌广告的曝光与点击事件"
+      },
+      {
+        "table": "brand_ad",
+        "condition": "NOT short_play_code IS NULL AND NOT brand_ad_id IS NULL",
+        "meaning": "剔除未关联具体短剧或广告的脏数据"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供APP端用户行为事件的底层明细数据"
+    }
+  }
+}

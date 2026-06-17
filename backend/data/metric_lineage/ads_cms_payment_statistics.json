@@ -1,0 +1,453 @@
+{
+  "file": "ads/ads_cms_payment_statistics.sql",
+  "target_table": "ads.ads_cms_payment_statistics",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "third_pay_event",
+      "sources": [
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name IN ('third_party_payment_page_request', 'third_party_payment_page_show', 'third_party_payment_pay_now_click') AND NOT user_id IS NULL",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "event_id",
+            "event_name",
+            "user_id",
+            "country_code",
+            "event_extra",
+            "server_time"
+          ]
+        },
+        {
+          "table": "dim.dim_sys_dict_data_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dict_type = 'third_pay_order_type'",
+          "on_condition": "",
+          "fields_used": [
+            "dict_label",
+            "dict_value",
+            "dict_type"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a1.dt, a1.ifnull(country_code, '') AS country_code, COALESCE(d1.dict_value, a1.order_type, '') AS order_type, COALESCE(a1.payment_method, '') AS payment_type, COUNT(CASE WHEN a1.event_name = 'third_party_payment_page_request' THEN 1 ELSE NULL END) AS product_page_views, COUNT(CASE WHEN event_name = 'third_party_payment_page_show' THEN 1 ELSE NULL END) AS page_display_completed, COUNT(CASE WHEN event_name = 'third_party_payment_pay_now_click' THEN 1 ELSE NULL END) AS buy_button_clicks FROM (SELECT dt, event_id, event_name, user_id, country_code, COALESCE(CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.platform') AS TEXT), '') AS order_type, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.payment_method') AS TEXT) AS payment_method, ROW_NUMBER() OVER (PARTITION BY dt, event_id, event_name"
+    },
+    {
+      "cte_name": "payment_requests",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_third_pay_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE create_time >= '${date_var}' AND create_time < DATE_ADD('${date_var}', '1', 'DAY')",
+          "on_condition": "",
+          "fields_used": [
+            "order_country_code",
+            "order_type",
+            "payment_type",
+            "create_time"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 请求数 */ SELECT '${date_var}' AS dt, COALESCE(order_country_code, '') AS country_code, COALESCE(order_type, '') AS order_type, COALESCE(payment_type, '') AS payment_type, COUNT(1) AS payment_requests FROM dwd.dwd_trade_third_pay_order_view WHERE create_time >= '${date_var}' AND create_time < DATE_ADD('${date_var}', '1', 'DAY') GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "refuse",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_third_pay_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dispute_time >= DATE_SUB('${date_var}', '30', DAY) AND dispute_time < DATE_ADD('${date_var}', '1', 'DAY')",
+          "on_condition": "",
+          "fields_used": [
+            "order_country_code",
+            "order_type",
+            "payment_type",
+            "dollar",
+            "dispute_time",
+            "order_status",
+            "dispute_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 拒付 */ SELECT '${date_var}' AS dt, COALESCE(order_country_code, '') AS country_code, COALESCE(order_type, '') AS order_type, COALESCE(payment_type, '') AS payment_type, SUM(CASE WHEN DATEDIFF('${date_var}', CAST(dispute_time AS DATE), DAY) = 0 AND dispute_status > 0 AND order_status IN (2, 3, 8, 4, 5) THEN dollar ELSE 0 END) AS refuse_amount, COUNT(CASE WHEN DATEDIFF('${date_var}', CAST(dispute_time AS DATE), DAY) = 0 AND dispute_status > 0 AND order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) AS refuse_count, COUNT(CASE WHEN DATEDIFF('${date_var}', CAST(dispute_time AS DATE), DAY) <= 30 AND dispute_status > 0 AND order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) AS refuse_count_30d FROM dwd.dwd_trade_third_pay_order_view WHERE dispute_time >= DATE_SUB('${date_var}', '30', DAY) A"
+    },
+    {
+      "cte_name": "fraud",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_third_pay_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE fraud_time >= DATE_SUB('${date_var}', '30', DAY) AND fraud_time < DATE_ADD('${date_var}', '1', 'DAY')",
+          "on_condition": "",
+          "fields_used": [
+            "order_country_code",
+            "order_type",
+            "payment_type",
+            "dollar",
+            "fraud_time",
+            "order_status",
+            "fraud_status"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "/* 欺诈 */ SELECT '${date_var}' AS dt, COALESCE(order_country_code, '') AS country_code, COALESCE(order_type, '') AS order_type, COALESCE(payment_type, '') AS payment_type, SUM(CASE WHEN DATEDIFF('${date_var}', CAST(fraud_time AS DATE), DAY) = 0 AND fraud_status = 1 AND order_status IN (2, 3, 8, 4, 5) THEN dollar ELSE 0 END) AS fraud_amount, COUNT(CASE WHEN DATEDIFF('${date_var}', CAST(fraud_time AS DATE), DAY) = 0 AND fraud_status = 1 AND order_status IN (2, 3, 8, 4, 5) THEN 1 ELSE NULL END) AS fraud_count, SUM(CASE WHEN DATEDIFF('${date_var}', CAST(fraud_time AS DATE), DAY) <= 30 AND fraud_status = 1 AND order_status IN (2, 3, 8, 4, 5) THEN dollar ELSE 0 END) AS fraud_amount_30d FROM dwd.dwd_trade_third_pay_order_view WHERE fraud_time >= DATE_SUB('${date_var}', '30', DAY) AND fraud_time < "
+    },
+    {
+      "cte_name": "third_pay",
+      "sources": [
+        {
+          "table": "dwd.dwd_trade_third_pay_order_view",
+          "alias": "third",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "order_type",
+            "payment_type",
+            "order_country_code",
+            "order_no",
+            "dt",
+            "order_status",
+            "user_id",
+            "first_subscription",
+            "dollar",
+            "status",
+            "real_dollar",
+            "real_dollar_net"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "order_status",
+            "user_id",
+            "dollar",
+            "order_no",
+            "real_dollar_net"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt >= DATE_SUB('${date_var}', '30', DAY) AND dt <= '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "first_subscription",
+            "status",
+            "real_dollar",
+            "real_dollar_net",
+            "order_no"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, COALESCE(third.order_type, '') AS order_type, COALESCE(third.payment_type, '') AS payment_type, COALESCE(third.order_country_code, '') AS country, SUM(CASE WHEN DATEDIFF('${date_var}', pay.dt, DAY) = 0 AND pay.type = 2 AND pay.first_subscription = 1 THEN pay.pay_amt ELSE 0 END) AS first_sub_amount, SUM(CASE WHEN DATEDIFF('${date_var}', pay.dt, DAY) = 0 AND pay.type = 2 AND pay.first_subscription = 2 THEN pay.pay_amt ELSE 0 END) AS renew_sub_amount, SUM(CASE WHEN DATEDIFF('${date_var}', pay.dt, DAY) = 0 THEN pay.pay_amt ELSE 0 END) AS total_pay_amount, SUM(CASE WHEN DATEDIFF('${date_var}', pay.dt, DAY) = 0 THEN pay.pay_amt_net ELSE 0 END) AS total_pay_amount_net, SUM(CASE WHEN DATEDIFF('${date_var}', pay.dt, DAY) = 0 AND pay.type = 1 THEN pay.pay_amt ELSE 0 END) "
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(tp.dt, tpe.dt, pr.dt, re.dt, fr.dt) AS dt, COALESCE(tp.order_type, tpe.order_type, pr.order_type, re.order_type, fr.order_type) AS order_type, COALESCE(tp.payment_type, tpe.payment_type, pr.payment_type, re.payment_type, fr.payment_type) AS payment_type, COALESCE(tp.country, tpe.country_code, pr.country_code, re.country_code, fr.country_code) AS country, MAX(first_sub_amount) AS first_sub_amount, MAX(renew_sub_amount) AS renew_sub_amount, MAX(total_pay_amount) AS total_pay_amount"
+      }
+    ],
+    "fields_used": {
+      "a1": [
+        "dt",
+        "order_type",
+        "payment_method",
+        "event_name"
+      ],
+      "tp": [
+        "dt",
+        "order_type",
+        "payment_type",
+        "country"
+      ],
+      "tpe": [
+        "dt",
+        "order_type",
+        "payment_type",
+        "country_code"
+      ],
+      "pr": [
+        "dt",
+        "order_type",
+        "payment_type",
+        "country_code"
+      ],
+      "re": [
+        "dt",
+        "order_type",
+        "payment_type",
+        "country_code"
+      ],
+      "fr": [
+        "dt",
+        "order_type",
+        "payment_type",
+        "country_code"
+      ],
+      "d1": [
+        "dict_value",
+        "dict_label"
+      ],
+      "third": [
+        "order_type",
+        "payment_type",
+        "order_country_code",
+        "order_no"
+      ],
+      "pay": [
+        "order_no",
+        "pay_amt",
+        "pay_amt_net",
+        "first_subscription",
+        "dt",
+        "type",
+        "order_status"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT('_', order_type, payment_type, country)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "order_type",
+        "expression": "order_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "payment_type",
+        "expression": "payment_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "country",
+        "expression": "country",
+        "is_aggregate": false
+      },
+      {
+        "name": "first_sub_amount",
+        "expression": "COALESCE(first_sub_amount, 0) AS first_sub_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "renew_sub_amount",
+        "expression": "COALESCE(renew_sub_amount, 0) AS renew_sub_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_pay_amount",
+        "expression": "COALESCE(total_pay_amount, 0) AS total_pay_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_pay_amount_net",
+        "expression": "COALESCE(total_pay_amount_net, 0) AS total_pay_amount_net",
+        "is_aggregate": false
+      },
+      {
+        "name": "in_app_purchase_amount",
+        "expression": "COALESCE(in_app_purchase_amount, 0) AS in_app_purchase_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "in_app_purchase_amount_net",
+        "expression": "COALESCE(in_app_purchase_amount_net, 0) AS in_app_purchase_amount_net",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscription_amount",
+        "expression": "COALESCE(subscription_amount, 0) AS subscription_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscription_amount_net",
+        "expression": "COALESCE(subscription_amount_net, 0) AS subscription_amount_net",
+        "is_aggregate": false
+      },
+      {
+        "name": "refuse_amount",
+        "expression": "COALESCE(refuse_amount, 0) AS refuse_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "refund_amount",
+        "expression": "COALESCE(refund_amount, 0) AS refund_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "fraud_amount",
+        "expression": "COALESCE(fraud_amount, 0) AS fraud_amount",
+        "is_aggregate": false
+      },
+      {
+        "name": "product_page_views",
+        "expression": "COALESCE(product_page_views, 0) AS product_page_views",
+        "is_aggregate": false
+      },
+      {
+        "name": "page_display_completed",
+        "expression": "COALESCE(page_display_completed, 0) AS page_display_completed",
+        "is_aggregate": false
+      },
+      {
+        "name": "buy_button_clicks",
+        "expression": "COALESCE(buy_button_clicks, 0) AS buy_button_clicks",
+        "is_aggregate": false
+      },
+      {
+        "name": "payment_requests",
+        "expression": "COALESCE(payment_requests, 0) AS payment_requests",
+        "is_aggregate": false
+      },
+      {
+        "name": "successful_payments",
+        "expression": "COALESCE(successful_payments, 0) AS successful_payments",
+        "is_aggregate": false
+      },
+      {
+        "name": "first_sub_count",
+        "expression": "COALESCE(first_sub_count, 0) AS first_sub_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "renew_sub_count",
+        "expression": "COALESCE(renew_sub_count, 0) AS renew_sub_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "refuse_count",
+        "expression": "COALESCE(refuse_count, 0) AS refuse_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "refund_count",
+        "expression": "COALESCE(refund_count, 0) AS refund_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "fraud_count",
+        "expression": "COALESCE(fraud_count, 0) AS fraud_count",
+        "is_aggregate": false
+      },
+      {
+        "name": "successful_payments_30d",
+        "expression": "COALESCE(successful_payments_30d, 0) AS successful_payments_30d",
+        "is_aggregate": false
+      },
+      {
+        "name": "successful_pay_amt_30d",
+        "expression": "COALESCE(successful_pay_amt_30d, 0) AS successful_pay_amt_30d",
+        "is_aggregate": false
+      },
+      {
+        "name": "fraud_amount_30d",
+        "expression": "COALESCE(fraud_amount_30d, 0) AS fraud_amount_30d",
+        "is_aggregate": false
+      },
+      {
+        "name": "refuse_count_30d",
+        "expression": "COALESCE(refuse_count_30d, 0) AS refuse_count_30d",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_flow_app_event_all_view",
+    "dim.dim_sys_dict_data_view",
+    "dwd.dwd_trade_third_pay_order_view",
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "2": "要先去重",
+    "27": "请求数",
+    "34": "拒付",
+    "43": "欺诈",
+    "74": "后面新增的字段，历史数据要*0.85"
+  },
+  "business_enrichment": {
+    "summary": "统计第三方支付转化、拒付及欺诈数据，用于支付风控与转化分析。",
+    "use_case": "支付产品经理与风控团队使用。用于监控支付转化漏斗，评估渠道质量，并及时识别与控制拒付及欺诈风险。",
+    "metric_meanings": {
+      "payment_page_request_cnt": "第三方支付页面请求总次数",
+      "payment_page_show_cnt": "第三方支付页面实际曝光总次数",
+      "pay_now_click_cnt": "用户点击立即支付按钮的总次数",
+      "payment_request_cnt": "当日实际发起第三方支付的订单总数",
+      "dispute_order_cnt": "近30天内发生拒付争议的订单总数",
+      "dispute_dollar_amt": "近30天内发生拒付争议的美元总金额",
+      "fraud_order_cnt": "近30天内被判定为欺诈的订单总数",
+      "fraud_dollar_amt": "近30天内欺诈订单的美元总金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name IN ('third_party_payment_page_request', 'third_party_payment_page_show', 'third_party_payment_pay_now_click')",
+        "meaning": "筛选第三方支付前端漏斗事件"
+      },
+      {
+        "table": "dim.dim_sys_dict_data_view",
+        "condition": "WHERE dict_type = 'third_pay_order_type'",
+        "meaning": "筛选第三方支付订单类型字典"
+      },
+      {
+        "table": "dwd.dwd_trade_third_pay_order_view",
+        "condition": "WHERE dispute_time >= DATE_SUB('${date_var}', '30', DAY) AND dispute_time < DATE_ADD('${date_var}', '1', 'DAY')",
+        "meaning": "筛选近30天内发生拒付的记录"
+      },
+      {
+        "table": "dwd.dwd_trade_third_pay_order_view",
+        "condition": "WHERE fraud_time >= DATE_SUB('${date_var}', '30', DAY) AND fraud_time < DATE_ADD('${date_var}', '1', 'DAY')",
+        "meaning": "筛选近30天内发生欺诈的记录"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_flow_app_event_all_view": "提供支付前端漏斗转化事件数据",
+      "dim.dim_sys_dict_data_view": "提供支付订单类型的字典映射",
+      "dwd.dwd_trade_third_pay_order_view": "提供第三方支付订单及风控明细",
+      "dwd.dwd_trade_bs_order_view": "提供关联的业务订单状态信息",
+      "dwd.dwd_trade_subscription_user_view": "提供关联的用户订阅状态信息"
+    }
+  }
+}

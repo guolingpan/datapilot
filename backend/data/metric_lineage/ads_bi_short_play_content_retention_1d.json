@@ -1,0 +1,229 @@
+{
+  "file": "ads/ads_bi_short_play_content_retention_1d.sql",
+  "target_table": "ads.ads_bi_short_play_content_retention_1d",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "dim.dim_short_play_id_info",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "(subquery:t2)",
+        "alias": "t2",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t2.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT w1.short_play_code, w1.episode, BITMAP_AGG(w1.user_id) AS eff_watch_unt FROM dwm.dwm_watch_user_play_time_real_1d AS w1 LEFT JOIN dim.dim_short_play_id_info AS w2 ON w1.short_play_code = w2.short_play_code WHERE dt = '${date_var}' AND w1.eff_watch_cnt > 0 AND (VERSION_COMPARE(app_version, '1.2.5') >= 0 OR VERSION_COMPARE(app_version, '1.2.5') < 0 AND w2.total_episodes >= w1.episode) GROUP BY 1, 2"
+      },
+      {
+        "table": "(subquery:t3)",
+        "alias": "t3",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t3.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT w1.short_play_code, BITMAP_AGG(CASE WHEN dt = '${date_var}' THEN w1.user_id ELSE NULL END) AS watch_unt, BITMAP_AGG(CASE WHEN dt = '${date_var}' AND w1.episode = w1.lock_begin + 1 THEN w1.user_id ELSE NULL END) AS unlock_unt, BITMAP_AGG(CASE WHEN w1.episode = w2.total_episodes THEN w1.user_id ELSE NULL END) AS finish_play_unt, BITMAP_AGG(CASE WHEN episode = 1 AND eff_watch_cnt > 0 THEN w1.user_id ELSE NULL END) AS eff_watch_unt1_l15 FROM dwm.dwm_watch_user_play_time_real_1d AS w1 LEFT JOI"
+      },
+      {
+        "table": "(subquery:t4)",
+        "alias": "t4",
+        "join_type": "LEFT",
+        "on_condition": "t1.short_play_code = t4.short_play_code",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT short_play_code, SUM(cost_amt) AS cost_amt FROM dwm.dwm_ad_advert_place_cost_1d WHERE dt = '${date_var}' GROUP BY 1"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "short_play_code"
+      ],
+      "t4": [
+        "cost_amt",
+        "short_play_code"
+      ],
+      "t2": [
+        "short_play_code",
+        "eff_watch_unt"
+      ],
+      "t3": [
+        "short_play_code",
+        "watch_unt",
+        "unlock_unt"
+      ],
+      "w1": [
+        "short_play_code",
+        "episode",
+        "user_id",
+        "eff_watch_cnt",
+        "lock_begin"
+      ],
+      "w2": [
+        "short_play_code",
+        "total_episodes"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "t1.short_play_code",
+        "expression": "t1.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "cost_amt",
+        "expression": "MAX(t4.cost_amt) AS cost_amt /* 消耗 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "watch_unt",
+        "expression": "COUNT(DISTINCT t3.watch_unt) AS watch_unt /* 播放用户数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "unlock_unt",
+        "expression": "COUNT(DISTINCT t3.unlock_unt) AS unlock_unt /* 解锁用户数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt",
+        "expression": "COUNT(DISTINCT t2.eff_watch_unt) AS eff_watch_unt /* 有效播放用户数 */",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt1",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 1 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt1",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt2",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 2 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt2",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt10",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 10 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt10",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt20",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 20 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt20",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt30",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 30 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt30",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt40",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 40 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt40",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt50",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 50 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt50",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt60",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 60 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt60",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt70",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 70 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt70",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt80",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 80 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt80",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt90",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 90 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt90",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt100",
+        "expression": "COUNT(DISTINCT CASE WHEN episode = 100 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt100",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt101",
+        "expression": "COUNT(DISTINCT CASE WHEN episode >= 101 THEN t2.eff_watch_unt ELSE NULL END) AS eff_watch_unt101",
+        "is_aggregate": true
+      },
+      {
+        "name": "eff_watch_unt1_l15",
+        "expression": "COUNT(DISTINCT eff_watch_unt1_l15) AS eff_watch_unt1_l15",
+        "is_aggregate": true
+      },
+      {
+        "name": "finish_play_unt",
+        "expression": "COUNT(DISTINCT finish_play_unt) AS finish_play_unt",
+        "is_aggregate": true
+      },
+      {
+        "name": "etl_time",
+        "expression": "NOW() AS etl_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "37": "消耗",
+    "38": "播放用户数",
+    "39": "解锁用户数",
+    "40": "有效播放用户数"
+  },
+  "business_enrichment": {
+    "summary": "统计短剧各集有效播放人数及消耗，用于分析短剧内容留存。",
+    "use_case": "内容运营和投放人员使用，用于评估短剧质量、各集流失率，从而优化剧集剪辑与投放策略。",
+    "metric_meanings": {
+      "cost_amt": "短剧相关的广告投放消耗总金额",
+      "watch_unt": "发生过播放行为的去重用户数",
+      "unlock_unt": "发生过剧集解锁行为的去重用户数",
+      "eff_watch_unt": "产生有效播放行为的去重用户数",
+      "eff_watch_unt1": "第1集产生有效播放的去重用户数",
+      "eff_watch_unt2": "第2集产生有效播放的去重用户数",
+      "eff_watch_unt10": "第10集产生有效播放的去重用户数",
+      "eff_watch_unt20": "第20集产生有效播放的去重用户数",
+      "eff_watch_unt30": "第30集产生有效播放的去重用户数",
+      "eff_watch_unt40": "第40集产生有效播放的去重用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwm.dwm_watch_user_play_time_real_1d",
+        "condition": "w1.eff_watch_cnt > 0 AND (VERSION_COMPARE(app_version, '1.2.5') >= 0 OR VERSION_COMPARE(app_version, '1.2.5') < 0 AND w2.total_episodes >= w1.episode)",
+        "meaning": "筛选有效播放，并兼容新老版本集数逻辑"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_short_play_id_info": "提供短剧基础维度信息",
+      "dwm.dwm_watch_user_play_time_real_1d": "提供用户播放、解锁及有效播放明细",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供短剧广告投放消耗数据"
+    }
+  }
+}

@@ -1,0 +1,873 @@
+{
+  "file": "ads/ads_bi_short_play_content_td.sql",
+  "target_table": "ads.ads_bi_short_play_content_td",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "short_play_info",
+      "sources": [
+        {
+          "table": "dwm.dwm_watch_user_reel_play_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "episode",
+            "user_id",
+            "dt"
+          ]
+        },
+        {
+          "table": "dwm.dwm_ad_advert_place_cost_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "app_language",
+            "short_play_code",
+            "cost_amt",
+            "cost_net_amt",
+            "dt"
+          ]
+        },
+        {
+          "table": "dim.dim_short_play_id_info",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "short_play_id",
+            "short_play_code",
+            "short_play_name",
+            "short_play_name_alias",
+            "origin_release_time",
+            "total_episodes",
+            "short_play_type",
+            "language_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT '${date_var}' AS dt, COALESCE(t1.app_language, t2.app_language) AS app_language, COALESCE(t3.short_play_id, 0) AS short_play_id, COALESCE(t1.short_play_code, t2.short_play_code, t3.short_play_code, 0) AS short_play_code, t3.short_play_name, t3.short_play_name_alias, t3.short_play_type, t3.language_name, t3.total_episodes AS total_episode, t3.origin_release_time AS release_time, MAX(t2.cost_amt) AS cost_amt, MAX(t2.cost_net_amt) AS cost_net_amt, BITMAP_UNION(CASE WHEN t1.episode = 1 AND t1.episode <= t3.total_episodes THEN t1.user_cnt ELSE NULL END) AS episode1_user_cnt, BITMAP_UNION(CASE WHEN t1.episode = 2 AND t1.episode <= t3.total_episodes THEN t1.user_cnt ELSE NULL END) AS episode2_user_cnt, BITMAP_UNION(CASE WHEN t1.episode = 3 AND t1.episode <= t3.total_episodes THEN t1.user_c"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT * FROM short_play_info UNION ALL SELECT * FROM ads.ads_bi_short_play_content_td WHERE dt = DATE(DATE_SUB('${date_var}', 1))"
+      }
+    ],
+    "fields_used": {
+      "t3": [
+        "short_play_name",
+        "short_play_name_alias",
+        "short_play_type",
+        "language_name",
+        "total_episodes",
+        "origin_release_time",
+        "short_play_id",
+        "short_play_code"
+      ],
+      "t1": [
+        "app_language",
+        "short_play_code",
+        "user_cnt",
+        "episode"
+      ],
+      "t2": [
+        "app_language",
+        "short_play_code",
+        "cost_amt",
+        "cost_net_amt"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "COALESCE(app_language, '') AS app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_id",
+        "expression": "short_play_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "short_play_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name_alias",
+        "expression": "short_play_name_alias",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_type",
+        "expression": "short_play_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "language_name",
+        "expression": "language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "total_episode",
+        "expression": "MAX(total_episode) AS total_episode",
+        "is_aggregate": true
+      },
+      {
+        "name": "release_time",
+        "expression": "MIN(release_time) AS release_time",
+        "is_aggregate": true
+      },
+      {
+        "name": "cost_amt",
+        "expression": "SUM(cost_amt) AS cost_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "cost_net_amt",
+        "expression": "SUM(cost_net_amt) AS cost_net_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode1_user_cnt",
+        "expression": "BITMAP_UNION(episode1_user_cnt) AS episode1_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode2_user_cnt",
+        "expression": "BITMAP_UNION(episode2_user_cnt) AS episode2_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode3_user_cnt",
+        "expression": "BITMAP_UNION(episode3_user_cnt) AS episode3_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode4_user_cnt",
+        "expression": "BITMAP_UNION(episode4_user_cnt) AS episode4_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode5_user_cnt",
+        "expression": "BITMAP_UNION(episode5_user_cnt) AS episode5_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode6_user_cnt",
+        "expression": "BITMAP_UNION(episode6_user_cnt) AS episode6_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode7_user_cnt",
+        "expression": "BITMAP_UNION(episode7_user_cnt) AS episode7_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode8_user_cnt",
+        "expression": "BITMAP_UNION(episode8_user_cnt) AS episode8_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode9_user_cnt",
+        "expression": "BITMAP_UNION(episode9_user_cnt) AS episode9_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode10_user_cnt",
+        "expression": "BITMAP_UNION(episode10_user_cnt) AS episode10_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode11_user_cnt",
+        "expression": "BITMAP_UNION(episode11_user_cnt) AS episode11_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode12_user_cnt",
+        "expression": "BITMAP_UNION(episode12_user_cnt) AS episode12_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode13_user_cnt",
+        "expression": "BITMAP_UNION(episode13_user_cnt) AS episode13_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode14_user_cnt",
+        "expression": "BITMAP_UNION(episode14_user_cnt) AS episode14_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode15_user_cnt",
+        "expression": "BITMAP_UNION(episode15_user_cnt) AS episode15_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode16_user_cnt",
+        "expression": "BITMAP_UNION(episode16_user_cnt) AS episode16_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode17_user_cnt",
+        "expression": "BITMAP_UNION(episode17_user_cnt) AS episode17_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode18_user_cnt",
+        "expression": "BITMAP_UNION(episode18_user_cnt) AS episode18_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode19_user_cnt",
+        "expression": "BITMAP_UNION(episode19_user_cnt) AS episode19_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode20_user_cnt",
+        "expression": "BITMAP_UNION(episode20_user_cnt) AS episode20_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode21_user_cnt",
+        "expression": "BITMAP_UNION(episode21_user_cnt) AS episode21_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode22_user_cnt",
+        "expression": "BITMAP_UNION(episode22_user_cnt) AS episode22_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode23_user_cnt",
+        "expression": "BITMAP_UNION(episode23_user_cnt) AS episode23_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode24_user_cnt",
+        "expression": "BITMAP_UNION(episode24_user_cnt) AS episode24_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode25_user_cnt",
+        "expression": "BITMAP_UNION(episode25_user_cnt) AS episode25_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode26_user_cnt",
+        "expression": "BITMAP_UNION(episode26_user_cnt) AS episode26_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode27_user_cnt",
+        "expression": "BITMAP_UNION(episode27_user_cnt) AS episode27_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode28_user_cnt",
+        "expression": "BITMAP_UNION(episode28_user_cnt) AS episode28_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode29_user_cnt",
+        "expression": "BITMAP_UNION(episode29_user_cnt) AS episode29_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode30_user_cnt",
+        "expression": "BITMAP_UNION(episode30_user_cnt) AS episode30_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode31_user_cnt",
+        "expression": "BITMAP_UNION(episode31_user_cnt) AS episode31_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode32_user_cnt",
+        "expression": "BITMAP_UNION(episode32_user_cnt) AS episode32_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode33_user_cnt",
+        "expression": "BITMAP_UNION(episode33_user_cnt) AS episode33_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode34_user_cnt",
+        "expression": "BITMAP_UNION(episode34_user_cnt) AS episode34_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode35_user_cnt",
+        "expression": "BITMAP_UNION(episode35_user_cnt) AS episode35_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode36_user_cnt",
+        "expression": "BITMAP_UNION(episode36_user_cnt) AS episode36_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode37_user_cnt",
+        "expression": "BITMAP_UNION(episode37_user_cnt) AS episode37_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode38_user_cnt",
+        "expression": "BITMAP_UNION(episode38_user_cnt) AS episode38_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode39_user_cnt",
+        "expression": "BITMAP_UNION(episode39_user_cnt) AS episode39_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode40_user_cnt",
+        "expression": "BITMAP_UNION(episode40_user_cnt) AS episode40_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode41_user_cnt",
+        "expression": "BITMAP_UNION(episode41_user_cnt) AS episode41_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode42_user_cnt",
+        "expression": "BITMAP_UNION(episode42_user_cnt) AS episode42_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode43_user_cnt",
+        "expression": "BITMAP_UNION(episode43_user_cnt) AS episode43_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode44_user_cnt",
+        "expression": "BITMAP_UNION(episode44_user_cnt) AS episode44_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode45_user_cnt",
+        "expression": "BITMAP_UNION(episode45_user_cnt) AS episode45_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode46_user_cnt",
+        "expression": "BITMAP_UNION(episode46_user_cnt) AS episode46_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode47_user_cnt",
+        "expression": "BITMAP_UNION(episode47_user_cnt) AS episode47_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode48_user_cnt",
+        "expression": "BITMAP_UNION(episode48_user_cnt) AS episode48_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode49_user_cnt",
+        "expression": "BITMAP_UNION(episode49_user_cnt) AS episode49_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode50_user_cnt",
+        "expression": "BITMAP_UNION(episode50_user_cnt) AS episode50_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode51_user_cnt",
+        "expression": "BITMAP_UNION(episode51_user_cnt) AS episode51_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode52_user_cnt",
+        "expression": "BITMAP_UNION(episode52_user_cnt) AS episode52_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode53_user_cnt",
+        "expression": "BITMAP_UNION(episode53_user_cnt) AS episode53_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode54_user_cnt",
+        "expression": "BITMAP_UNION(episode54_user_cnt) AS episode54_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode55_user_cnt",
+        "expression": "BITMAP_UNION(episode55_user_cnt) AS episode55_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode56_user_cnt",
+        "expression": "BITMAP_UNION(episode56_user_cnt) AS episode56_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode57_user_cnt",
+        "expression": "BITMAP_UNION(episode57_user_cnt) AS episode57_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode58_user_cnt",
+        "expression": "BITMAP_UNION(episode58_user_cnt) AS episode58_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode59_user_cnt",
+        "expression": "BITMAP_UNION(episode59_user_cnt) AS episode59_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode60_user_cnt",
+        "expression": "BITMAP_UNION(episode60_user_cnt) AS episode60_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode61_user_cnt",
+        "expression": "BITMAP_UNION(episode61_user_cnt) AS episode61_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode62_user_cnt",
+        "expression": "BITMAP_UNION(episode62_user_cnt) AS episode62_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode63_user_cnt",
+        "expression": "BITMAP_UNION(episode63_user_cnt) AS episode63_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode64_user_cnt",
+        "expression": "BITMAP_UNION(episode64_user_cnt) AS episode64_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode65_user_cnt",
+        "expression": "BITMAP_UNION(episode65_user_cnt) AS episode65_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode66_user_cnt",
+        "expression": "BITMAP_UNION(episode66_user_cnt) AS episode66_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode67_user_cnt",
+        "expression": "BITMAP_UNION(episode67_user_cnt) AS episode67_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode68_user_cnt",
+        "expression": "BITMAP_UNION(episode68_user_cnt) AS episode68_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode69_user_cnt",
+        "expression": "BITMAP_UNION(episode69_user_cnt) AS episode69_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode70_user_cnt",
+        "expression": "BITMAP_UNION(episode70_user_cnt) AS episode70_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode71_user_cnt",
+        "expression": "BITMAP_UNION(episode71_user_cnt) AS episode71_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode72_user_cnt",
+        "expression": "BITMAP_UNION(episode72_user_cnt) AS episode72_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode73_user_cnt",
+        "expression": "BITMAP_UNION(episode73_user_cnt) AS episode73_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode74_user_cnt",
+        "expression": "BITMAP_UNION(episode74_user_cnt) AS episode74_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode75_user_cnt",
+        "expression": "BITMAP_UNION(episode75_user_cnt) AS episode75_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode76_user_cnt",
+        "expression": "BITMAP_UNION(episode76_user_cnt) AS episode76_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode77_user_cnt",
+        "expression": "BITMAP_UNION(episode77_user_cnt) AS episode77_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode78_user_cnt",
+        "expression": "BITMAP_UNION(episode78_user_cnt) AS episode78_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode79_user_cnt",
+        "expression": "BITMAP_UNION(episode79_user_cnt) AS episode79_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode80_user_cnt",
+        "expression": "BITMAP_UNION(episode80_user_cnt) AS episode80_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode81_user_cnt",
+        "expression": "BITMAP_UNION(episode81_user_cnt) AS episode81_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode82_user_cnt",
+        "expression": "BITMAP_UNION(episode82_user_cnt) AS episode82_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode83_user_cnt",
+        "expression": "BITMAP_UNION(episode83_user_cnt) AS episode83_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode84_user_cnt",
+        "expression": "BITMAP_UNION(episode84_user_cnt) AS episode84_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode85_user_cnt",
+        "expression": "BITMAP_UNION(episode85_user_cnt) AS episode85_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode86_user_cnt",
+        "expression": "BITMAP_UNION(episode86_user_cnt) AS episode86_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode87_user_cnt",
+        "expression": "BITMAP_UNION(episode87_user_cnt) AS episode87_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode88_user_cnt",
+        "expression": "BITMAP_UNION(episode88_user_cnt) AS episode88_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode89_user_cnt",
+        "expression": "BITMAP_UNION(episode89_user_cnt) AS episode89_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode90_user_cnt",
+        "expression": "BITMAP_UNION(episode90_user_cnt) AS episode90_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode91_user_cnt",
+        "expression": "BITMAP_UNION(episode91_user_cnt) AS episode91_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode92_user_cnt",
+        "expression": "BITMAP_UNION(episode92_user_cnt) AS episode92_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode93_user_cnt",
+        "expression": "BITMAP_UNION(episode93_user_cnt) AS episode93_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode94_user_cnt",
+        "expression": "BITMAP_UNION(episode94_user_cnt) AS episode94_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode95_user_cnt",
+        "expression": "BITMAP_UNION(episode95_user_cnt) AS episode95_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode96_user_cnt",
+        "expression": "BITMAP_UNION(episode96_user_cnt) AS episode96_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode97_user_cnt",
+        "expression": "BITMAP_UNION(episode97_user_cnt) AS episode97_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode98_user_cnt",
+        "expression": "BITMAP_UNION(episode98_user_cnt) AS episode98_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode99_user_cnt",
+        "expression": "BITMAP_UNION(episode99_user_cnt) AS episode99_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode100_user_cnt",
+        "expression": "BITMAP_UNION(episode100_user_cnt) AS episode100_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode101_user_cnt",
+        "expression": "BITMAP_UNION(episode101_user_cnt) AS episode101_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode102_user_cnt",
+        "expression": "BITMAP_UNION(episode102_user_cnt) AS episode102_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode103_user_cnt",
+        "expression": "BITMAP_UNION(episode103_user_cnt) AS episode103_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode104_user_cnt",
+        "expression": "BITMAP_UNION(episode104_user_cnt) AS episode104_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode105_user_cnt",
+        "expression": "BITMAP_UNION(episode105_user_cnt) AS episode105_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode106_user_cnt",
+        "expression": "BITMAP_UNION(episode106_user_cnt) AS episode106_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode107_user_cnt",
+        "expression": "BITMAP_UNION(episode107_user_cnt) AS episode107_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode108_user_cnt",
+        "expression": "BITMAP_UNION(episode108_user_cnt) AS episode108_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode109_user_cnt",
+        "expression": "BITMAP_UNION(episode109_user_cnt) AS episode109_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode110_user_cnt",
+        "expression": "BITMAP_UNION(episode110_user_cnt) AS episode110_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode111_user_cnt",
+        "expression": "BITMAP_UNION(episode111_user_cnt) AS episode111_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode112_user_cnt",
+        "expression": "BITMAP_UNION(episode112_user_cnt) AS episode112_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode113_user_cnt",
+        "expression": "BITMAP_UNION(episode113_user_cnt) AS episode113_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode114_user_cnt",
+        "expression": "BITMAP_UNION(episode114_user_cnt) AS episode114_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode115_user_cnt",
+        "expression": "BITMAP_UNION(episode115_user_cnt) AS episode115_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode116_user_cnt",
+        "expression": "BITMAP_UNION(episode116_user_cnt) AS episode116_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode117_user_cnt",
+        "expression": "BITMAP_UNION(episode117_user_cnt) AS episode117_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode118_user_cnt",
+        "expression": "BITMAP_UNION(episode118_user_cnt) AS episode118_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode119_user_cnt",
+        "expression": "BITMAP_UNION(episode119_user_cnt) AS episode119_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode120_user_cnt",
+        "expression": "BITMAP_UNION(episode120_user_cnt) AS episode120_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode121_user_cnt",
+        "expression": "BITMAP_UNION(episode121_user_cnt) AS episode121_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode122_user_cnt",
+        "expression": "BITMAP_UNION(episode122_user_cnt) AS episode122_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode123_user_cnt",
+        "expression": "BITMAP_UNION(episode123_user_cnt) AS episode123_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode124_user_cnt",
+        "expression": "BITMAP_UNION(episode124_user_cnt) AS episode124_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode125_user_cnt",
+        "expression": "BITMAP_UNION(episode125_user_cnt) AS episode125_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode126_user_cnt",
+        "expression": "BITMAP_UNION(episode126_user_cnt) AS episode126_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode127_user_cnt",
+        "expression": "BITMAP_UNION(episode127_user_cnt) AS episode127_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode128_user_cnt",
+        "expression": "BITMAP_UNION(episode128_user_cnt) AS episode128_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode129_user_cnt",
+        "expression": "BITMAP_UNION(episode129_user_cnt) AS episode129_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode130_user_cnt",
+        "expression": "BITMAP_UNION(episode130_user_cnt) AS episode130_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode131_user_cnt",
+        "expression": "BITMAP_UNION(episode131_user_cnt) AS episode131_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode132_user_cnt",
+        "expression": "BITMAP_UNION(episode132_user_cnt) AS episode132_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode133_user_cnt",
+        "expression": "BITMAP_UNION(episode133_user_cnt) AS episode133_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode134_user_cnt",
+        "expression": "BITMAP_UNION(episode134_user_cnt) AS episode134_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "episode135_user_cnt",
+        "expression": "BITMAP_UNION(episode135_user_cnt) AS episode135_user_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwm.dwm_watch_user_reel_play_1d",
+    "dwm.dwm_ad_advert_place_cost_1d",
+    "dim.dim_short_play_id_info"
+  ],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计短剧累计观看用户数、投放消耗及基础信息，面向短剧运营与投放分析。",
+    "use_case": "短剧运营与投放优化师使用，用于评估短剧前6集观看留存及投放成本，辅助制定买量策略与内容优化决策。",
+    "metric_meanings": {
+      "total_episode": "短剧更新或发行的最大总集数",
+      "release_time": "短剧的最早首发上线时间",
+      "cost_amt": "短剧累计广告投放总消耗金额",
+      "cost_net_amt": "短剧累计广告投放净消耗金额",
+      "episode1_user_cnt": "第1集累计去重观看用户数",
+      "episode2_user_cnt": "第2集累计去重观看用户数",
+      "episode3_user_cnt": "第3集累计去重观看用户数",
+      "episode4_user_cnt": "第4集累计去重观看用户数",
+      "episode5_user_cnt": "第5集累计去重观看用户数",
+      "episode6_user_cnt": "第6集累计去重观看用户数"
+    },
+    "filter_meanings": [],
+    "source_roles": {
+      "dwm.dwm_watch_user_reel_play_1d": "提供用户每日观看短剧各集的明细数据",
+      "dwm.dwm_ad_advert_place_cost_1d": "提供短剧每日广告投放消耗金额数据",
+      "dim.dim_short_play_id_info": "提供短剧名称、类型、语言等基础属性",
+      "ads.ads_bi_short_play_content_td": "提供历史截至T-1的累计指标用于滚动计算"
+    }
+  }
+}

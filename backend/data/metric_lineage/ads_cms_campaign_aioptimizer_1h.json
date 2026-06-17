@@ -1,0 +1,457 @@
+{
+  "file": "ads/ads_cms_campaign_aioptimizer_1h.sql",
+  "target_table": "ads.ads_cms_campaign_aioptimizer_1h",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "cost",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_mg_material_daily_report_view",
+          "alias": "w1",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE start_time_day = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "create_time",
+            "campaign_id",
+            "ad_id",
+            "spend",
+            "clicks",
+            "impressions",
+            "start_time_day"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT HOUR(create_time) AS \"hour\", COALESCE(campaign_id, '') AS campaign_id, COALESCE(ad_id, '') AS ad_id, '' AS country_code, 0 AS platform, SUM(spend) AS spend, SUM(clicks) AS clicks, SUM(impressions) AS impressions FROM dwd.dwd_ad_mg_material_daily_report_view AS w1 WHERE start_time_day = '${date_var}' GROUP BY 1, 2, 3"
+    },
+    {
+      "cte_name": "user_info1",
+      "sources": [
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND is_valid_report_v3 = 1",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "campaign_id",
+            "ad_id",
+            "create_time",
+            "dt",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "create_time",
+            "dt"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT \"hour\", user_id, MAX(campaign_id) AS campaign_id, MAX(ad_id) AS ad_id FROM (SELECT HOUR(create_time) AS \"hour\", user_id, campaign_id, ad_id FROM dwd.dwd_ad_bs_ad_match_view WHERE dt = '${date_var}' AND is_valid_report_v3 = 1 UNION ALL SELECT HOUR(create_time) AS \"hour\", user_id, NULL, NULL FROM dim.dim_user_account_view WHERE dt = '${date_var}') AS t GROUP BY 1, 2"
+    },
+    {
+      "cte_name": "user_info2",
+      "sources": [
+        {
+          "table": "user_info1",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "hour",
+            "campaign_id",
+            "ad_id",
+            "user_id"
+          ]
+        },
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "country_code",
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.\"hour\", COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(a.ad_id, '') AS ad_id, COALESCE(b.country_code, '') AS country_code, b.platform, COUNT(DISTINCT a.user_id) AS new_user_count FROM user_info1 AS a LEFT JOIN dim.dim_user_account_view AS b ON a.user_id = b.user_id GROUP BY 1, 2, 3, 4, 5"
+    },
+    {
+      "cte_name": "all_income1",
+      "sources": [
+        {
+          "table": "dim.dim_admob_amt_fix_rate_info",
+          "alias": "t2",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "ecpm",
+            "ad_unit",
+            "id",
+            "user_id",
+            "campaign_id",
+            "ad_id",
+            "create_time",
+            "create_time2",
+            "rate",
+            "dt",
+            "event_extra",
+            "country_code",
+            "app_version",
+            "event_name",
+            "is_valid_report_v3"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_bs_order_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "user_id",
+            "create_time",
+            "campaign_id",
+            "country_code",
+            "dollar",
+            "ad_match_id",
+            "dt",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_ad_bs_ad_match_view",
+          "alias": "b",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND order_status IN (2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "ad_id",
+            "id",
+            "order_status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE a.dt = '${date_var}' AND status IN (1, 2, 5)",
+          "on_condition": "",
+          "fields_used": [
+            "platform",
+            "user_id",
+            "create_time",
+            "campaign_id",
+            "country_code",
+            "real_dollar",
+            "ad_match_id",
+            "dt",
+            "status"
+          ]
+        },
+        {
+          "table": "dwd.dwd_flow_app_event_all_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt = '${date_var}' AND event_name = 'ad_revenue'",
+          "on_condition": "",
+          "fields_used": [
+            "event_extra",
+            "app_version",
+            "dt",
+            "event_name"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT HOUR(a.create_time) AS \"hour\", COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(b.ad_id, '') AS ad_id, COALESCE(a.country_code, '') AS country_code, a.platform, a.user_id, SUM(a.dollar) AS pay_amt FROM dwd.dwd_trade_bs_order_view AS a LEFT JOIN dwd.dwd_ad_bs_ad_match_view AS b ON a.ad_match_id = b.id WHERE a.dt = '${date_var}' AND order_status IN (2, 5) GROUP BY 1, 2, 3, 4, 5, 6 UNION ALL SELECT HOUR(a.create_time) AS \"hour\", COALESCE(a.campaign_id, '') AS campaign_id, COALESCE(b.ad_id, '') AS ad_id, COALESCE(a.country_code, '') AS country_code, a.platform, a.user_id, SUM(a.real_dollar) AS pay_amt FROM dwd.dwd_trade_subscription_user_view AS a LEFT JOIN dwd.dwd_ad_bs_ad_match_view AS b ON a.ad_match_id = b.id WHERE a.dt = '${date_var}' AND status IN (1, 2, 5) GROUP BY 1, 2, 3, 4"
+    },
+    {
+      "cte_name": "all_income2",
+      "sources": [
+        {
+          "table": "all_income1",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "hour",
+            "campaign_id",
+            "ad_id",
+            "country_code",
+            "platform",
+            "pay_amt",
+            "user_id"
+          ]
+        },
+        {
+          "table": "user_info1",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.\"hour\", a.campaign_id, a.ad_id, a.country_code, a.platform, SUM(a.pay_amt) AS pay_amt FROM all_income1 AS a JOIN (SELECT DISTINCT user_id FROM user_info1) AS b ON a.user_id = b.user_id GROUP BY 1, 2, 3, 4, 5"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:a)",
+        "alias": "a",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT COALESCE(a.\"hour\", b.\"hour\", c.\"hour\") AS \"hour\", COALESCE(a.campaign_id, b.campaign_id, c.campaign_id) AS campaign_id, COALESCE(a.ad_id, b.ad_id, c.ad_id) AS ad_id, COALESCE(a.country_code, b.country_code, c.country_code) AS country_code, COALESCE(a.platform, b.platform, c.platform) AS platform, MAX(a.spend) AS spend, MAX(a.clicks) AS clicks, MAX(a.impressions) AS impressions, MAX(b.new_user_count) AS new_user_count, MAX(c.pay_amt) AS pay_amt FROM cost AS a FULL JOIN user_info2 AS b ON a"
+      },
+      {
+        "table": "dim.dim_mg_video_ad_view",
+        "alias": "ad",
+        "join_type": "LEFT",
+        "on_condition": "a.campaign_id = ad.campaign_id AND a.ad_id = ad.ad_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_mg_campaign_info_view",
+        "alias": "cam",
+        "join_type": "LEFT",
+        "on_condition": "a.campaign_id = cam.campaign_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      },
+      {
+        "table": "dim.dim_short_play_info_view",
+        "alias": "s",
+        "join_type": "LEFT",
+        "on_condition": "cam.short_play_id = s.short_play_id",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": ""
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "*",
+        "campaign_id",
+        "hour",
+        "ad_id",
+        "country_code",
+        "platform",
+        "spend",
+        "clicks",
+        "impressions",
+        "user_id",
+        "pay_amt",
+        "create_time",
+        "dollar",
+        "ad_match_id",
+        "real_dollar",
+        "dt"
+      ],
+      "ad": [
+        "ad_group_id",
+        "ad_group_name",
+        "ad_name",
+        "campaign_id",
+        "ad_id"
+      ],
+      "cam": [
+        "account_id",
+        "short_play_code",
+        "campaign_id",
+        "short_play_id"
+      ],
+      "s": [
+        "language_code",
+        "language_name",
+        "short_play_id"
+      ],
+      "b": [
+        "platform",
+        "hour",
+        "campaign_id",
+        "ad_id",
+        "country_code",
+        "new_user_count",
+        "user_id",
+        "id"
+      ],
+      "adm": [
+        "campaign_id",
+        "ad_id",
+        "create_time2",
+        "user_id",
+        "create_time"
+      ],
+      "t1": [
+        "country_code",
+        "platform",
+        "user_id",
+        "server_time",
+        "ad_unit_id",
+        "dt"
+      ],
+      "c": [
+        "hour",
+        "campaign_id",
+        "ad_id",
+        "country_code",
+        "platform",
+        "pay_amt"
+      ],
+      "t2": [
+        "ad_unit",
+        "rate",
+        "dt",
+        "country_code"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "'${date_var}' AS dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_key",
+        "expression": "MD5(CONCAT_WS('-', a.hour, a.campaign_id, a.ad_id, a.country_code, a.platform)) AS md5_key",
+        "is_aggregate": false
+      },
+      {
+        "name": "a.*",
+        "expression": "a.*",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_group_id",
+        "expression": "ad.ad_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_group_name",
+        "expression": "ad.ad_group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "ad.ad_name",
+        "expression": "ad.ad_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "cam.account_id",
+        "expression": "cam.account_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "cam.short_play_code",
+        "expression": "cam.short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.language_code",
+        "expression": "s.language_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "s.language_name",
+        "expression": "s.language_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_time",
+        "expression": "NOW() AS etl_time",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dwd.dwd_ad_mg_material_daily_report_view",
+    "dwd.dwd_ad_bs_ad_match_view",
+    "dim.dim_user_account_view",
+    "user_info1",
+    "dim.dim_admob_amt_fix_rate_info",
+    "dwd.dwd_trade_bs_order_view",
+    "dwd.dwd_trade_subscription_user_view",
+    "dwd.dwd_flow_app_event_all_view",
+    "all_income1",
+    "dim.dim_mg_video_ad_view",
+    "dim.dim_mg_campaign_info_view",
+    "dim.dim_short_play_info_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "92": "具体匹配"
+  },
+  "business_enrichment": {
+    "summary": "统计广告计划小时级消耗与收入，用于AI自动优化投放策略。",
+    "use_case": "投放优化师和AI出价算法使用。用于实时监控小时级广告投放ROI和成本，及时调整出价与预算策略。",
+    "metric_meanings": {
+      "spend": "广告投放消耗金额（按小时汇总）",
+      "clicks": "广告点击次数",
+      "impressions": "广告曝光次数",
+      "dollar": "用户充值或订阅带来的实际收入金额"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_ad_bs_ad_match_view",
+        "condition": "is_valid_report_v3 = 1",
+        "meaning": "仅统计V3版本的有效归因数据"
+      },
+      {
+        "table": "dwd.dwd_trade_bs_order_view",
+        "condition": "order_status IN (2, 5)",
+        "meaning": "仅统计已支付或已完成的有效订单"
+      },
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "status IN (1, 2, 5)",
+        "meaning": "仅统计生效中或已完成的有效订阅"
+      },
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "event_name = 'ad_revenue'",
+        "meaning": "仅筛选广告变现收入事件"
+      }
+    ],
+    "source_roles": {
+      "dwd.dwd_ad_mg_material_daily_report_view": "提供广告计划的曝光、点击和消耗数据",
+      "dwd.dwd_ad_bs_ad_match_view": "提供用户与广告计划的归因匹配关系",
+      "dim.dim_user_account_view": "提供用户的国家、平台等基础属性",
+      "dwd.dwd_trade_bs_order_view": "提供用户的内购充值订单收入数据",
+      "dwd.dwd_trade_subscription_user_view": "提供用户的订阅收入数据",
+      "dwd.dwd_flow_app_event_all_view": "提供应用内广告变现事件数据",
+      "dim.dim_admob_amt_fix_rate_info": "提供广告变现的汇率或固定收益配置",
+      "dim.dim_mg_campaign_info_view": "提供广告计划的基础维度信息",
+      "dim.dim_short_play_info_view": "提供关联的短剧维度信息"
+    }
+  }
+}

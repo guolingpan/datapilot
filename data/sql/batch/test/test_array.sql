@@ -1,0 +1,1 @@
+insert overwrite table test.test_array partition(dt='${date_var}') select 1,array('a','b','c');

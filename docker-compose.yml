@@ -1,0 +1,78 @@
+services:
+
+  # ── MySQL ────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Backend (FastAPI) ────────────────────────────────────
+  backend:
+    image: ${DOCKER_REGISTRY}/${IMAGE_BACKEND}:${IMAGE_TAG:-latest}
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # MySQL（指向容器内部 db 服务）
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      # LLM
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_EXPERT_MODEL: ${LLM_EXPERT_MODEL}
+      LLM_INTENT_MODEL: ${LLM_INTENT_MODEL}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
+      # StarRocks（外部服务，用宿主机可访问的地址）
+      STARROCKS_HOST: ${SR_HOST}
+      STARROCKS_PORT: ${SR_PORT:-9030}
+      STARROCKS_USER: ${SR_USER}
+      STARROCKS_PASSWORD: ${SR_PASSWORD}
+      STARROCKS_DATABASE: ${SR_DATABASE}
+      # JWT
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      # 向量数据库（本地模式）
+      QDRANT_MODE: local
+      QDRANT_LOCAL_PATH: /data/qdrant
+      # SQL 血缘目录（已打入镜像）
+      BIGDATA_REALTIME_DIR: /data/sql/realtime
+      BIGDATA_BATCH_DIR: /data/sql/batch
+      # 关闭不需要的功能
+      OPENLINEAGE_ENABLED: "false"
+      DEBUG: "false"
+      APP_WORKERS: "2"
+    volumes:
+      - qdrant_data:/data/qdrant
+      - chroma_data:/data/chroma
+    expose:
+      - "8000"
+
+  # ── Frontend (Vue + Nginx) ───────────────────────────────
+  frontend:
+    image: ${DOCKER_REGISTRY}/${IMAGE_FRONTEND}:${IMAGE_TAG:-latest}
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+  qdrant_data:
+  chroma_data:

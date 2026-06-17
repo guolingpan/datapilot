@@ -1,0 +1,169 @@
+{
+  "file": "ads/ads_bi_short_play_member_td.sql",
+  "target_table": "ads.ads_bi_short_play_member_td",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT *, ROW_NUMBER() OVER (PARTITION BY short_play_code ORDER BY dt DESC) AS rnk FROM ads.ads_bi_short_play_member_1d WHERE dt <= '${date_var}'"
+      }
+    ],
+    "fields_used": {},
+    "group_by": [
+      "1",
+      "2"
+    ],
+    "output_metrics": [
+      {
+        "name": "'${date_var}'",
+        "expression": "'${date_var}'",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_name",
+        "expression": "MAX(CASE WHEN rnk = 1 THEN short_play_name ELSE NULL END) AS short_play_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "short_play_name_alias",
+        "expression": "MAX(CASE WHEN rnk = 1 THEN short_play_name_alias ELSE NULL END) AS short_play_name_alias",
+        "is_aggregate": true
+      },
+      {
+        "name": "short_play_type",
+        "expression": "MAX(CASE WHEN rnk = 1 THEN short_play_type ELSE NULL END) AS short_play_type",
+        "is_aggregate": true
+      },
+      {
+        "name": "language_name",
+        "expression": "MAX(CASE WHEN rnk = 1 THEN language_name ELSE NULL END) AS language_name",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_pay_user_cnt",
+        "expression": "BITMAP_UNION(all_pay_user_cnt) AS all_pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_cnt",
+        "expression": "BITMAP_UNION(pay_user_cnt) AS pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "first_pay_user_cnt",
+        "expression": "BITMAP_UNION(first_pay_user_cnt) AS first_pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income",
+        "expression": "SUM(all_income) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_value",
+        "expression": "SUM(coin_value) AS coin_value",
+        "is_aggregate": true
+      },
+      {
+        "name": "first_pay_amt",
+        "expression": "SUM(first_pay_amt) AS first_pay_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "member_value_split",
+        "expression": "SUM(member_value_split) AS member_value_split",
+        "is_aggregate": true
+      },
+      {
+        "name": "reward_ad_income",
+        "expression": "SUM(reward_ad_income) AS reward_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_seconds",
+        "expression": "SUM(all_seconds) AS all_seconds",
+        "is_aggregate": true
+      },
+      {
+        "name": "boin_amt",
+        "expression": "SUM(boin_amt) AS boin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "boin_cnt",
+        "expression": "SUM(boin_cnt) AS boin_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_amt",
+        "expression": "SUM(coin_amt) AS coin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "coin_cnt",
+        "expression": "SUM(coin_cnt) AS coin_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_coin_amt",
+        "expression": "SUM(refund_coin_amt) AS refund_coin_amt",
+        "is_aggregate": true
+      },
+      {
+        "name": "refund_coin_cnt",
+        "expression": "SUM(refund_coin_cnt) AS refund_coin_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "统计各短剧历史至今的累计收入、付费用户及观看指标，用于短剧整体表现评估。",
+    "use_case": "短剧运营和管理层使用，用于评估短剧长期盈利能力及用户转化效果，指导内容采买与制作决策。",
+    "metric_meanings": {
+      "short_play_name": "取最新记录的短剧名称",
+      "short_play_name_alias": "取最新记录的短剧别名",
+      "short_play_type": "取最新记录的短剧类型",
+      "language_name": "取最新记录的短剧语言名称",
+      "all_pay_user_cnt": "历史至今累计总付费去重用户数",
+      "pay_user_cnt": "历史至今累计付费去重用户数",
+      "first_pay_user_cnt": "历史至今累计首次付费去重用户数",
+      "all_income": "历史至今累计总收入金额",
+      "coin_value": "历史至今累计消耗的金币总价值",
+      "first_pay_amt": "历史至今累计首次付费总金额",
+      "member_value_split": "历史至今累计分摊的会员价值总额",
+      "reward_ad_income": "历史至今累计激励广告总收入",
+      "all_seconds": "历史至今累计总观看时长（秒）",
+      "boin_amt": "历史至今累计消耗的赠币总金额",
+      "boin_cnt": "历史至今累计消耗的赠币总次数",
+      "coin_amt": "历史至今累计消耗的金币总金额",
+      "coin_cnt": "历史至今累计消耗的金币总次数",
+      "refund_coin_amt": "历史至今累计退款金币总金额",
+      "refund_coin_cnt": "历史至今累计退款金币总次数"
+    },
+    "filter_meanings": [
+      {
+        "table": "ads.ads_bi_short_play_member_1d",
+        "condition": "dt <= '${date_var}'",
+        "meaning": "限定统计日期及以前，用于计算历史累计值"
+      }
+    ],
+    "source_roles": {
+      "ads.ads_bi_short_play_member_1d": "提供每日短剧各项指标数据，用于累加计算"
+    }
+  }
+}

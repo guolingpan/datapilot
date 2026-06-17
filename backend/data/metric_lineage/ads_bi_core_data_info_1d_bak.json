@@ -1,0 +1,582 @@
+{
+  "file": "ads/ads_bi_core_data_info_1d_bak.sql",
+  "target_table": "ads.ads_bi_core_data_info_1d",
+  "layer": "ads",
+  "ctes": [
+    {
+      "cte_name": "user_info",
+      "sources": [
+        {
+          "table": "dim.dim_user_account_view",
+          "alias": "a",
+          "join_type": "MAIN",
+          "filter_condition": "",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "subscrible_type",
+            "country_code",
+            "platform",
+            "dt",
+            "match_id",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "channel",
+            "short_play_code",
+            "optimizer_group_id",
+            "optimizer",
+            "invest",
+            "end_time",
+            "start_time",
+            "sku_id"
+          ]
+        },
+        {
+          "table": "ads.ads_wide_user_create_v3_1d",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE dt <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "dt",
+            "user_id",
+            "match_id",
+            "os_version",
+            "app_language",
+            "app_version",
+            "campaign_id",
+            "campaign_name",
+            "channel",
+            "short_play_code",
+            "optimizer_group_id",
+            "optimizer",
+            "invest"
+          ]
+        },
+        {
+          "table": "dwd.dwd_trade_subscription_user_view",
+          "alias": "",
+          "join_type": "MAIN",
+          "filter_condition": "WHERE TO_DATE(end_time) >= '${date_var}' AND TO_DATE(start_time) <= '${date_var}'",
+          "on_condition": "",
+          "fields_used": [
+            "user_id",
+            "end_time",
+            "start_time",
+            "sku_id"
+          ]
+        }
+      ],
+      "fields_used": {},
+      "raw_sql": "SELECT a.user_id, a.country_code AS user_country_code, a.platform AS user_platform, b.os_version AS user_os_version, b.app_language AS user_app_language, b.app_version AS user_app_version, b.campaign_id, b.campaign_name, b.channel AS utm_source, b.short_play_code /* 归因用户(归因剧code),自然用户(首次解锁剧code) */, b.optimizer_group_id AS cp_optimizer_group_id, b.optimizer AS cp_optimizer, b.invest AS cp_invest, CASE WHEN b.dt = '${date_var}' THEN '1' WHEN b.dt BETWEEN DATE_SUB('${date_var}', 7) AND DATE_SUB('${date_var}', 1) THEN '2' WHEN b.dt <= DATE_SUB('${date_var}', 8) THEN '3' ELSE NULL END AS user_type, subscrible_type, CASE WHEN a.dt = '${date_var}' THEN 1 ELSE 0 END AS is_new_v2, CASE WHEN b.dt = '${date_var}' THEN 1 ELSE 0 END AS is_new_v3, CASE WHEN b.dt = '${date_var}' AND NOT b.match_id IS NU"
+    }
+  ],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t)",
+        "alias": "t",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT dt, country_code, platform, os_version, app_language, app_version, utm_source, user_type, short_play_code, campaign_id, campaign_name, cp_optimizer_group_id, cp_optimizer, cp_invest, subscrible_type, map < VARCHAR(20), bitmap > STRUCT(new_user_v3_cnt AS new_user_v3_cnt, new_user_campaign_v3_cnt AS new_user_campaign_v3_cnt, new_user_v2_cnt AS new_user_v2_cnt, new_user_natural_v3_cnt AS new_user_natural_v3_cnt) AS bitmap_keys, map < VARCHAR(20), INT(11) > STRUCT() AS int_keys, map < VARCHAR"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "user_id",
+        "country_code",
+        "platform",
+        "dt",
+        "app_language",
+        "short_play_code",
+        "campaign_id",
+        "campaign_name",
+        "app_version",
+        "all_return_pay",
+        "all_pay",
+        "pure_all_pay",
+        "ecpm",
+        "ad_unit_id",
+        "short_play_id",
+        "episode",
+        "os_version"
+      ],
+      "b": [
+        "campaign_id",
+        "campaign_name",
+        "short_play_code",
+        "os_version",
+        "app_language",
+        "app_version",
+        "channel",
+        "optimizer_group_id",
+        "optimizer",
+        "invest",
+        "dt",
+        "user_id",
+        "match_id",
+        "user_type",
+        "cp_optimizer_group_id",
+        "cp_optimizer",
+        "cp_invest",
+        "utm_source",
+        "country_code",
+        "platform",
+        "all_return_subscrible",
+        "all_subscrible",
+        "pure_all_subscrible",
+        "short_play_id"
+      ],
+      "c": [
+        "user_id",
+        "utm_source",
+        "user_type",
+        "short_play_code",
+        "campaign_id",
+        "campaign_name",
+        "cp_optimizer_group_id",
+        "cp_optimizer",
+        "cp_invest",
+        "subscrible_type",
+        "user_app_language",
+        "user_os_version",
+        "user_app_version",
+        "is_campaign",
+        "is_new_v3"
+      ],
+      "air": [
+        "ad_unit",
+        "rate",
+        "dt",
+        "country_code"
+      ],
+      "d": [
+        "campaign_id"
+      ]
+    },
+    "group_by": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "md5_keys",
+        "expression": "MD5(CONCAT_WS('-', COALESCE(country_code, ''), COALESCE(platform, 0), COALESCE(os_version, ''), COALESCE(app_language, ''), COALESCE(app_version, ''), COALESCE(utm_source, ''), COALESCE(user_type, '0'",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "COALESCE(country_code, '') AS country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "COALESCE(platform, 0) AS platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "os_version",
+        "expression": "COALESCE(CASE platform WHEN 1 THEN CONCAT('Android ', os_version) WHEN 2 THEN CONCAT('IOS ', os_version) ELSE 'OTHER ' END, 'OTHER') AS os_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_language",
+        "expression": "COALESCE(app_language, '') AS app_language",
+        "is_aggregate": false
+      },
+      {
+        "name": "app_version",
+        "expression": "COALESCE(app_version, '') AS app_version",
+        "is_aggregate": false
+      },
+      {
+        "name": "utm_source",
+        "expression": "COALESCE(utm_source, '') AS utm_source",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_type",
+        "expression": "COALESCE(user_type, '0') AS user_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "short_play_code",
+        "expression": "COALESCE(short_play_code, 0) AS short_play_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_id",
+        "expression": "COALESCE(campaign_id, '') AS campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "campaign_name",
+        "expression": "COALESCE(campaign_name, '') AS campaign_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "cp_optimizer_group_id",
+        "expression": "COALESCE(cp_optimizer_group_id, '') AS cp_optimizer_group_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "cp_optimizer",
+        "expression": "COALESCE(cp_optimizer, '') AS cp_optimizer",
+        "is_aggregate": false
+      },
+      {
+        "name": "cp_invest",
+        "expression": "COALESCE(cp_invest, '') AS cp_invest",
+        "is_aggregate": false
+      },
+      {
+        "name": "subscrible_type",
+        "expression": "COALESCE(subscrible_type, '') AS subscrible_type",
+        "is_aggregate": false
+      },
+      {
+        "name": "new_user_v3_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['new_user_v3_cnt']) AS new_user_v3_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_campaign_v3_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['new_user_campaign_v3_cnt']) AS new_user_campaign_v3_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_v2_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['new_user_v2_cnt']) AS new_user_v2_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_natural_v3_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['new_user_natural_v3_cnt']) AS new_user_natural_v3_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "dau_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['dau_user_cnt']) AS dau_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "login_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['login_user_cnt']) AS login_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "parse_to_jump_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['parse_to_jump_user_cnt']) AS parse_to_jump_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "start_to_parse_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['start_to_parse_user_cnt']) AS start_to_parse_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "immersion_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['immersion_user_cnt']) AS immersion_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "valid_episode_cnt",
+        "expression": "MAX(int_keys['valid_episode_cnt']) AS valid_episode_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income",
+        "expression": "COALESCE(MAX(decimal_keys['all_pay']), 0) + COALESCE(MAX(decimal_keys['all_subscrible']), 0) + COALESCE(MAX(decimal_keys['all_ad_income']), 0) AS all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_income_fix",
+        "expression": "COALESCE(MAX(decimal_keys['all_pay']), 0) + COALESCE(MAX(decimal_keys['all_subscrible']), 0) + COALESCE(MAX(decimal_keys['all_ad_income_fix']), 0) AS all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "pure_all_income",
+        "expression": "COALESCE(MAX(decimal_keys['pure_all_pay']), 0) + COALESCE(MAX(decimal_keys['pure_all_subscrible']), 0) + COALESCE(MAX(decimal_keys['all_ad_income_fix']), 0) AS pure_all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "return_all_income",
+        "expression": "COALESCE(MAX(decimal_keys['all_pay']), 0) + COALESCE(MAX(decimal_keys['all_subscrible']), 0) + COALESCE(MAX(decimal_keys['all_ad_income']), 0) - COALESCE(MAX(decimal_keys['all_return_subscrible']), 0)",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_cost",
+        "expression": "COALESCE(MAX(decimal_keys['all_cost']), 0) AS all_cost",
+        "is_aggregate": true
+      },
+      {
+        "name": "pure_all_cost",
+        "expression": "COALESCE(MAX(decimal_keys['pure_all_cost']), 0) AS pure_all_cost",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_income",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_pay']), 0) + COALESCE(MAX(decimal_keys['new_user_all_subscrible']), 0) + COALESCE(MAX(decimal_keys['new_user_all_ad_income']), 0) AS new_user_all_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_income_fix",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_pay']), 0) + COALESCE(MAX(decimal_keys['new_user_all_subscrible']), 0) + COALESCE(MAX(decimal_keys['new_user_all_ad_income_fix']), 0) AS new_user_all_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_pay",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_pay']), 0) AS new_user_all_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_subscrible",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_subscrible']), 0) AS new_user_all_subscrible",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_ad_income",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_ad_income']), 0) AS new_user_all_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_ad_income_fix",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_ad_income_fix']), 0) AS new_user_all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "pure_new_user_all_income",
+        "expression": "COALESCE(MAX(decimal_keys['pure_new_user_all_pay']), 0) + COALESCE(MAX(decimal_keys['pure_new_user_all_subscrible']), 0) + COALESCE(MAX(decimal_keys['new_user_all_ad_income']), 0) AS pure_new_user_all",
+        "is_aggregate": true
+      },
+      {
+        "name": "pure_new_user_all_income_fix",
+        "expression": "COALESCE(MAX(decimal_keys['pure_new_user_all_pay']), 0) + COALESCE(MAX(decimal_keys['pure_new_user_all_subscrible']), 0) + COALESCE(MAX(decimal_keys['new_user_all_ad_income_fix']), 0) AS pure_new_user",
+        "is_aggregate": true
+      },
+      {
+        "name": "new_user_all_cost",
+        "expression": "COALESCE(MAX(decimal_keys['new_user_all_cost']), 0) AS new_user_all_cost",
+        "is_aggregate": true
+      },
+      {
+        "name": "pure_new_user_all_cost",
+        "expression": "COALESCE(MAX(decimal_keys['pure_new_user_all_cost']), 0) AS pure_new_user_all_cost",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_pay",
+        "expression": "COALESCE(MAX(decimal_keys['all_pay']), 0) AS all_pay",
+        "is_aggregate": true
+      },
+      {
+        "name": "pay_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['pay_user_cnt']) AS pay_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_subscrible",
+        "expression": "COALESCE(MAX(decimal_keys['all_subscrible']), 0) AS all_subscrible",
+        "is_aggregate": true
+      },
+      {
+        "name": "subscrible_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['subscrible_user_cnt']) AS subscrible_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income",
+        "expression": "COALESCE(MAX(decimal_keys['all_ad_income']), 0) AS all_ad_income",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_ad_income_fix",
+        "expression": "COALESCE(MAX(decimal_keys['all_ad_income_fix']), 0) AS all_ad_income_fix",
+        "is_aggregate": true
+      },
+      {
+        "name": "charge_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['charge_user_cnt']) AS charge_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "launch_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['launch_user_cnt']) AS launch_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_create_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['order_create_user_cnt']) AS order_create_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_create_fail_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['order_create_fail_user_cnt']) AS order_create_fail_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "order_create_cancel_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['order_create_cancel_user_cnt']) AS order_create_cancel_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_session_cnt",
+        "expression": "MAX(int_keys['all_session_cnt']) AS all_session_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_session_duration",
+        "expression": "MAX(int_keys['all_session_duration']) AS all_session_duration",
+        "is_aggregate": true
+      },
+      {
+        "name": "all_session_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['all_session_user_cnt']) AS all_session_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "push_cnt",
+        "expression": "MAX(int_keys['push_cnt']) AS push_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "push_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['push_user_cnt']) AS push_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "push_click_cnt",
+        "expression": "MAX(int_keys['push_click_cnt']) AS push_click_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "push_click_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['push_click_user_cnt']) AS push_click_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_cnt",
+        "expression": "MAX(int_keys['ad_impression_cnt']) AS ad_impression_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_reward_cnt",
+        "expression": "MAX(int_keys['ad_impression_reward_cnt']) AS ad_impression_reward_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_interstitial_cnt",
+        "expression": "MAX(int_keys['ad_impression_interstitial_cnt']) AS ad_impression_interstitial_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_appopen_cnt",
+        "expression": "MAX(int_keys['ad_impression_appopen_cnt']) AS ad_impression_appopen_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_native_cnt",
+        "expression": "MAX(int_keys['ad_impression_native_cnt']) AS ad_impression_native_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_impression_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['ad_impression_user_cnt']) AS ad_impression_user_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_cnt",
+        "expression": "MAX(int_keys['ad_show_cnt']) AS ad_show_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_reward_cnt",
+        "expression": "MAX(int_keys['ad_show_reward_cnt']) AS ad_show_reward_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_interstitial_cnt",
+        "expression": "MAX(int_keys['ad_show_interstitial_cnt']) AS ad_show_interstitial_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_appopen_cnt",
+        "expression": "MAX(int_keys['ad_show_appopen_cnt']) AS ad_show_appopen_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_native_cnt",
+        "expression": "MAX(int_keys['ad_show_native_cnt']) AS ad_show_native_cnt",
+        "is_aggregate": true
+      },
+      {
+        "name": "ad_show_user_cnt",
+        "expression": "BITMAP_UNION(bitmap_keys['ad_show_user_cnt']) AS ad_show_user_cnt",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [
+    "dim.dim_user_account_view",
+    "ads.ads_wide_user_create_v3_1d",
+    "dwd.dwd_trade_subscription_user_view"
+  ],
+  "parse_error": null,
+  "inline_comments": {
+    "22": "归因用户(归因剧code),自然用户(首次解锁剧code)",
+    "456": "不含续订人数",
+    "457": "不含续订人数"
+  },
+  "business_enrichment": {
+    "summary": "统计每日新增、活跃、漏斗转化及订阅等核心业务大盘指标。",
+    "use_case": "供管理层及运营团队监控大盘健康度、评估买量效果、分析转化漏斗与订阅状态，辅助优化策略。",
+    "metric_meanings": {
+      "new_user_v3_cnt": "v3口径下的去重总新增用户数",
+      "new_user_campaign_v3_cnt": "v3口径下的去重广告买量新增用户数",
+      "new_user_v2_cnt": "v2口径下的去重总新增用户数",
+      "new_user_natural_v3_cnt": "v3口径下的去重自然新增用户数",
+      "dau_cnt": "去重日活跃用户数(DAU)",
+      "login_user_cnt": "去重登录用户数",
+      "parse_to_jump_user_cnt": "漏斗指标：完成解析到跳转的去重用户数",
+      "start_to_parse_user_cnt": "漏斗指标：完成启动到解析的去重用户数",
+      "immersion_user_cnt": "达到沉浸式体验(深度使用)的去重用户数",
+      "valid_episode_cnt": "最大有效播放剧集数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_trade_subscription_user_view",
+        "condition": "WHERE TO_DATE(end_time) >= '${date_var}' AND TO_DATE(start_time) <= '${date_var}'",
+        "meaning": "筛选统计日处于有效订阅期内的记录"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "提供用户基础属性、设备及投放维度信息",
+      "ads.ads_wide_user_create_v3_1d": "提供v3口径下的用户新增及买量归因明细",
+      "dwd.dwd_trade_subscription_user_view": "提供用户订阅状态及商品交易信息"
+    }
+  }
+}

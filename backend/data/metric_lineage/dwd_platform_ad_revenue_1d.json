@@ -1,0 +1,115 @@
+{
+  "file": "dwd/dwd_platform_ad_revenue_1d.sql",
+  "target_table": "dwd.dwd_platform_ad_revenue_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t7)",
+        "alias": "t7",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t1.platform AS platform, t1.dt AS dt, COALESCE(COALESCE(t1.country_code, t2.country_code), 0) AS country_code, COALESCE(COALESCE(t1.ad_unit_id, t2.ad_unit_id), 0) AS ad_unit_id, t1.all_ad_income AS all_ad_income, t1.new_ad_income AS new_ad_income, t1.all_ad_income * COALESCE(t2.estimatedEarnings / NULLIF(t2.all_ad_income, 0), 1) AS all_ad_income_fix, t1.new_ad_income * COALESCE(t2.estimatedEarnings / NULLIF(t2.all_ad_income, 0), 1) AS new_ad_income_fix FROM (SELECT tb.statistic_date AS dt"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "platform",
+        "dt",
+        "all_ad_income",
+        "new_ad_income",
+        "country_code",
+        "ad_unit_id"
+      ],
+      "t2": [
+        "country_code",
+        "ad_unit_id",
+        "estimatedEarnings",
+        "all_ad_income",
+        "country",
+        "ad_unit"
+      ],
+      "tb": [
+        "country_code",
+        "statistic_date",
+        "platform",
+        "ad_unit_id",
+        "dollar",
+        "reg_date"
+      ],
+      "hu": [
+        "uid",
+        "platform",
+        "country_code",
+        "user_code",
+        "create_time"
+      ],
+      "hel": [
+        "dollar",
+        "ad_unit_id",
+        "statistic_date",
+        "uid"
+      ]
+    },
+    "group_by": [
+      "platform",
+      "dt",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_ad_income)",
+        "expression": "SUM(all_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income)",
+        "expression": "SUM(new_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income_fix)",
+        "expression": "SUM(all_ad_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income_fix)",
+        "expression": "SUM(new_ad_income_fix)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "按天统计各平台、各国家的广告总收入与新用户广告收入明细。",
+    "use_case": "商业化和运营团队用于监控各国家和平台的广告变现效率，评估新用户广告价值及核对修正后的实际收入。",
+    "metric_meanings": {
+      "SUM(all_ad_income)": "按平台和国家统计的每日总广告收入",
+      "SUM(new_ad_income)": "按平台和国家统计的每日新用户广告收入",
+      "SUM(all_ad_income_fix)": "经过汇率或扣量等调整后的每日总广告收入",
+      "SUM(new_ad_income_fix)": "经过汇率或扣量等调整后的每日新用户广告收入"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}

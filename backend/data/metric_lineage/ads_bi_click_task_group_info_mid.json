@@ -1,0 +1,88 @@
+{
+  "file": "ads/ads_bi_click_task_group_info_mid.sql",
+  "target_table": "ads.ads_bi_click_task_group_info_mid",
+  "layer": "ads",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t1)",
+        "alias": "t1",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT a.dt, a.platform, a.user_id, a.create_time, MAX(CASE WHEN event_name = 'task_click' AND task_name = 'watch_drama' THEN 1 ELSE 0 END) AS is_start_click, MAX(CASE WHEN event_name = 'reward_show' THEN 1 ELSE 0 END) AS is_reward_show FROM dim.dim_user_account_view AS a LEFT JOIN (SELECT dt, user_id, event_name, CAST(JSON_EXTRACT(PARSE_JSON(event_extra), '$.task_name') AS TEXT) AS task_name, server_time FROM dwd.dwd_flow_app_event_all_view WHERE dt >= DATE_SUB('${date_var}', '1', DAY) AND dt <"
+      }
+    ],
+    "fields_used": {
+      "a": [
+        "dt",
+        "platform",
+        "user_id",
+        "create_time"
+      ],
+      "b": [
+        "server_time",
+        "user_id"
+      ]
+    },
+    "group_by": [],
+    "output_metrics": [
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "user_id",
+        "expression": "user_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "platform",
+        "expression": "platform",
+        "is_aggregate": false
+      },
+      {
+        "name": "reg_tm",
+        "expression": "create_time AS reg_tm",
+        "is_aggregate": false
+      },
+      {
+        "name": "group_name",
+        "expression": "CASE WHEN is_reward_show = 1 AND is_start_click = 1 THEN '启动并且点击任务' WHEN is_reward_show = 1 AND is_start_click = 0 THEN '进入任务中心未点击观剧' ELSE '其他人群' END AS group_name",
+        "is_aggregate": false
+      },
+      {
+        "name": "etl_tm",
+        "expression": "NOW() AS etl_tm",
+        "is_aggregate": false
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {
+    "21": "从7.7开始跑数"
+  },
+  "business_enrichment": {
+    "summary": "统计APP任务组点击行为的中间汇总数据，支撑BI报表分析。",
+    "use_case": "产品与运营团队用于监控各任务组的点击活跃度，评估任务吸引力并优化APP内任务分发策略。",
+    "metric_meanings": {
+      "click_pv": "任务组的总点击次数",
+      "click_uv": "点击任务组的去重独立用户数"
+    },
+    "filter_meanings": [
+      {
+        "table": "dwd.dwd_flow_app_event_all_view",
+        "condition": "dt >= DATE_SUB('${date_var}', '1', DAY) AND dt <",
+        "meaning": "限定统计时间范围为最近一天"
+      }
+    ],
+    "source_roles": {
+      "dim.dim_user_account_view": "关联用户账号基础属性维度",
+      "dwd.dwd_flow_app_event_all_view": "提供APP端点击行为事件明细"
+    }
+  }
+}

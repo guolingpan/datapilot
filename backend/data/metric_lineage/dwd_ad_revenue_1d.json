@@ -1,0 +1,133 @@
+{
+  "file": "dwd/dwd_ad_revenue_1d.sql",
+  "target_table": "dwd.dwd_ad_revenue_1d",
+  "layer": "dwd",
+  "ctes": [],
+  "final_select": {
+    "sources": [
+      {
+        "table": "(subquery:t7)",
+        "alias": "t7",
+        "join_type": "MAIN",
+        "on_condition": "",
+        "filter_condition": "",
+        "is_cte_ref": false,
+        "subquery_sql": "SELECT t1.campaign_id AS campaign_id, t1.dt AS dt, t1.country_code AS country_code, t1.ad_unit_id AS ad_unit_id, t1.all_ad_income AS all_ad_income, t1.user_ad_count AS user_ad_count, t1.new_ad_income AS new_ad_income, t1.new_user_ad_count AS new_user_ad_count, t1.all_ad_income * COALESCE(t2.estimatedEarnings / NULLIF(t2.all_ad_income, 0), 1) AS all_ad_income_fix, t1.new_ad_income * COALESCE(t2.estimatedEarnings / NULLIF(t2.all_ad_income, 0), 1) AS new_ad_income_fix FROM (SELECT tb.statistic_date"
+      }
+    ],
+    "fields_used": {
+      "t1": [
+        "campaign_id",
+        "dt",
+        "country_code",
+        "ad_unit_id",
+        "all_ad_income",
+        "user_ad_count",
+        "new_ad_income",
+        "new_user_ad_count"
+      ],
+      "t2": [
+        "country_code",
+        "ad_unit_id",
+        "estimatedEarnings",
+        "all_ad_income",
+        "country",
+        "ad_unit"
+      ],
+      "tb": [
+        "statistic_date",
+        "campaign_id",
+        "country_code",
+        "ad_unit_id",
+        "dollar",
+        "user_id",
+        "reg_date"
+      ],
+      "hu": [
+        "uid",
+        "country_code",
+        "user_code",
+        "create_time"
+      ],
+      "hel": [
+        "dollar",
+        "ad_unit_id",
+        "statistic_date",
+        "uid"
+      ],
+      "vam": [
+        "campaign_id",
+        "user_id"
+      ]
+    },
+    "group_by": [
+      "campaign_id",
+      "dt",
+      "country_code"
+    ],
+    "output_metrics": [
+      {
+        "name": "campaign_id",
+        "expression": "campaign_id",
+        "is_aggregate": false
+      },
+      {
+        "name": "dt",
+        "expression": "dt",
+        "is_aggregate": false
+      },
+      {
+        "name": "country_code",
+        "expression": "country_code",
+        "is_aggregate": false
+      },
+      {
+        "name": "SUM(all_ad_income)",
+        "expression": "SUM(all_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(user_ad_count)",
+        "expression": "SUM(user_ad_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income)",
+        "expression": "SUM(new_ad_income)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_user_ad_count)",
+        "expression": "SUM(new_user_ad_count)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(all_ad_income_fix)",
+        "expression": "SUM(all_ad_income_fix)",
+        "is_aggregate": true
+      },
+      {
+        "name": "SUM(new_ad_income_fix)",
+        "expression": "SUM(new_ad_income_fix)",
+        "is_aggregate": true
+      }
+    ]
+  },
+  "all_source_tables": [],
+  "parse_error": null,
+  "inline_comments": {},
+  "business_enrichment": {
+    "summary": "按广告活动和国家统计的每日广告收入及展示明细表。",
+    "use_case": "商业化和投放团队使用，用于评估各广告活动的ROI、新老用户广告变现能力及收入修正情况。",
+    "metric_meanings": {
+      "SUM(all_ad_income)": "总广告收入，按活动和国家汇总",
+      "SUM(user_ad_count)": "总用户广告行为次数（展示或点击）",
+      "SUM(new_ad_income)": "新用户产生的广告收入汇总",
+      "SUM(new_user_ad_count)": "新用户广告行为次数（展示或点击）",
+      "SUM(all_ad_income_fix)": "修正后的总广告收入（处理异常或延迟数据）",
+      "SUM(new_ad_income_fix)": "修正后的新用户广告收入"
+    },
+    "filter_meanings": [],
+    "source_roles": {}
+  }
+}
