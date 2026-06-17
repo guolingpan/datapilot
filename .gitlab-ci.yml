@@ -1,0 +1,62 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGE_BACKEND: datapilot-backend
+  IMAGE_FRONTEND: datapilot-frontend
+  DEPLOY_PATH: /opt/datapilot
+
+.build_common: &build_common
+  stage: build
+  tags:
+    - datapilot
+  only:
+    - main
+  before_script:
+    - echo "$TCR_PASSWORD" | docker login $TCR_REGISTRY -u "$TCR_USERNAME" --password-stdin
+
+build-backend:
+  <<: *build_common
+  script:
+    - docker build -f docker/Dockerfile.backend
+        -t $TCR_REGISTRY/$IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
+        -t $TCR_REGISTRY/$IMAGE_BACKEND:latest
+        .
+    - docker push $TCR_REGISTRY/$IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
+    - docker push $TCR_REGISTRY/$IMAGE_BACKEND:latest
+
+build-frontend:
+  <<: *build_common
+  script:
+    - docker build -f docker/Dockerfile.frontend
+        -t $TCR_REGISTRY/$IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA
+        -t $TCR_REGISTRY/$IMAGE_FRONTEND:latest
+        ./frontend
+    - docker push $TCR_REGISTRY/$IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA
+    - docker push $TCR_REGISTRY/$IMAGE_FRONTEND:latest
+
+deploy:
+  stage: deploy
+  tags:
+    - datapilot
+  only:
+    - main
+  script:
+    - cd $DEPLOY_PATH
+    - export IMAGE_TAG=$CI_COMMIT_SHORT_SHA
+    - export DOCKER_REGISTRY=$TCR_REGISTRY
+    - docker-compose pull
+    - docker-compose up -d --remove-orphans
+    - docker image prune -f
+    - |
+      MAX=15; i=0
+      until curl -sf http://localhost/health > /dev/null; do
+        i=$((i+1))
+        [ $i -ge $MAX ] && echo "健康检查超时" && exit 1
+        echo "等待服务启动... ($i/$MAX)"
+        sleep 5
+      done
+      echo "部署成功！"
+  environment:
+    name: production
