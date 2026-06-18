@@ -22,6 +22,8 @@ const authStore = useAuthStore()
 const router = useRouter()
 
 async function handleLogout() {
+  sessionsStore.reset()
+  chatStore.clearAll()
   await authStore.logout()
   router.push('/login')
 }

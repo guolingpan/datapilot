@@ -97,11 +97,9 @@ export const useChatStore = defineStore('chat', () => {
       if (updated.queryResult)  latestTable.value = updated.queryResult
       if (updated.lineage) {
         latestLineage.value = updated.lineage
-        showRightPanel.value = true
       }
       if (updated.sql) {
         latestSql.value = updated.sql
-        showRightPanel.value = true
       }
     }, isExpert)
   }
@@ -121,6 +119,19 @@ export const useChatStore = defineStore('chat', () => {
 
   function toggleRightPanel() {
     showRightPanel.value = !showRightPanel.value
+  }
+
+  function clearAll() {
+    bubblesMap.value = {}
+    draftsMap.value = {}
+    latestTable.value = null
+    latestLineage.value = null
+    latestSql.value = null
+    showRightPanel.value = false
+    pendingInjection.value = null
+    pendingExpertText.value = null
+    pendingExpertMeta.value = null
+    expertSessionIds.value = new Set()
   }
 
   const activeViz = computed(() => ({
@@ -154,5 +165,6 @@ export const useChatStore = defineStore('chat', () => {
     latestSql,
     showRightPanel,
     toggleRightPanel,
+    clearAll,
   }
 })

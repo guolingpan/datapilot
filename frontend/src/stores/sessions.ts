@@ -66,6 +66,12 @@ export const useSessionsStore = defineStore('sessions', () => {
     if (s) s.message_count += 1
   }
 
+  function reset() {
+    list.value = []
+    activeId.value = null
+    loading.value = false
+  }
+
   return {
     list,
     activeId,
@@ -79,5 +85,6 @@ export const useSessionsStore = defineStore('sessions', () => {
     updateSessionMode,
     setActive,
     incrementCount,
+    reset,
   }
 })
