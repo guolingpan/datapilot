@@ -28,6 +28,49 @@ const { fitView, onNodeClick } = useVueFlow()
 const sessionsStore = useSessionsStore()
 const chatStore = useChatStore()
 
+// ── 主题切换 ──────────────────────────────────────────────
+const themes = [
+  {
+    id: 'deep-space',
+    label: '深空蓝',
+    icon: '🌌',
+    wrap: 'radial-gradient(ellipse at 40% 40%, #0a1628 0%, #050d18 100%)',
+    grid: 'rgba(56,189,248,0.035)',
+    gridSize: '44px 44px',
+  },
+  {
+    id: 'aurora',
+    label: '极光绿',
+    icon: '🌿',
+    wrap: 'radial-gradient(ellipse at 30% 60%, #001a0f 0%, #000d08 60%, #000508 100%)',
+    grid: 'rgba(52,211,153,0.04)',
+    gridSize: '40px 40px',
+  },
+  {
+    id: 'cyber',
+    label: '赛博紫',
+    icon: '⚡',
+    wrap: 'radial-gradient(ellipse at 60% 30%, #12052e 0%, #070010 60%, #020008 100%)',
+    grid: 'rgba(168,85,247,0.045)',
+    gridSize: '36px 36px',
+  },
+  {
+    id: 'black-gold',
+    label: '黑金',
+    icon: '✨',
+    wrap: 'radial-gradient(ellipse at 50% 50%, #1a1200 0%, #0a0800 60%, #050400 100%)',
+    grid: 'rgba(251,191,36,0.04)',
+    gridSize: '48px 48px',
+  },
+]
+const currentThemeIdx = ref(0)
+const currentTheme = computed(() => themes[currentThemeIdx.value])
+const showThemePicker = ref(false)
+function selectTheme(idx: number) {
+  currentThemeIdx.value = idx
+  showThemePicker.value = false
+}
+
 // ── State ──────────────────────────────────────────────────────────────────────
 const summary       = ref<OverviewSummary | null>(null)
 const loading       = ref(true)
@@ -409,7 +452,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="ov-wrap">
+  <div class="ov-wrap" :style="{ background: currentTheme.wrap }">
     <!-- Loading -->
     <div v-if="loading" class="ov-loading">
       <div class="ov-spinner"/>
@@ -432,12 +475,33 @@ onMounted(async () => {
     >
       <!-- Grid background -->
       <template #background>
-        <div class="ov-bg"/>
+        <div class="ov-bg" :style="{
+          backgroundImage: `linear-gradient(${currentTheme.grid} 1px, transparent 1px), linear-gradient(90deg, ${currentTheme.grid} 1px, transparent 1px)`,
+          backgroundSize: currentTheme.gridSize
+        }"/>
       </template>
 
-      <!-- Fit-view button -->
+      <!-- 主题切换 -->
       <div class="ov-controls">
-        <button class="ov-btn" @click="fitView({ padding: 0.1, duration: 500 })">⊙ 全局视图</button>
+        <div class="theme-picker-wrap">
+          <button class="ov-btn theme-btn" @click="showThemePicker = !showThemePicker">
+            {{ currentTheme.icon }} {{ currentTheme.label }} ▾
+          </button>
+          <Transition name="fade">
+            <div v-if="showThemePicker" class="theme-dropdown">
+              <button
+                v-for="(t, i) in themes"
+                :key="t.id"
+                class="theme-option"
+                :class="{ active: i === currentThemeIdx }"
+                @click="selectTheme(i)"
+              >
+                <span class="theme-preview" :style="{ background: t.wrap }"/>
+                {{ t.icon }} {{ t.label }}
+              </button>
+            </div>
+          </Transition>
+        </div>
       </div>
 
       <!-- Legend -->
@@ -493,14 +557,11 @@ onMounted(async () => {
 <style scoped>
 .ov-wrap {
   position: relative; width: 100%; height: 100%;
-  background: radial-gradient(ellipse at 40% 40%, #0a1628 0%, #050d18 100%);
+  transition: background 0.6s ease;
 }
 .ov-bg {
   position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(56,189,248,0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56,189,248,0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
+  transition: background-image 0.6s ease, background-size 0.6s ease;
 }
 .ov-flow { width: 100%; height: 100%; background: transparent; }
 
@@ -525,6 +586,33 @@ onMounted(async () => {
   backdrop-filter: blur(8px); transition: all 0.15s;
 }
 .ov-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+
+.theme-picker-wrap { position: relative; }
+.theme-btn { white-space: nowrap; min-width: 100px; }
+.theme-dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  background: #0a1628ee; border: 1px solid #1e3a5a;
+  border-radius: 8px; overflow: hidden;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  min-width: 140px; z-index: 50;
+}
+.theme-option {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 12px;
+  background: transparent; border: none;
+  color: #94a3b8; font-size: 11px; cursor: pointer;
+  transition: background 0.15s;
+  text-align: left;
+}
+.theme-option:hover { background: #1e3a5a55; color: #e2e8f0; }
+.theme-option.active { color: #38bdf8; background: #1e3a5a33; }
+.theme-preview {
+  width: 20px; height: 20px; border-radius: 4px;
+  border: 1px solid #1e3a5a; flex-shrink: 0;
+}
+.fade-enter-active, .fade-leave-active { transition: opacity 0.15s, transform 0.15s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(-4px); }
 
 .ov-legend {
   position: absolute; bottom: 16px; left: 16px; z-index: 10;
