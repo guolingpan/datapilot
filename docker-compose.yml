@@ -118,8 +118,8 @@ services:
   # ── Frontend (Vue + Nginx) ───────────────────────────────
   frontend:
     build:
-      context: ./frontend
-      dockerfile: ../docker/Dockerfile.frontend
+      context: .
+      dockerfile: docker/Dockerfile.frontend
     image: datapilot-frontend:latest
     restart: always
     ports:
