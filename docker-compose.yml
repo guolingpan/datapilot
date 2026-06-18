@@ -57,7 +57,10 @@ services:
 
   # ── Backend (FastAPI) ────────────────────────────────────
   backend:
-    image: ${DOCKER_REGISTRY}/${IMAGE_BACKEND}:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: datapilot-backend:latest
     restart: always
     depends_on:
       db:
@@ -114,7 +117,10 @@ services:
 
   # ── Frontend (Vue + Nginx) ───────────────────────────────
   frontend:
-    image: ${DOCKER_REGISTRY}/${IMAGE_FRONTEND}:${IMAGE_TAG:-latest}
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    image: datapilot-frontend:latest
     restart: always
     ports:
       - "80:80"
