@@ -20,8 +20,8 @@ RUN pip install --no-cache-dir --upgrade pip \
 # ── 最终镜像 ─────────────────────────────────────────────────
 FROM deps AS final
 
-# 复制后端代码
-COPY backend/ .
+# 复制后端代码（保留 backend/ 目录结构，使 import backend.xxx 生效）
+COPY backend/ ./backend/
 
 # 复制 SQL 血缘文件（data/sql 在项目根目录）
 COPY data/sql /data/sql
