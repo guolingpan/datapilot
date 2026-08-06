@@ -19,7 +19,8 @@ class FakeSessionStore:
 
 
 class FakeChatRuntime:
-    async def stream_chat(self, session_id: str, message: str, mode: str | None = None, user_id: str | None = None):
+    async def stream_chat(self, session_id: str, message: str, mode: str | None = None, user_id: str | None = None,
+                          expert: bool = False, expert_id: str | None = None, expert_context: dict | None = None):
         yield 'event: thinking\ndata: {"text": "processing"}\n\n'
         yield 'event: done\ndata: {"intent": "chat"}\n\n'
 

@@ -45,6 +45,7 @@ _auto_ddl_state: dict = {
     "result": None,   # 成功时: { "message": str, "tables_found": list, "training_data": dict }
     "error": None,    # 失败时: str，失败原因
 }
+_auto_ddl_lock = asyncio.Lock()   # 防止并发触发多次 auto-ddl
 
 
 class SqlAnalyzeRequest(BaseModel):
@@ -126,11 +127,11 @@ async def train_ddl_from_starrocks(req: TrainingRequest, background_tasks: Backg
         if not tables:
             tables = await sr.get_tables()
 
-        ddl_list = []
-        for table in tables:
-            ddl = await sr.get_create_table_ddl(table)
-            if ddl:
-                ddl_list.append(ddl)
+        # 并行拉取各表 DDL，避免逐表串行等待
+        ddl_results = await asyncio.gather(
+            *(sr.get_create_table_ddl(table) for table in tables)
+        )
+        ddl_list = [ddl for ddl in ddl_results if ddl]
 
         count = await vanna.batch_train_ddl(ddl_list)
 
@@ -230,12 +231,20 @@ async def load_ddl_from_file(file_path: str = "backend/data/all_ddls.json"):
     import json
     from pathlib import Path
 
-    path = Path(file_path)
-    if not path.exists():
+    # 路径穿越防护：只允许读取 backend/data/ 目录下的文件
+    allowed_dir = (Path(__file__).parent.parent / "data").resolve()
+    resolved_path = Path(file_path).resolve()
+    if not str(resolved_path).startswith(str(allowed_dir)):
+        raise HTTPException(
+            status_code=403,
+            detail=f"安全限制：仅允许读取 {allowed_dir} 目录下的文件"
+        )
+
+    if not resolved_path.exists():
         raise HTTPException(status_code=404, detail=f"文件不存在: {file_path}")
 
     try:
-        ddl_map = json.loads(path.read_text(encoding="utf-8"))
+        ddl_map = json.loads(resolved_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise HTTPException(status_code=422, detail=f"JSON 解析失败: {exc}")
 
@@ -301,6 +310,10 @@ async def _run_auto_ddl_async() -> None:
                     system_dbs = {'information_schema', 'mysql', 'sys', '__internal_schema'}
                     target_dbs = [db for db in all_dbs if db not in system_dbs]
                 ddl_map = await sr.get_all_ddls(databases=target_dbs)
+                # The lineage UI reads this local snapshot. Keeping training and
+                # UI metadata in the same UTF-8 source prevents stale/corrupt
+                # comments from surviving a successful StarRocks sync.
+                _persist_ddl_snapshot(ddl_map)
             except Exception as exc:
                 _auto_ddl_state["error"] = f"无法连接 StarRocks 获取 DDL: {exc}。请检查连接配置。"
                 logger.warning("auto-ddl failed (get DDL): %s", exc)
@@ -486,10 +499,18 @@ async def auto_train_ddl():
             "message": "训练已在后台进行中，请通过状态轮询查看进度。",
             "auto_ddl": {"running": True, "result": None, "error": None},
         }
-    # 清空上次结果，避免前端轮询到旧结果误判为本次完成
-    _auto_ddl_state["result"] = None
-    _auto_ddl_state["error"] = None
-    asyncio.create_task(_run_auto_ddl_async())
+    # 用锁保护 check-and-set，防止并发请求同时触发两次训练
+    async with _auto_ddl_lock:
+        if _auto_ddl_state["running"]:
+            return {
+                "status": "started",
+                "message": "训练已在后台进行中，请通过状态轮询查看进度。",
+                "auto_ddl": {"running": True, "result": None, "error": None},
+            }
+        # 清空上次结果，避免前端轮询到旧结果误判为本次完成
+        _auto_ddl_state["result"] = None
+        _auto_ddl_state["error"] = None
+        asyncio.create_task(_run_auto_ddl_async())
     return {
         "status": "started",
         "message": "训练已启动，请稍后查看状态。",
@@ -504,6 +525,27 @@ from pathlib import Path as _Path
 
 _LINEAGE_DIR = _Path(__file__).parent.parent / "data/metric_lineage"
 
+# ── _index.json mtime 缓存（文件不变则不重读）─────────────────────────────
+_metric_index_cache: Optional[list] = None
+_metric_index_mtime: float = 0.0
+
+
+def _load_metric_index() -> list:
+    """Load metric _index.json with mtime-based caching."""
+    global _metric_index_cache, _metric_index_mtime
+    index_path = _LINEAGE_DIR / "_index.json"
+    try:
+        mtime = index_path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    if _metric_index_cache is None or mtime != _metric_index_mtime:
+        try:
+            _metric_index_cache = _json.loads(index_path.read_text(encoding="utf-8"))
+            _metric_index_mtime = mtime
+        except Exception:
+            _metric_index_cache = []
+    return _metric_index_cache
+
 
 @router.get("/metrics/catalog")
 async def get_metric_catalog(layer: Optional[str] = None):
@@ -515,7 +557,7 @@ async def get_metric_catalog(layer: Optional[str] = None):
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="指标索引未生成，请先运行 parse_etl_lineage.py")
 
-    index = _json.loads(index_path.read_text())
+    index = list(_load_metric_index())
     if layer:
         index = [r for r in index if r.get("layer") == layer]
 
@@ -549,7 +591,7 @@ async def get_metric_detail(table_name: str):
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="指标索引未生成")
 
-    index = _json.loads(index_path.read_text())
+    index = _load_metric_index()
 
     # 匹配：支持全名或短名
     matched = None
@@ -582,6 +624,79 @@ async def get_metric_lineage_text(table_name: str):
     """返回纯文本血缘报告，便于前端渲染 Markdown"""
     detail = await get_metric_detail(table_name)
     return {"table": table_name, "report": detail.get("report_md", "暂无血缘报告")}
+
+
+@router.get("/metrics/{table_name}/fields")
+async def get_table_metric_fields(table_name: str):
+    """Return field-level dimensions and metrics for one metric-bearing table."""
+    detail = await get_metric_detail(table_name)
+    lineage = detail.get("lineage") or {}
+    final_select = lineage.get("final_select") or {}
+    outputs = final_select.get("output_metrics") or []
+    enrichment = lineage.get("business_enrichment") or {}
+    meanings = enrichment.get("metric_meanings") or {}
+    target_table = (detail.get("meta") or {}).get("target_table", table_name)
+    ddls = _load_ddls()
+    ddl = ddls.get(target_table) or ddls.get(target_table.split(".")[-1]) or ""
+    column_definitions = {
+        column["name"]: column.get("comment", "")
+        for column in _parse_columns(ddl)
+    }
+
+    # GROUP BY uses positional indexes in most generated reports. Fields in
+    # those positions are dimensions even when their SQL expression is complex.
+    group_positions = []
+    for item in final_select.get("group_by") or []:
+        try:
+            group_positions.append(int(str(item)))
+        except (TypeError, ValueError):
+            continue
+    dimension_count = max(group_positions, default=0)
+
+    dimensions = []
+    metrics = []
+    for index, output in enumerate(outputs, start=1):
+        name = output.get("name", "")
+        expression = output.get("expression", "")
+        if not name:
+            continue
+        is_dimension = index <= dimension_count or not bool(output.get("is_aggregate"))
+        item = {
+            "name": name,
+            # Curated business meanings take precedence; DDL comments provide
+            # broad coverage for the remaining fields.
+            "definition": _clean_metadata_text(
+                meanings.get(name) or column_definitions.get(name.lower(), "")
+            ),
+            "expression": expression,
+            "aggregation": _extract_metric_aggregation(expression),
+            "source_fields": sorted(set(_re.findall(r"\b([a-zA-Z_]\w*\.[a-zA-Z_]\w*)\b", expression))),
+        }
+        if is_dimension:
+            # Operational timestamps/constants are attributes, not analysis dimensions.
+            if name not in {"create_time", "update_time", "cost_update_time"}:
+                dimensions.append(item)
+        else:
+            metrics.append(item)
+
+    return {
+        "table": target_table,
+        "summary": enrichment.get("summary", ""),
+        "dimensions": dimensions,
+        "metrics": metrics,
+        "filters": enrichment.get("filter_meanings") or [],
+        "total": len(metrics),
+    }
+
+
+def _extract_metric_aggregation(expression: str) -> str:
+    funcs = _re.findall(
+        r"\b(SUM|MAX|MIN|AVG|COUNT|BITMAP_UNION|BITMAP_COUNT|COUNT_DISTINCT|APPROX_COUNT_DISTINCT)\s*\(",
+        expression,
+        _re.IGNORECASE,
+    )
+    unique = list(dict.fromkeys(func.upper() for func in funcs))
+    return " + ".join(unique) if unique else "EXPRESSION"
 
 
 # ── Persistent lineage graph (MySQL-backed, Kafka/Flink depth) ────────────────
@@ -667,20 +782,58 @@ async def get_node_lineage(
 
 import re as _re
 import os as _os
+import threading as _threading
 
 _ALL_DDLS_PATH = _os.path.join(_os.path.dirname(_os.path.dirname(__file__)), "data", "all_ddls.json")
 _ddls_cache: dict | None = None
+_ddls_mtime: float = 0.0
+_ddls_lock = _threading.Lock()
 
 def _load_ddls() -> dict:
-    global _ddls_cache
-    if _ddls_cache is None:
-        import json as _json
-        try:
-            with open(_ALL_DDLS_PATH, encoding="utf-8") as f:
-                _ddls_cache = _json.load(f)
-        except Exception:
-            _ddls_cache = {}
+    global _ddls_cache, _ddls_mtime
+    # Check if file has been modified since last load
+    try:
+        mtime = _os.path.getmtime(_ALL_DDLS_PATH)
+    except OSError:
+        mtime = 0.0
+    if _ddls_cache is None or mtime != _ddls_mtime:
+        with _ddls_lock:
+            # Double-check after acquiring lock
+            if _ddls_cache is None or mtime != _ddls_mtime:
+                import json as _json
+                try:
+                    with open(_ALL_DDLS_PATH, encoding="utf-8") as f:
+                        _ddls_cache = _json.load(f)
+                    _ddls_mtime = mtime
+                except Exception:
+                    _ddls_cache = {}
     return _ddls_cache
+
+
+def _persist_ddl_snapshot(ddl_map: dict) -> None:
+    """Atomically persist a UTF-8 DDL snapshot and invalidate the memory cache."""
+    global _ddls_cache, _ddls_mtime
+    import json as _json
+    from pathlib import Path as _Path
+
+    target = _Path(_ALL_DDLS_PATH)
+    temp = target.with_suffix(".json.tmp")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp.write_text(
+        _json.dumps(ddl_map, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    _os.replace(temp, target)
+    _ddls_cache = dict(ddl_map)
+    _ddls_mtime = target.stat().st_mtime
+
+
+def _clean_metadata_text(value: object) -> str:
+    """Hide irrecoverably damaged source text instead of leaking mojibake to UI."""
+    text = "" if value is None else str(value)
+    if "\ufffd" in text or "锟斤拷" in text:
+        return "字段注释编码异常，请点击左下角“同步”重新获取元数据"
+    return _re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
 
 _COL_LINE_RE = _re.compile(
     r'^\s*`(\w+)`\s+([a-zA-Z]+(?:\([^)]+\))?)',
@@ -703,7 +856,7 @@ def _parse_columns(ddl: str) -> list[dict]:
         cols.append({
             "name": name,
             "type": m.group(2).lower(),
-            "comment": cm.group(1) if cm else "",
+            "comment": _clean_metadata_text(cm.group(1) if cm else ""),
         })
     return cols
 

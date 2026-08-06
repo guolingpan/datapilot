@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import AsyncGenerator, Protocol, Optional
+from typing import Any, AsyncGenerator, Protocol, Optional
 
 
 class ChatRuntime(Protocol):
@@ -11,4 +11,6 @@ class ChatRuntime(Protocol):
         mode: Optional[str] = None,
         user_id: Optional[str] = None,
         expert: bool = False,
+        expert_id: Optional[str] = None,
+        expert_context: Optional[dict[str, Any]] = None,
     ) -> AsyncGenerator[str, None]: ...

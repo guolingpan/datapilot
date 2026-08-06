@@ -12,7 +12,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
 
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, func, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -217,25 +217,21 @@ class MemoryTTLManager:
     async def _delete_from_qdrant(self, memory_ids: list[str]) -> None:
         """Delete memories from Qdrant collection."""
         try:
-            # Import here to avoid circular dependency
-            from backend.db.memory_models import get_memory_db_manager
-            from qdrant_client import AsyncQdrantClient
+            from backend.services.qdrant_service import get_qdrant_client
+
+            client = get_qdrant_client()
+            if client is None:
+                logger.warning("Qdrant client not initialized — skipping vector deletion")
+                return
 
             settings_import = __import__('backend.config', fromlist=['get_settings'])
             settings = settings_import.get_settings()
-
-            client = AsyncQdrantClient(
-                host=settings.qdrant_host,
-                port=settings.qdrant_port,
-            )
 
             # Delete points
             await client.delete(
                 collection_name=settings.qdrant_collection,
                 points_selector={"points": memory_ids},
             )
-
-            await client.close()
 
             logger.debug(f"Deleted {len(memory_ids)} points from Qdrant")
 
@@ -322,31 +318,25 @@ class MemoryTTLManager:
         Returns: Dict with counts of active, deleted, expired memories
         """
         try:
-            # Count active memories
-            stmt = select(UserMemory).where(UserMemory.is_deleted == False)
-            result = await self.db.execute(stmt)
-            active_count = len(result.scalars().all())
-
-            # Count soft-deleted (pending hard delete)
-            stmt = select(UserMemory).where(
-                (UserMemory.is_deleted == True)
-                & (UserMemory.deletion_marked_at.isnot(None))
+            # Single query with conditional aggregation (avoids 3 full table scans)
+            stmt = select(
+                func.count().filter(UserMemory.is_deleted == False).label("active"),
+                func.count().filter(
+                    (UserMemory.is_deleted == True)
+                    & (UserMemory.deletion_marked_at.isnot(None))
+                ).label("soft_deleted"),
+                func.count().filter(
+                    (UserMemory.is_deleted == False)
+                    & (UserMemory.strength < 0.1)
+                ).label("weak"),
             )
             result = await self.db.execute(stmt)
-            soft_deleted_count = len(result.scalars().all())
-
-            # Count weak memories (strength < 0.1)
-            stmt = select(UserMemory).where(
-                (UserMemory.is_deleted == False)
-                & (UserMemory.strength < 0.1)
-            )
-            result = await self.db.execute(stmt)
-            weak_count = len(result.scalars().all())
+            row = result.one()
 
             return {
-                "active_memories": active_count,
-                "soft_deleted_pending": soft_deleted_count,
-                "weak_memories": weak_count,
+                "active_memories": row.active or 0,
+                "soft_deleted_pending": row.soft_deleted or 0,
+                "weak_memories": row.weak or 0,
                 "scheduler_running": self.scheduler.running if self.scheduler else False,
             }
 

@@ -1,0 +1,63 @@
+# ============================================================
+# 直接依赖（宽松约束）。锁定文件 requirements.txt 由 pip-compile 生成：
+#   python -m pip freeze > /tmp/constraints.txt   # 以当前环境为准
+#   python -m piptools compile backend/requirements.in \
+#       --constraint /tmp/constraints.txt \
+#       --output-file=backend/requirements.txt
+# 注意：本机为 Python 3.13，Docker 镜像为 3.11-slim，
+# 升级依赖后请在 Docker 中回归验证。
+# ============================================================
+
+# ── Phase 1: SQL 解析与血缘 ──────────────────────────────────
+sqlglot>=29.0.0
+pydantic>=2.0.0
+
+# ── Phase 2: Agent 核心引擎 ──────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sse-starlette>=1.8.0           # SSE 流式响应
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+
+# LLM (阿里云百炼 OpenAI-compatible)
+openai>=1.30.0
+
+# Text-to-SQL
+vanna[chromadb,openai]>=0.7.0  # 使用 vanna.legacy.* API
+chromadb>=0.5.0
+
+# StarRocks (MySQL 协议) + 异步 MySQL 驱动
+mysql-connector-python>=9.0.0
+aiomysql>=0.2.0
+
+# ORM + 异步引擎
+SQLAlchemy[asyncio]>=2.0.0
+
+# Agent 记忆系统（向量存储 + 定时任务）
+qdrant-client[fastembed]>=1.9.0
+apscheduler>=3.10.0
+
+# 缓存
+redis[asyncio]>=5.0.0
+
+# 会话存储（本地 SQLite，保留作为 fallback）
+aiosqlite>=0.20.0
+
+# 生产级应用服务器
+gunicorn>=22.0.0
+
+# Neo4j 血缘图谱
+neo4j>=5.0,<6.0
+
+# Graph runtime（实验性，默认 legacy 运行时不需要）
+# 如需 AGENT_RUNTIME=langgraph：pip install -r requirements-langgraph.in
+
+# ── 认证系统 ──────────────────────────────────────────────────
+python-jose[cryptography]>=3.3.0   # JWT 生成与验证
+bcrypt>=4.0.0                      # 密码哈希（直接调用，绕过 passlib 兼容问题）
+python-multipart>=0.0.9            # Form 表单解析（OAuth2PasswordRequestForm）
+
+# ── 测试 ──────────────────────────────────────────────────────
+pytest>=9.0.0
+httpx>=0.27.0                  # FastAPI TestClient
+pytest-asyncio>=0.23.0

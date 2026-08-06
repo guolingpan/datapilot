@@ -16,18 +16,30 @@ function startEdit(id: string, title: string) {
 
 async function confirmRename(id: string) {
   if (editTitle.value.trim()) {
-    await sessionsStore.renameSession(id, editTitle.value.trim())
+    try {
+      await sessionsStore.renameSession(id, editTitle.value.trim())
+    } catch {
+      alert('重命名失败，请重试')
+    }
   }
   editingId.value = null
 }
 
 async function handleDelete(id: string) {
   chatStore.clearSession(id)
-  await sessionsStore.removeSession(id)
+  try {
+    await sessionsStore.removeSession(id)
+  } catch {
+    alert('删除失败，请重试')
+  }
 }
 
 async function createSession() {
-  await sessionsStore.createSession('analytics')
+  try {
+    await sessionsStore.createSession('analytics')
+  } catch {
+    alert('新建对话失败，请重试')
+  }
 }
 </script>
 

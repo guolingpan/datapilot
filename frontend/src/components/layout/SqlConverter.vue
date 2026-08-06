@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
-import axios from 'axios'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import api from '@/composables/useApi'
 import { highlightSQL } from '@/composables/useShiki'
 import { SQL_FUNCTIONS, FN_CATEGORIES, type FnCategory, type SqlFn } from '@/data/sqlFunctions'
 
-const API = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
-
 interface Dialect { key: string; label: string }
+interface ConversionReport {
+  source_parse: string
+  target_parse: string
+  metadata_check: string
+  execution_check: string
+  execution_message: string
+  applied_rules: string[]
+  residual_syntax: string[]
+  missing_tables: string[]
+  missing_columns: string[]
+  manual_review: string[]
+  runnable: boolean
+}
 
 const dialects = ref<Dialect[]>([])
 const fromDialect = ref('hive')
@@ -14,24 +25,26 @@ const toDialect = ref('starrocks')
 
 const inputSQL = ref(`-- 示例：Hive → StarRocks
 SELECT
-  user_id,
-  DATE_FORMAT(create_time, 'yyyy-MM-dd') AS dt,
-  COUNT(DISTINCT order_id) AS order_cnt,
-  SUM(amount) AS total_amt
-FROM dwd.dwd_trade_order
-WHERE dt = '\${date_var}'
-  AND STATUS = 1
-GROUP BY 1, 2`)
+  dt,
+  country_code,
+  SUM(all_income) AS total_income,
+  COUNT(DISTINCT campaign_id) AS campaign_count
+FROM ads.ads_bs_day_report_v3
+WHERE dt = '2026-08-05'
+GROUP BY
+  dt,
+  country_code;`)
 
 const outputSQL   = ref('')
 const warnings    = ref<string[]>([])
 const error       = ref('')
 const converting  = ref(false)
 const copied      = ref(false)
+const conversionReport = ref<ConversionReport | null>(null)
 
 // Validation state
 const validating  = ref(false)
-const validResult = ref<{ valid: boolean; errors: string[] } | null>(null)
+const validResult = ref<{ valid: boolean; errors: string[]; warnings?: string[]; level?: string } | null>(null)
 
 // Token copy toast
 const copiedToken      = ref('')
@@ -40,6 +53,19 @@ const copiedTokenTimer = ref<ReturnType<typeof setTimeout> | null>(null)
 // Highlighted HTML
 const inputHtml  = ref('')
 const outputHtml = ref('')
+
+function checkLabel(value: string): string {
+  return ({
+    passed: '通过', failed: '失败', offline: '离线未验证', blocked: '等待人工确认',
+    unavailable: '元数据不可用', not_run: '未执行', not_applicable: '不适用',
+  } as Record<string, string>)[value] ?? value
+}
+
+function checkClass(value: string): string {
+  if (value === 'passed') return 'text-emerald-400 border-emerald-800/50 bg-emerald-950/30'
+  if (value === 'failed') return 'text-red-400 border-red-800/50 bg-red-950/30'
+  return 'text-amber-400 border-amber-800/50 bg-amber-950/20'
+}
 
 // Textarea / pre refs
 const inputArea = ref<HTMLTextAreaElement | null>(null)
@@ -83,10 +109,10 @@ async function validateFnExample(fnId: string, dialect: string, sql: string) {
   fnValidating.value[key] = true
   fnValidResult.value[key] = null
   try {
-    const { data } = await axios.post(`${API}/api/learn/validate`, { sql, dialect })
+    const { data } = await api.post('/api/learn/validate', { sql, dialect })
     fnValidResult.value[key] = { valid: data.valid, errors: data.errors ?? [] }
-  } catch (e: any) {
-    fnValidResult.value[key] = { valid: false, errors: [e?.message ?? '验证失败'] }
+  } catch (e: unknown) {
+    fnValidResult.value[key] = { valid: false, errors: [e instanceof Error ? e.message : '验证失败'] }
   } finally {
     fnValidating.value[key] = false
   }
@@ -110,7 +136,7 @@ async function convert() {
   warnings.value = []
   validResult.value = null
   try {
-    const { data } = await axios.post(`${API}/api/learn/convert`, {
+    const { data } = await api.post('/api/learn/convert', {
       sql: inputSQL.value,
       from_dialect: fromDialect.value,
       to_dialect: toDialect.value,
@@ -118,8 +144,9 @@ async function convert() {
     outputSQL.value = data.result ?? ''
     warnings.value  = data.warnings ?? []
     error.value     = data.error ?? ''
-  } catch (e: any) {
-    error.value = e?.message ?? '请求失败'
+    conversionReport.value = data.validation_report ?? null
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '请求失败'
   } finally {
     converting.value = false
     await rehighlight()
@@ -131,13 +158,13 @@ async function validateOutput() {
   validating.value = true
   validResult.value = null
   try {
-    const { data } = await axios.post(`${API}/api/learn/validate`, {
+    const { data } = await api.post('/api/learn/validate', {
       sql: outputSQL.value,
       dialect: toDialect.value,
     })
-    validResult.value = { valid: data.valid, errors: data.errors ?? [] }
-  } catch (e: any) {
-    validResult.value = { valid: false, errors: [e?.message ?? '验证请求失败'] }
+    validResult.value = { valid: data.valid, errors: data.errors ?? [], warnings: data.warnings ?? [], level: data.level ?? 'static' }
+  } catch (e: unknown) {
+    validResult.value = { valid: false, errors: [e instanceof Error ? e.message : '验证请求失败'] }
   } finally {
     validating.value = false
   }
@@ -146,7 +173,7 @@ async function validateOutput() {
 async function formatInput() {
   if (!inputSQL.value.trim()) return
   try {
-    const { data } = await axios.post(`${API}/api/learn/format`, {
+    const { data } = await api.post('/api/learn/format', {
       sql: inputSQL.value,
       from_dialect: fromDialect.value,
       to_dialect: fromDialect.value,
@@ -166,14 +193,22 @@ function swapDialects() {
     outputSQL.value = tmpSQL
   }
   validResult.value = null
+  conversionReport.value = null
   rehighlight()
 }
+
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
 async function copyOutput() {
   if (!outputSQL.value) return
   await navigator.clipboard.writeText(outputSQL.value)
   copied.value = true
-  setTimeout(() => copied.value = false, 1500)
+  if (copiedTimer) clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => { copied.value = false; copiedTimer = null }, 1500)
+}
+
+function copyExample(text: string) {
+  navigator.clipboard.writeText(text).catch(() => { /* ignore */ })
 }
 
 const TOKEN_RE = /^[\w$.@#]+$/
@@ -204,10 +239,18 @@ watch(inputSQL, async () => {
 })
 
 onMounted(async () => {
-  const { data } = await axios.get(`${API}/api/learn/dialects`)
-  dialects.value = data.dialects ?? []
-  await rehighlight()
-  await convert()
+  try {
+    const { data } = await api.get('/api/learn/dialects')
+    dialects.value = data.dialects ?? []
+    await rehighlight()
+    await convert()
+  } catch (err) {
+    console.error('[SqlConverter] init failed:', err)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (copiedTimer) clearTimeout(copiedTimer)
 })
 </script>
 
@@ -483,7 +526,7 @@ onMounted(async () => {
                     <!-- 复制 -->
                     <button
                       class="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border border-slate-700 text-slate-400 hover:text-slate-200 hover:border-slate-500 transition-colors ml-auto"
-                      @click="navigator.clipboard.writeText(ex.example)">
+                      @click="copyExample(ex.example)">
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3"/>
@@ -517,6 +560,43 @@ onMounted(async () => {
       </transition>
     </div>
 
+    <!-- ── Conversion validation pipeline ─────────────────────────────── -->
+    <div v-if="conversionReport" class="shrink-0 border-t border-slate-700/60 bg-slate-900/70 px-4 py-3">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xs font-semibold text-slate-300">转换验证报告</span>
+        <span v-if="conversionReport.runnable" class="rounded-full border border-emerald-700/60 bg-emerald-950/50 px-2 py-0.5 text-[10px] text-emerald-300">EXPLAIN 已通过 · 可运行</span>
+        <span v-else class="rounded-full border border-amber-700/60 bg-amber-950/40 px-2 py-0.5 text-[10px] text-amber-300">尚未证明可运行</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <div class="rounded border px-2.5 py-1.5 text-[11px]" :class="checkClass(conversionReport.source_parse)">
+          <span class="block text-slate-500 mb-0.5">源 SQL 严格解析</span>{{ checkLabel(conversionReport.source_parse) }}
+        </div>
+        <div class="rounded border px-2.5 py-1.5 text-[11px]" :class="checkClass(conversionReport.target_parse)">
+          <span class="block text-slate-500 mb-0.5">目标方言解析</span>{{ checkLabel(conversionReport.target_parse) }}
+        </div>
+        <div class="rounded border px-2.5 py-1.5 text-[11px]" :class="checkClass(conversionReport.metadata_check)">
+          <span class="block text-slate-500 mb-0.5">本地元数据</span>{{ checkLabel(conversionReport.metadata_check) }}
+        </div>
+        <div class="rounded border px-2.5 py-1.5 text-[11px]" :class="checkClass(conversionReport.execution_check)">
+          <span class="block text-slate-500 mb-0.5">目标数据库 EXPLAIN</span>{{ checkLabel(conversionReport.execution_check) }}
+        </div>
+      </div>
+      <div v-if="conversionReport.applied_rules.length" class="mt-2 text-[11px] text-cyan-300">
+        已应用规则：{{ conversionReport.applied_rules.join('、') }}
+      </div>
+      <div v-if="conversionReport.residual_syntax.length" class="mt-1 text-[11px] text-red-300">
+        遗留源方言语法：{{ conversionReport.residual_syntax.join('、') }}
+      </div>
+      <div v-if="conversionReport.missing_tables.length" class="mt-1 text-[11px] text-amber-300">
+        本地元数据未找到表：{{ conversionReport.missing_tables.join('、') }}
+      </div>
+      <div v-if="conversionReport.missing_columns.length" class="mt-1 text-[11px] text-amber-300">
+        本地元数据未找到字段：{{ conversionReport.missing_columns.join('、') }}
+      </div>
+      <div v-for="item in conversionReport.manual_review" :key="item" class="mt-1 text-[11px] text-amber-300">需人工确认：{{ item }}</div>
+      <div v-if="conversionReport.execution_message" class="mt-1 text-[11px] text-slate-400">{{ conversionReport.execution_message }}</div>
+    </div>
+
     <!-- ── 校验结果条 ──────────────────────────────────────────────────── -->
     <div v-if="validResult"
       class="shrink-0 border-t px-4 py-2 flex items-start gap-2 text-xs"
@@ -531,9 +611,12 @@ onMounted(async () => {
       </svg>
       <div>
         <span :class="validResult.valid ? 'text-emerald-400' : 'text-red-400'">
-          {{ validResult.valid ? `语法正确（${toDialect} 方言）` : '语法错误' }}
+          {{ validResult.valid
+            ? (validResult.level === 'explain' ? '目标数据库 EXPLAIN 通过' : `仅静态语法通过（${toDialect} 方言）`)
+            : (validResult.level === 'explain' ? '目标数据库 EXPLAIN 失败' : '语法错误') }}
         </span>
         <div v-for="e in validResult.errors" :key="e" class="text-red-300 mt-0.5">{{ e }}</div>
+        <div v-for="w in validResult.warnings" :key="w" class="text-amber-300 mt-0.5">{{ w }}</div>
       </div>
     </div>
 

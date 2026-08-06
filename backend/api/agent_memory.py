@@ -20,6 +20,7 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.api.auth import get_current_user
 from backend.db.memory_models import (
     get_memory_db_manager,
     UserMemory,
@@ -34,6 +35,22 @@ from backend.services.memory.memory_forget_curve import EbbinghausForgetCurve
 from backend.services.memory.memory_lifecycle import MemoryWritePipeline
 
 logger = logging.getLogger(__name__)
+
+# ── Shared LLM client singleton ──────────────────────────────────────────
+_shared_llm = None
+
+def _get_shared_llm():
+    """Return a process-level singleton AsyncOpenAI client."""
+    global _shared_llm
+    if _shared_llm is None:
+        from openai import AsyncOpenAI
+        from backend.config import get_settings
+        settings = get_settings()
+        _shared_llm = AsyncOpenAI(
+            api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url,
+        )
+    return _shared_llm
 
 router = APIRouter(prefix="/api/agent/memory", tags=["agent-memory"])
 
@@ -125,6 +142,7 @@ async def get_db_session() -> AsyncSession:
 async def write_memory(
     req: MemoryWriteRequest,
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Write a new memory.
@@ -137,28 +155,22 @@ async def write_memory(
             MemoryDeduplicator,
             MemoryWriter,
         )
-        from qdrant_client import AsyncQdrantClient
-        from backend.config import get_settings
-        from openai import AsyncOpenAI
+        from backend.services.qdrant_service import get_qdrant_client
 
         settings = get_settings()
 
-        # 1. Generate embedding
-        llm = AsyncOpenAI(
-            api_key=settings.llm_api_key,
-            base_url=settings.llm_base_url,
-        )
+        # 1. Generate embedding (reuse shared LLM client)
+        llm = _get_shared_llm()
         embed_response = await llm.embeddings.create(
             model="text-embedding-3-small",
             input=req.content,
         )
         embedding = embed_response.data[0].embedding
 
-        # 2. Initialize components
-        qdrant = AsyncQdrantClient(
-            host=settings.qdrant_host,
-            port=settings.qdrant_port,
-        )
+        # 2. Initialize components (reuse shared Qdrant client)
+        qdrant = get_qdrant_client()
+        if qdrant is None:
+            raise HTTPException(status_code=503, detail="Qdrant not initialized")
 
         dedup = MemoryDeduplicator(qdrant, llm, settings.llm_model)
         writer = MemoryWriter(session, qdrant)
@@ -203,6 +215,7 @@ async def write_memory(
 async def retrieve_memories(
     req: RetrieveRequest,
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Retrieve relevant memories for a query.
@@ -211,30 +224,24 @@ async def retrieve_memories(
     """
     try:
         import time
-        from qdrant_client import AsyncQdrantClient
-        from backend.config import get_settings
-        from openai import AsyncOpenAI
+        from backend.services.qdrant_service import get_qdrant_client
 
         settings = get_settings()
         start_time = time.time()
 
-        # 1. Generate embedding if not provided
+        # 1. Generate embedding if not provided (reuse shared LLM client)
         if not req.embedding:
-            llm = AsyncOpenAI(
-                api_key=settings.llm_api_key,
-                base_url=settings.llm_base_url,
-            )
+            llm = _get_shared_llm()
             embed_response = await llm.embeddings.create(
                 model="text-embedding-3-small",
                 input=req.query,
             )
             req.embedding = embed_response.data[0].embedding
 
-        # 2. Retrieve memories
-        qdrant = AsyncQdrantClient(
-            host=settings.qdrant_host,
-            port=settings.qdrant_port,
-        )
+        # 2. Retrieve memories (reuse shared Qdrant client)
+        qdrant = get_qdrant_client()
+        if qdrant is None:
+            raise HTTPException(status_code=503, detail="Qdrant not initialized")
 
         retriever = MemoryRetriever(session, qdrant)
         memories = await retriever.retrieve(
@@ -275,6 +282,7 @@ async def list_memories(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     List all memories for a user.
@@ -301,20 +309,34 @@ async def list_memories(
         result = await session.execute(stmt)
         memories = result.scalars().all()
 
-        # Count total
-        count_stmt = select(UserMemory).where(
+        # Count total (use func.count() — avoids loading all rows)
+        from sqlalchemy import func
+
+        count_stmt = select(func.count()).select_from(UserMemory).where(
             and_(
                 UserMemory.user_id == user_id,
                 UserMemory.is_deleted == False,
             )
         )
         count_result = await session.execute(count_stmt)
-        total = len(count_result.scalars().all())
+        total = count_result.scalar() or 0
 
-        # Count by type
-        episodic = sum(1 for m in memories if m.memory_type == "episodic")
-        semantic = sum(1 for m in memories if m.memory_type == "semantic")
-        procedural = sum(1 for m in memories if m.memory_type == "procedural")
+        # Count by type (query DB, not just the paginated page)
+        type_stmt = (
+            select(UserMemory.memory_type, func.count())
+            .where(
+                and_(
+                    UserMemory.user_id == user_id,
+                    UserMemory.is_deleted == False,
+                )
+            )
+            .group_by(UserMemory.memory_type)
+        )
+        type_result = await session.execute(type_stmt)
+        type_counts = {row[0]: row[1] for row in type_result.all()}
+        episodic = type_counts.get("episodic", 0)
+        semantic = type_counts.get("semantic", 0)
+        procedural = type_counts.get("procedural", 0)
 
         return MemoryListResponse(
             memories=[
@@ -347,6 +369,7 @@ async def delete_memory(
     memory_id: str,
     user_id: str = Query(...),
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Delete a memory (soft delete, purged after 7 days).
@@ -386,6 +409,7 @@ async def delete_memory(
 async def submit_feedback(
     req: MemoryFeedbackRequest,
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Submit feedback on a memory (for learning).
@@ -420,6 +444,7 @@ async def submit_feedback(
 async def get_analytics(
     user_id: Optional[str] = None,
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Get system-wide memory analytics.
@@ -427,7 +452,7 @@ async def get_analytics(
     If user_id provided, get per-user stats.
     """
     try:
-        from sqlalchemy import select
+        from sqlalchemy import select, func
 
         forget_curve = EbbinghausForgetCurve(session)
         ttl_mgr = MemoryTTLManager(session)
@@ -435,13 +460,20 @@ async def get_analytics(
         if user_id:
             stats = await forget_curve.get_stability_stats(user_id)
         else:
-            # Global stats
-            stmt = select(UserMemory)
-            result = await session.execute(stmt)
-            all_memories = result.scalars().all()
+            # Global stats — use SQL aggregation instead of loading all rows
+            total_stmt = select(func.count()).select_from(UserMemory)
+            total = (await session.execute(total_stmt)).scalar() or 0
+
+            type_stmt = (
+                select(UserMemory.memory_type, func.count())
+                .group_by(UserMemory.memory_type)
+            )
+            type_result = await session.execute(type_stmt)
+            by_type = {row[0]: row[1] for row in type_result.all()}
+
             stats = {
-                "total": len(all_memories),
-                "by_type": {},
+                "total": total,
+                "by_type": by_type,
             }
 
         cleanup_stats = await ttl_mgr.get_cleanup_stats()
@@ -467,6 +499,7 @@ async def get_memory_strength(
     memory_id: str,
     user_id: str = Query(...),
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Check memory strength and explain it.
@@ -512,6 +545,7 @@ async def trigger_cleanup(
     user_id: Optional[str] = None,
     dry_run: bool = Query(False),
     session: AsyncSession = Depends(get_db_session),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Trigger manual memory cleanup.

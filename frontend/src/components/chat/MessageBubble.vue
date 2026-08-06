@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import type { ChatBubble } from '@/types'
 import { highlightSQL } from '@/composables/useShiki'
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer.vue'
 import SqlDiffViewer from '@/components/chat/SqlDiffViewer.vue'
+import { useChatStore } from '@/stores/chat'
 
 const props = defineProps<{ bubble: ChatBubble }>()
+const chatStore = useChatStore()
 
 const isUser = computed(() => props.bubble.role === 'user')
 const isStreaming = computed(() => props.bubble.status === 'streaming')
@@ -17,22 +19,34 @@ const hasError = computed(() => props.bubble.status === 'error')
 const sqlHtml = ref<string>('')
 const sqlCopied = ref(false)
 
-// 高亮 SQL（sql 变化时重新渲染）
+// 高亮 SQL — 带 200ms 防抖，避免流式输出时每个 token 都触发
+let highlightTimer: ReturnType<typeof setTimeout> | null = null
 watch(
   () => props.bubble.sql,
-  async (sql) => {
+  (sql) => {
     if (!sql) { sqlHtml.value = ''; return }
-    sqlHtml.value = await highlightSQL(sql)
+    if (highlightTimer) clearTimeout(highlightTimer)
+    highlightTimer = setTimeout(async () => {
+      highlightTimer = null
+      sqlHtml.value = await highlightSQL(sql)
+    }, 200)
   },
   { immediate: true },
 )
 
+let copyTimer: ReturnType<typeof setTimeout> | null = null
 async function copySQL() {
   if (!props.bubble.sql) return
   await navigator.clipboard.writeText(props.bubble.sql)
   sqlCopied.value = true
-  setTimeout(() => { sqlCopied.value = false }, 2000)
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { sqlCopied.value = false }, 2000)
 }
+
+onBeforeUnmount(() => {
+  if (highlightTimer) clearTimeout(highlightTimer)
+  if (copyTimer) clearTimeout(copyTimer)
+})
 
 function formatTime(ts: number) {
   return new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
@@ -145,14 +159,17 @@ function formatTime(ts: number) {
       </div>
 
       <!-- 血缘提示 -->
-      <div v-if="bubble.lineage"
-        class="flex items-center gap-2 text-xs text-blue-300 bg-blue-950/30 border border-blue-800/40 rounded-lg px-3 py-2.5">
+      <button v-if="bubble.lineage"
+        type="button"
+        class="w-full flex items-center gap-2 text-xs text-blue-300 bg-blue-950/30 border border-blue-800/40 rounded-lg px-3 py-2.5 hover:bg-blue-900/40 hover:border-blue-600/60 transition-colors text-left"
+        @click="chatStore.openRightPanel()">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
         </svg>
-        血缘图谱已更新至右侧面板
-      </div>
+        <span>查看右侧血缘图谱</span>
+        <span class="ml-auto text-blue-400">打开 →</span>
+      </button>
 
       <!-- 时间戳 -->
       <p class="text-[11px] text-slate-600 pl-0.5">{{ formatTime(bubble.timestamp) }}</p>

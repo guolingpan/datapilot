@@ -145,11 +145,8 @@ class NL2SQLSkill(BaseSkill):
             # 在线模式：先查 Redis 缓存，命中则跳过 DB 执行
             from backend.services.redis_service import get_cached_query_result, set_cached_query_result
 
-            cached = None
-            try:
-                cached = await get_cached_query_result(sql)
-            except Exception:
-                pass
+            # get_cached_query_result 内部 _try_redis 吞掉所有异常，绝不外抛，无需再包一层
+            cached = await get_cached_query_result(sql)
 
             if cached:
                 logger.info("NL2SQL cache hit for sql hash")
@@ -160,11 +157,8 @@ class NL2SQLSkill(BaseSkill):
                 yield self._thinking("正在 StarRocks 中执行查询...")
                 try:
                     columns, rows = await self._starrocks.execute_query(sql, max_rows=MAX_RESULT_ROWS)
-                    # 写缓存（fire-and-forget）
-                    try:
-                        await set_cached_query_result(sql, columns, rows)
-                    except Exception:
-                        pass
+                    # 写缓存（fire-and-forget；set_cached_query_result 内部吞错，绝不外抛）
+                    await set_cached_query_result(sql, columns, rows)
                 except Exception as exc:
                     err = str(exc)
                     if "unknown table" in err.lower() or "doesn't exist" in err.lower():

@@ -28,8 +28,8 @@ const HEADER_H = 36
 const ROW_H = 28
 const ROW_H_COMMENT = 40
 
-function rowH(col: ColNodeData) {
-  return col.comment ? ROW_H_COMMENT : ROW_H
+function rowH(col?: ColNodeData) {
+  return col?.comment ? ROW_H_COMMENT : ROW_H
 }
 
 function handleTopForRow(cols: ColNodeData[], rowIndex: number): string {

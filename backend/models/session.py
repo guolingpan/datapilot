@@ -4,7 +4,7 @@ Session & Message Pydantic models.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -29,6 +29,8 @@ class Session(BaseModel):
     title: str = "新对话"
     mode: SessionMode = "analytics"
     user_id: Optional[str] = None  # 用户标识符（浏览器匿名 UUID 或登录 ID）
+    expert_id: Optional[str] = None
+    expert_context: Optional[Dict[str, Any]] = None
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
     message_count: int = 0
@@ -40,11 +42,15 @@ class CreateSessionRequest(BaseModel):
     title: str = "新对话"
     mode: SessionMode = "analytics"
     user_id: Optional[str] = None  # 用户标识符
+    expert_id: Optional[str] = None
+    expert_context: Optional[Dict[str, Any]] = None
 
 
 class UpdateSessionRequest(BaseModel):
     title: Optional[str] = None
     mode: Optional[SessionMode] = None
+    expert_id: Optional[str] = None
+    expert_context: Optional[Dict[str, Any]] = None
 
 
 class ChatRequest(BaseModel):
@@ -53,6 +59,8 @@ class ChatRequest(BaseModel):
     mode: Optional[SessionMode] = None
     user_id: Optional[str] = None  # 用户标识符
     expert: bool = False            # True = 专家模式，使用 llm_expert_model
+    expert_id: Optional[str] = None
+    expert_context: Optional[Dict[str, Any]] = None
 
 
 class SessionListResponse(BaseModel):

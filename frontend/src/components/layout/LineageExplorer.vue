@@ -5,10 +5,18 @@ import { MiniMap } from '@vue-flow/minimap'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/minimap/dist/style.css'
 import dagre from '@dagrejs/dagre'
-import { lineageApi, trainingApi, type LineagePatch } from '@/api'
+import { lineageApi, type LineagePatch, type MetricField, type TableMetricFields } from '@/api'
 import TableCardNode from '@/components/lineage/TableCardNode.vue'
 import SystemNode from '@/components/lineage/SystemNode.vue'
 import ColumnGroupNode from '@/components/lineage/ColumnGroupNode.vue'
+import KnowledgeBaseCard from '@/components/lineage/KnowledgeBaseCard.vue'
+import { useChatStore } from '@/stores/chat'
+import type { GraphNode, GraphEdge, Column, ColChainStep, TableGroupEntry, ColEdgeEntry } from '@/components/lineage/lineageTypes'
+import {
+  NODE_TYPE_CONFIG, LAYER_COLORS,
+  nodeColor, minimapNodeColor, isTableNode, nodeTypeLabel, calcNodeDims,
+  transformColor, transformLabel,
+} from '@/components/lineage/lineageConstants'
 
 // ── Custom node types ─────────────────────────────────────────────────────────
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,97 +25,7 @@ const nodeTypes: Record<string, any> = {
   system:      markRaw(SystemNode),
   columnGroup: markRaw(ColumnGroupNode),
 }
-
-// ── Data interfaces ───────────────────────────────────────────────────────────
-interface GraphNode {
-  id: string
-  node_type: string
-  name: string
-  layer?: string
-  description?: string
-  meta_json?: string
-}
-
-interface GraphEdge {
-  source_id: string
-  target_id: string
-  edge_type?: string
-  label?: string
-}
-
-interface Column {
-  name: string
-  type: string
-  comment: string
-}
-
-interface ColChainStep {
-  table_id: string
-  table_name: string
-  node_type: string
-  layer?: string
-  col: string
-  transform_type?: string | null
-  terminal: boolean
-  reason?: string
-}
-
-// ── Visual config ─────────────────────────────────────────────────────────────
-const NODE_TYPE_CONFIG: Record<string, { color: string; icon: string; label: string }> = {
-  mysql_db:    { color: '#f97316', icon: 'M', label: 'MySQL' },
-  kafka_topic: { color: '#eab308', icon: 'K', label: 'Kafka' },
-  flink_job:   { color: '#06b6d4', icon: 'F', label: 'Flink' },
-  sr_table:    { color: '#6366f1', icon: 'T', label: 'StarRocks' },
-  sr_view:     { color: '#8b5cf6', icon: 'V', label: 'View' },
-  spark_job:   { color: '#10b981', icon: 'S', label: 'Spark' },
-  hive_table:  { color: '#ec4899', icon: 'H', label: 'Hive' },
-}
-
-const LAYER_COLORS: Record<string, string> = {
-  ods: '#64748b', src: '#475569',
-  dwd: '#3b82f6', dwm: '#8b5cf6',
-  dws: '#10b981', ads: '#f59e0b',
-  dim: '#ec4899', cms: '#14b8a6',
-}
-
-function nodeColor(n: GraphNode): string {
-  if (n.node_type === 'sr_table' || n.node_type === 'sr_view' || n.node_type === 'hive_table') {
-    const layer = n.layer ?? (n.name.split('.')[0] ?? '')
-    return LAYER_COLORS[layer] ?? '#6366f1'
-  }
-  return NODE_TYPE_CONFIG[n.node_type]?.color ?? '#6366f1'
-}
-
-function minimapNodeColor(node: Node): string {
-  const data = node.data as { layer?: string; node_type?: string; isStub?: boolean } | undefined
-  if (data?.isStub) return '#1e293b'
-  const layer = data?.layer ?? ''
-  return LAYER_COLORS[layer] ?? NODE_TYPE_CONFIG[data?.node_type ?? '']?.color ?? '#6366f1'
-}
-
-function isTableNode(n: GraphNode): boolean {
-  return n.node_type === 'sr_table' || n.node_type === 'sr_view' || n.node_type === 'hive_table'
-}
-
-function nodeTypeLabel(t: string): string {
-  return NODE_TYPE_CONFIG[t]?.label ?? t
-}
-
-// ── Node dimensions ───────────────────────────────────────────────────────────
-const CARD_W   = 220
-const HEADER_H = 36
-const COL_H    = 24
-const MAX_COLS = 8
-const SYS_W    = 160
-const SYS_H    = 100
-
-function calcNodeDims(n: GraphNode, cols: Column[]): { w: number; h: number } {
-  if (!isTableNode(n)) return { w: SYS_W, h: SYS_H }
-  if (cols.length === 0) return { w: CARD_W, h: HEADER_H + 16 }
-  const visible = Math.min(cols.length, MAX_COLS)
-  const extra = cols.length > MAX_COLS ? 22 : 6
-  return { w: CARD_W, h: HEADER_H + visible * COL_H + extra }
-}
+const chatStore = useChatStore()
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const searchQuery   = ref('')
@@ -138,16 +56,6 @@ const colChains         = ref(new Map<string, ColChainStep[]>())
 const colChainLoading   = ref(new Set<string>())
 
 // ── Trace mode ────────────────────────────────────────────────────────────────
-type TableGroupEntry = {
-  table_id: string; table_name: string
-  layer?: string; node_type?: string
-  col_nodes: { name: string; type: string; comment: string }[]
-}
-type ColEdgeEntry = {
-  source_table: string; target_table: string
-  source_col: string; target_col: string; transform_type: string
-}
-
 const tracingCol      = ref<string | null>(null)
 const fullTableGroups = ref<TableGroupEntry[]>([])
 const fullRawColEdges = ref<ColEdgeEntry[]>([])
@@ -157,111 +65,88 @@ const collapsedTables = ref<Set<string>>(new Set())
 const navStack   = ref<{ node: GraphNode; mode: 'table' | 'field' }[]>([])
 const canGoBack  = computed(() => navStack.value.length > 0)
 
-// ── P1: Training status ───────────────────────────────────────────────────────
-interface TrainingCounts { total: number; ddl: number; sql: number; doc: number }
-const trainingCounts = ref<TrainingCounts | null>(null)
+// ── P1: Knowledge base stats / DDL sync → KnowledgeBaseCard.vue ──────────────
+onUnmounted(() => {
+  if (fitViewTimer) clearTimeout(fitViewTimer)
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer)
+})
 
-async function loadTrainingStatus() {
-  try {
-    const res = await trainingApi.status()
-    const td = res.training_data as Record<string, number> | undefined
-    if (td) {
-      trainingCounts.value = {
-        total: (td.total as number) ?? 0,
-        ddl:   (td.ddl   as number) ?? 0,
-        sql:   (td.sql   as number) ?? 0,
-        doc:   (td.doc   as number) ?? 0,
-      }
-    }
-  } catch { /* silent */ }
-}
-
-// ── DDL sync training ─────────────────────────────────────────────────────────
-const ddlLoading  = ref(false)
-const ddlMsg      = ref('')
-const ddlSuccess  = ref(true)
-let   ddlPollTimer: ReturnType<typeof setInterval> | null = null
-
-function stopDdlPoll() {
-  if (ddlPollTimer != null) { clearInterval(ddlPollTimer); ddlPollTimer = null }
-}
-async function pollDdlStatus() {
-  try {
-    const res = await trainingApi.status()
-    const ad = res.auto_ddl
-    if (!ad || ad.running) return
-    if (!ad.result && !ad.error) return
-    stopDdlPoll()
-    ddlLoading.value = false
-    if (ad.error) { ddlMsg.value = ad.error; ddlSuccess.value = false }
-    else { ddlMsg.value = ad.result?.message ?? '训练已结束'; ddlSuccess.value = true }
-    loadTrainingStatus()
-  } catch { /* silent */ }
-}
-async function triggerAutoDDL() {
-  ddlLoading.value = true; ddlMsg.value = '训练中...'; ddlSuccess.value = true
-  stopDdlPoll()
-  try {
-    const res = await trainingApi.autoDDL()
-    if (res.status === 'started') {
-      ddlPollTimer = setInterval(pollDdlStatus, 1500)
-      await pollDdlStatus()
-    } else {
-      ddlMsg.value = (res as { message?: string }).message ?? '训练完成'
-      ddlLoading.value = false
-    }
-  } catch (err: unknown) {
-    stopDdlPoll(); ddlLoading.value = false
-    const isTimeout = err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'ECONNABORTED'
-    ddlMsg.value = isTimeout ? '请求超时' : '无法启动训练，请检查 StarRocks 连接'
-    ddlSuccess.value = false
-  }
-}
-onUnmounted(stopDdlPoll)
-
-// ── P2: Metrics catalog ───────────────────────────────────────────────────────
-interface MetricEntry { table: string; layer: string; source_tables: string[]; parse_error: boolean }
-const metricsData      = ref<Record<string, MetricEntry[]> | null>(null)
-const metricsTotal     = ref(0)
+// ── P2: Field-level metrics for the selected table ───────────────────────────
+const metricFieldsData = ref<TableMetricFields | null>(null)
 const metricsLoading   = ref(false)
 const metricsSearch    = ref('')
-const expandedMetric   = ref<string | null>(null)
-const metricDetailData = ref<{ table: string; lineage: Record<string, unknown>; report_md?: string } | null>(null)
-const metricDetailLoading = ref(false)
-
-const filteredMetrics = computed<[string, MetricEntry[]][]>(() => {
-  if (!metricsData.value) return []
+const selectedMetric   = ref<MetricField | null>(null)
+const dimensionsOpen   = ref(false)
+const rightPanelWidth  = ref(380)
+const resizingRightPanel = ref(false)
+const filteredMetricFields = computed<MetricField[]>(() => {
+  if (!metricFieldsData.value) return []
   const q = metricsSearch.value.trim().toLowerCase()
-  return Object.entries(metricsData.value)
-    .map(([layer, entries]) => [
-      layer,
-      q ? entries.filter(e => e.table.toLowerCase().includes(q)) : entries,
-    ] as [string, MetricEntry[]])
-    .filter(([, entries]) => entries.length > 0)
+  return q
+    ? metricFieldsData.value.metrics.filter(metric =>
+        metric.name.toLowerCase().includes(q) || metric.definition.toLowerCase().includes(q)
+      )
+    : metricFieldsData.value.metrics
 })
 
 async function loadMetrics() {
-  if (metricsData.value) return
+  if (!selectedNode.value || !isTableNode(selectedNode.value)) {
+    metricFieldsData.value = null
+    return
+  }
   metricsLoading.value = true
+  selectedMetric.value = null
   try {
-    const res = await lineageApi.metricCatalog()
-    metricsData.value  = res.by_layer
-    metricsTotal.value = res.total
-  } catch { /* silent */ } finally {
+    metricFieldsData.value = await lineageApi.metricFields(selectedNode.value.name)
+  } catch (e) {
+    console.error('[LineageExplorer] load metric fields failed:', e)
+    metricFieldsData.value = null
+  } finally {
     metricsLoading.value = false
   }
 }
 
-async function showMetricDetail(tableName: string) {
-  if (expandedMetric.value === tableName) { expandedMetric.value = null; return }
-  expandedMetric.value     = tableName
-  metricDetailData.value   = null
-  metricDetailLoading.value = true
-  try {
-    metricDetailData.value = await lineageApi.metricDetail(tableName)
-  } catch { /* silent */ } finally {
-    metricDetailLoading.value = false
+function openMetricDetail(metric: MetricField) {
+  selectedMetric.value = metric
+}
+
+function beginRightPanelResize(event: MouseEvent) {
+  event.preventDefault()
+  resizingRightPanel.value = true
+  const startX = event.clientX
+  const startWidth = rightPanelWidth.value
+  const onMove = (moveEvent: MouseEvent) => {
+    rightPanelWidth.value = Math.min(600, Math.max(320, startWidth + startX - moveEvent.clientX))
   }
+  const onUp = () => {
+    resizingRightPanel.value = false
+    window.removeEventListener('mousemove', onMove)
+    window.removeEventListener('mouseup', onUp)
+  }
+  window.addEventListener('mousemove', onMove)
+  window.addEventListener('mouseup', onUp)
+}
+
+function cleanDisplayText(value: unknown): string {
+  if (value == null) return ''
+  let text = typeof value === 'string' ? value : JSON.stringify(value, null, 2)
+  if (text.includes('\uFFFD') || text.includes('锟斤拷')) {
+    return '原始元数据编码异常，请点击左下角“同步”重新获取'
+  }
+  text = text
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+
+  // Repair the common case where UTF-8 bytes were decoded as Latin-1.
+  if (/[ÃÂ]/.test(text)) {
+    try {
+      const bytes = Uint8Array.from(text, char => char.charCodeAt(0))
+      const repaired = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+      if (!repaired.includes('\uFFFD')) text = repaired
+    } catch { /* keep the original text when it is not mojibake */ }
+  }
+  return text
 }
 
 // ── P3: SQL analysis panel ────────────────────────────────────────────────────
@@ -298,21 +183,21 @@ async function analyzeSqlInput() {
     if (!tableNodes.length) { sqlAnalyzeErr.value = '未解析出表级血缘关系'; return }
 
     // 以 target_table 对应的节点作为中心
-    const centerId = tableNodes.find(n => n.name === rawNodes.target_table)?.id ?? tableNodes[0].id
+    const centerId = tableNodes.find(n => n.name === rawNodes.target_table)?.id ?? tableNodes[0]!.id
 
     graphNodes.value      = tableNodes
     graphEdges.value      = tableEdges
     downstreamStubs.value = []
     flowNodes.value       = []
     flowEdges.value       = []
-    selectedNode.value    = tableNodes.find(n => n.id === centerId) ?? tableNodes[0]
+    selectedNode.value    = tableNodes.find(n => n.id === centerId) ?? tableNodes[0]!
     showSqlPanel.value    = false
     viewMode.value        = 'table'
     await fetchColumnsForGraph()
     const { nodes, edges } = buildFlowGraph(tableNodes, tableEdges, centerId, [])
     flowNodes.value = nodes
     flowEdges.value = edges
-    setTimeout(() => fitView({ padding: 0.12, duration: 400 }), 50)
+    scheduleFitView({ padding: 0.12, duration: 400 })
   } catch (e: unknown) {
     sqlAnalyzeErr.value = (e as Error)?.message ?? '分析失败'
   } finally {
@@ -332,7 +217,9 @@ async function loadPatches() {
   try {
     const res = await lineageApi.listPatches()
     patches.value = res.patches
-  } catch { /* silent */ } finally {
+  } catch (e) {
+    console.error('[LineageExplorer] loadPatches failed:', e)
+  } finally {
     patchesLoading.value = false
   }
 }
@@ -356,21 +243,12 @@ async function submitPatch() {
     patches.value.unshift(res.patch)
     showPatchForm.value = false
     newPatch.value = { source_table: '', target_table: '', description: '', tool: 'manual', created_by: 'admin' }
-  } catch { /* silent */ } finally {
+  } catch (e) {
+    console.error('[LineageExplorer] submitPatch failed:', e)
+    alert('保存血缘补丁失败，请重试')
+  } finally {
     patchSaving.value = false
   }
-}
-
-function transformColor(type: string | null | undefined): string {
-  if (type === 'AGGREGATION')    return '#f97316'
-  if (type === 'TRANSFORMATION') return '#8b5cf6'
-  return '#475569'
-}
-
-function transformLabel(type: string | null | undefined): string {
-  if (type === 'AGGREGATION')    return 'AGGREGATION'
-  if (type === 'TRANSFORMATION') return 'TRANSFORMATION'
-  return 'IDENTITY'
 }
 
 async function traceColumn(col: string) {
@@ -435,10 +313,10 @@ function enterTraceMode(col: string, chain: ColChainStep[]) {
 
   const miniEdges: ColEdgeEntry[] = chain.slice(1).map((step, i) => ({
     source_table:   step.table_id,
-    target_table:   chain[i].table_id,
+    target_table:   chain[i]!.table_id,
     source_col:     step.col,
-    target_col:     chain[i].col,
-    transform_type: chain[i].transform_type ?? 'IDENTITY',
+    target_col:     chain[i]!.col,
+    transform_type: chain[i]!.transform_type ?? 'IDENTITY',
   }))
 
   rawColEdges.value = miniEdges
@@ -446,7 +324,7 @@ function enterTraceMode(col: string, chain: ColChainStep[]) {
   const { nodes } = buildColumnFlowGraph(miniTG, miniEdges, selectedNode.value!.id)
   flowNodes.value = nodes
   applyEdgeHighlight()
-  setTimeout(() => fitView({ padding: 0.15, duration: 400 }), 50)
+  scheduleFitView({ padding: 0.15, duration: 400 })
 }
 
 function exitTraceMode() {
@@ -462,16 +340,27 @@ watch(() => selectedNode.value?.id, () => {
   colChains.value       = new Map()
   colChainLoading.value = new Set()
   if (selectedNode.value) ensureColumnsLoaded(selectedNode.value)
+  if (activeRightTab.value === 'metrics') loadMetrics()
 })
 
 // ESC to exit trace mode
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && tracingCol.value) exitTraceMode()
 }
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
-  loadTrainingStatus()
   loadPatches()
+  const pendingTarget = chatStore.consumeFullLineageTarget()
+  if (pendingTarget) {
+    searchQuery.value = pendingTarget
+    await runSearch()
+    const lower = pendingTarget.toLowerCase()
+    const exact = searchResults.value.find(node =>
+      node.name.toLowerCase() === lower || node.name.toLowerCase().split('.').pop() === lower.split('.').pop()
+    )
+    if (exact) await loadLineage(exact, false)
+    else searchError.value = `未找到 ${pendingTarget}`
+  }
 })
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
@@ -484,13 +373,13 @@ function applyEdgeHighlight() {
   for (const col of expandedCols.value) {
     const chain = colChains.value.get(col) ?? []
     for (let i = 1; i < chain.length; i++) {
-      lit.add(`${chain[i].table_id}|${chain[i].col}|${chain[i-1].table_id}|${chain[i-1].col}`)
+      lit.add(`${chain[i]!.table_id}|${chain[i]!.col}|${chain[i-1]!.table_id}|${chain[i-1]!.col}`)
     }
   }
 
   const hasHighlight = lit.size > 0
 
-  flowEdges.value = rawColEdges.value.map((e, i) => {
+  const fedges: Edge[] = rawColEdges.value.map((e, i) => {
     const key = `${e.source_table}|${e.source_col}|${e.target_table}|${e.target_col}`
     const active = !hasHighlight || lit.has(key)
     const baseColor = TRANSFORM_COLORS[e.transform_type] ?? '#334155'
@@ -515,6 +404,7 @@ function applyEdgeHighlight() {
       labelStyle: { fill: baseColor, fontSize: '9px', fontWeight: 600 },
     }
   })
+  flowEdges.value = fedges
 }
 
 watch([expandedCols, colChains], applyEdgeHighlight, { deep: true })
@@ -578,6 +468,15 @@ watch(downDepthValue, () => {
   if (downDepthTimer) clearTimeout(downDepthTimer)
   downDepthTimer = setTimeout(() => { loadLineage(selectedNode.value!) }, 400)
 })
+
+// Managed timers for fitView and copyFeedback (prevents memory leaks)
+let fitViewTimer: ReturnType<typeof setTimeout> | null = null
+function scheduleFitView(opts: Parameters<typeof fitView>[0], delay = 50) {
+  if (fitViewTimer) clearTimeout(fitViewTimer)
+  fitViewTimer = setTimeout(() => { fitView(opts); fitViewTimer = null }, delay)
+}
+
+let copyFeedbackTimer: ReturnType<typeof setTimeout> | null = null
 
 // ── Columns fetch ─────────────────────────────────────────────────────────────
 async function ensureColumnsLoaded(node: GraphNode) {
@@ -884,8 +783,9 @@ async function loadColumnGraph(node: GraphNode, pushHistory = true) {
     const { nodes } = buildColumnFlowGraph(res.table_groups, res.col_edges, node.id, collapsedTables.value)
     flowNodes.value = nodes
     applyEdgeHighlight()
-    setTimeout(() => fitView({ padding: 0.12, duration: 400 }), 50)
-  } catch {
+    scheduleFitView({ padding: 0.12, duration: 400 })
+  } catch (e) {
+    console.error('[LineageExplorer] column graph load failed:', e)
     graphError.value = `加载 ${node.name} 字段图谱失败`
   } finally {
     graphLoading.value = false
@@ -900,7 +800,7 @@ function rebuildFieldGraph() {
   flowNodes.value = nodes
   rawColEdges.value = fullRawColEdges.value
   applyEdgeHighlight()
-  setTimeout(() => fitView({ padding: 0.12, duration: 300 }), 50)
+  scheduleFitView({ padding: 0.12, duration: 300 })
 }
 
 async function toggleTableCollapse(tableId: string) {
@@ -915,7 +815,9 @@ async function toggleTableCollapse(tableId: string) {
         fullTableGroups.value = fullTableGroups.value.map(t =>
           t.table_id === tableId ? { ...t, col_nodes: cols } : t,
         )
-      } catch { /* show empty columns gracefully */ }
+      } catch (e) {
+        console.warn('[LineageExplorer] column fetch for expand failed:', e)
+      }
     }
     next.delete(tableId)
   } else {
@@ -927,7 +829,7 @@ async function toggleTableCollapse(tableId: string) {
 
 async function goBack() {
   if (!navStack.value.length) return
-  const entry = navStack.value[navStack.value.length - 1]
+  const entry = navStack.value[navStack.value.length - 1]!
   navStack.value = navStack.value.slice(0, -1)
   if (entry.mode === 'table') await loadLineage(entry.node, false)
   else await loadColumnGraph(entry.node, false)
@@ -992,8 +894,9 @@ async function loadLineage(node: GraphNode, pushHistory = true) {
     )
     flowNodes.value = nodes
     flowEdges.value = edges
-    setTimeout(() => fitView({ padding: 0.12, duration: 400 }), 50)
-  } catch {
+    scheduleFitView({ padding: 0.12, duration: 400 })
+  } catch (e) {
+    console.error('[LineageExplorer] lineage graph load failed:', e)
     graphError.value = `加载 ${node.name} 血缘失败`
   } finally {
     graphLoading.value = false
@@ -1032,8 +935,10 @@ async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text)
     copyFeedback.value = '已复制'
-    setTimeout(() => { copyFeedback.value = '' }, 1500)
-  } catch {
+    if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer)
+    copyFeedbackTimer = setTimeout(() => { copyFeedback.value = ''; copyFeedbackTimer = null }, 1500)
+  } catch (e) {
+    console.warn('[LineageExplorer] clipboard copy failed:', e)
     copyFeedback.value = '复制失败'
   }
 }
@@ -1045,7 +950,7 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
 </script>
 
 <template>
-  <div class="flex h-full bg-slate-900 text-slate-200 overflow-hidden">
+  <div class="relative flex h-full bg-slate-900 text-slate-200 overflow-hidden" :class="resizingRightPanel ? 'select-none cursor-col-resize' : ''">
 
     <!-- ── Left: Search panel ─────────────────────────────────────────────────── -->
     <div class="w-60 shrink-0 border-r border-slate-700 flex flex-col bg-slate-800/60">
@@ -1142,45 +1047,8 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
         </div>
       </div>
 
-      <!-- 知识库统计 -->
-      <div class="px-3 py-2 border-t border-slate-700 bg-slate-900/40 shrink-0">
-        <div class="flex items-center justify-between mb-1.5">
-          <div>
-            <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">知识库</span>
-            <p class="text-[9px] text-slate-700 mt-0.5 leading-tight">ChromaDB 向量训练数据</p>
-          </div>
-          <button
-            @click="triggerAutoDDL"
-            :disabled="ddlLoading"
-            class="flex items-center gap-1 px-2 py-1 rounded text-[9px] bg-slate-700/60 hover:bg-slate-700 text-slate-400 hover:text-slate-200 disabled:opacity-50 transition-colors border border-slate-700"
-            title="从 StarRocks 同步 DDL 到知识库"
-          >
-            <svg v-if="!ddlLoading" class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <svg v-else class="w-2.5 h-2.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            {{ ddlLoading ? '同步中' : '同步' }}
-          </button>
-        </div>
-        <p v-if="ddlMsg" class="text-[9px] mb-1.5" :class="ddlSuccess ? 'text-teal-400' : 'text-red-400'">{{ ddlMsg }}</p>
-        <div v-if="trainingCounts" class="grid grid-cols-3 gap-1 text-center">
-          <div class="bg-slate-800/60 rounded px-1 py-1" title="建表语句（表结构）">
-            <div class="text-[11px] font-mono font-semibold text-blue-300">{{ trainingCounts.ddl }}</div>
-            <div class="text-[9px] text-slate-600">DDL</div>
-          </div>
-          <div class="bg-slate-800/60 rounded px-1 py-1" title="历史示例 SQL">
-            <div class="text-[11px] font-mono font-semibold text-violet-300">{{ trainingCounts.sql }}</div>
-            <div class="text-[9px] text-slate-600">SQL</div>
-          </div>
-          <div class="bg-slate-800/60 rounded px-1 py-1" title="字段注释 / 业务说明文档">
-            <div class="text-[11px] font-mono font-semibold text-emerald-300">{{ trainingCounts.doc }}</div>
-            <div class="text-[9px] text-slate-600">DOC</div>
-          </div>
-        </div>
-        <div v-else class="text-[10px] text-slate-600 text-center py-1">加载中…</div>
-      </div>
+      <!-- 知识库统计（自包含组件：统计 + DDL 同步训练） -->
+      <KnowledgeBaseCard />
     </div>
 
     <!-- ── Center: Graph canvas ──────────────────────────────────────────────── -->
@@ -1372,7 +1240,12 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
     </div>
 
     <!-- ── Right: Deps + Detail tabs ─────────────────────────────────────────── -->
-    <div class="w-72 shrink-0 border-l border-slate-700 flex flex-col bg-slate-800/60">
+    <div
+      class="relative w-1 shrink-0 cursor-col-resize bg-slate-700/40 hover:bg-blue-500 transition-colors z-20"
+      title="拖拽调整右栏宽度"
+      @mousedown="beginRightPanelResize"
+    />
+    <div class="shrink-0 flex flex-col bg-slate-800/60" :style="{ width: `${rightPanelWidth}px` }">
       <!-- Tab bar -->
       <div class="flex border-b border-slate-700 shrink-0">
         <button
@@ -1481,7 +1354,7 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
               <span v-if="selectedNode.layer" class="text-[10px] text-slate-500 px-2 py-0.5 rounded border border-slate-600">{{ selectedNode.layer }}</span>
             </div>
             <div class="text-sm font-mono font-medium text-white break-all">{{ selectedNode.name }}</div>
-            <p v-if="selectedNode.description" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">{{ selectedNode.description }}</p>
+            <p v-if="selectedNode.description" class="text-xs text-slate-400 mt-1.5 leading-relaxed whitespace-pre-wrap">{{ cleanDisplayText(selectedNode.description) }}</p>
           </div>
 
           <!-- Columns with trace -->
@@ -1523,7 +1396,7 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
                   />
                   <span class="flex-1 min-w-0">
                     <span class="block text-[11px] text-slate-300 font-mono truncate">{{ col.name }}</span>
-                    <span v-if="col.comment" :title="col.comment" class="block text-[9px] text-slate-400 truncate">{{ col.comment }}</span>
+                    <span v-if="col.comment" :title="cleanDisplayText(col.comment)" class="block text-[11px] text-slate-400 truncate font-sans">{{ cleanDisplayText(col.comment) }}</span>
                   </span>
                   <span class="text-[10px] text-slate-500 shrink-0 mr-1">{{ col.type }}</span>
                   <span
@@ -1620,7 +1493,7 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
               <div class="space-y-1.5">
                 <div v-for="(v, k) in parsedMeta(selectedNode)" :key="k" class="flex items-start gap-2">
                   <span class="text-[10px] text-slate-500 shrink-0 w-20 truncate">{{ String(k) }}</span>
-                  <span class="text-[11px] text-slate-200 font-mono break-all">{{ String(v) }}</span>
+                  <span class="text-xs text-slate-200 whitespace-pre-wrap break-words min-w-0">{{ cleanDisplayText(v) }}</span>
                 </div>
               </div>
             </div>
@@ -1653,14 +1526,20 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
       <!-- P2: Metrics tab -->
       <div v-if="activeRightTab === 'metrics'" class="flex-1 flex flex-col overflow-hidden">
         <div class="shrink-0 px-3 pt-2.5 pb-2 border-b border-slate-700/50">
+          <div v-if="selectedNode" class="mb-2">
+            <p class="text-[10px] text-slate-500">当前指标表</p>
+            <p class="text-[11px] font-mono text-amber-300 truncate" :title="selectedNode.name">{{ selectedNode.name }}</p>
+          </div>
           <div class="relative">
             <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
-            <input v-model="metricsSearch" type="text" placeholder="搜索指标表…"
+            <input v-model="metricsSearch" type="text" placeholder="搜索指标名称或定义…"
               class="w-full bg-slate-900 border border-slate-700 rounded px-7 py-1.5 text-xs text-slate-200 placeholder-slate-600 outline-none focus:border-amber-600/60"/>
           </div>
-          <p v-if="metricsTotal" class="text-[10px] text-slate-600 mt-1">共 {{ metricsTotal }} 张指标表</p>
+          <p v-if="metricFieldsData" class="text-[10px] text-slate-600 mt-1">
+            {{ metricFieldsData.dimensions.length }} 个维度 · {{ metricFieldsData.total }} 个指标
+          </p>
         </div>
 
         <div v-if="metricsLoading" class="flex-1 flex items-center justify-center">
@@ -1670,53 +1549,48 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
         </div>
 
         <div v-else class="flex-1 overflow-y-auto py-1">
-          <template v-for="([layer, entries]) in filteredMetrics" :key="layer">
-            <div class="flex items-center gap-2 px-3 py-1.5 sticky top-0 bg-slate-800/90 backdrop-blur-sm">
-              <span class="w-1.5 h-1.5 rounded-full" :style="{ background: LAYER_COLORS[layer] ?? '#64748b' }"/>
-              <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">{{ layer }}</span>
-              <span class="text-[10px] text-slate-600">{{ entries.length }}</span>
+          <div v-if="!selectedNode" class="px-4 py-8 text-center text-xs text-slate-600">请先选择一张指标表</div>
+          <template v-else-if="metricFieldsData">
+            <!-- Dimensions -->
+            <button
+              class="w-full px-4 py-2.5 flex items-center border-b border-slate-700/30 hover:bg-slate-700/20"
+              @click="dimensionsOpen = !dimensionsOpen"
+            >
+              <span class="text-xs font-semibold text-cyan-400">分析维度</span>
+              <span class="text-[11px] text-slate-500 ml-1.5">{{ metricFieldsData.dimensions.length }}</span>
+              <span class="ml-auto text-[10px] text-slate-500">{{ dimensionsOpen ? '收起 ▲' : '展开 ▼' }}</span>
+            </button>
+            <div v-if="dimensionsOpen" class="px-4 py-3 flex flex-wrap gap-2 border-b border-slate-700/40 bg-slate-900/20">
+              <span v-for="dim in metricFieldsData.dimensions" :key="dim.name"
+                :title="dim.expression"
+                class="text-[11px] font-mono px-2.5 py-1.5 rounded-md bg-cyan-950/30 border border-cyan-800/40 text-cyan-300"
+              >{{ dim.name }}</span>
             </div>
-            <div v-for="entry in entries" :key="entry.table">
-              <button
-                class="w-full flex items-center gap-2 px-4 py-1.5 text-left hover:bg-slate-700/30 transition-colors group"
-                :class="expandedMetric === entry.table ? 'bg-amber-950/20' : ''"
-                @click="showMetricDetail(entry.table)"
-              >
-                <span class="w-1 h-1 rounded-full shrink-0" :style="{ background: LAYER_COLORS[layer] ?? '#64748b' }"/>
-                <span class="flex-1 text-[11px] font-mono text-slate-300 truncate">{{ entry.table.includes('.') ? entry.table.split('.')[1] : entry.table }}</span>
-                <span v-if="entry.parse_error" class="text-[9px] text-red-500 shrink-0">ERR</span>
-                <svg class="w-3 h-3 text-slate-600 shrink-0 transition-transform" :class="expandedMetric === entry.table ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
-              </button>
 
-              <!-- Expanded metric detail -->
-              <div v-if="expandedMetric === entry.table" class="bg-[#070f1e] border-y border-slate-700/30 px-4 py-2.5 space-y-2">
-                <div v-if="metricDetailLoading" class="flex items-center gap-2 text-[10px] text-slate-600">
-                  <svg class="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9"/>
-                  </svg>
-                  加载中…
-                </div>
-                <template v-else-if="metricDetailData">
-                  <!-- Source tables -->
-                  <div v-if="entry.source_tables.length" class="space-y-1">
-                    <p class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold">上游来源 ({{ entry.source_tables.length }})</p>
-                    <div v-for="src in entry.source_tables" :key="src"
-                      class="flex items-center gap-1.5 group cursor-pointer"
-                      @click="() => { const n = searchResults.find(r => r.name === src); if (n) loadLineage(n) }"
-                    >
-                      <span class="w-1 h-1 rounded-full bg-blue-500/60 shrink-0"/>
-                      <span class="text-[10px] font-mono text-slate-400 group-hover:text-blue-300 transition-colors truncate">{{ src }}</span>
-                    </div>
-                  </div>
-                  <!-- Markdown report preview -->
-                  <div v-if="metricDetailData.report_md" class="text-[10px] text-slate-500 leading-relaxed border-t border-slate-700/40 pt-2 whitespace-pre-wrap line-clamp-6">{{ metricDetailData.report_md }}</div>
-                </template>
-              </div>
+            <!-- Metric fields -->
+            <div class="px-4 py-2.5 sticky top-0 bg-slate-800/95 backdrop-blur-sm border-b border-slate-700/30 z-10">
+              <span class="text-xs font-semibold text-amber-400">业务指标</span>
+              <span class="text-[11px] text-slate-500 ml-1.5">{{ filteredMetricFields.length }}</span>
+            </div>
+            <div v-for="metric in filteredMetricFields" :key="metric.name">
+              <button
+                class="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-slate-700/30 border-b border-slate-700/20 transition-colors group"
+                @click="openMetricDetail(metric)"
+              >
+                <span class="mt-1.5 w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span class="flex-1 min-w-0">
+                  <span class="block text-xs font-mono font-medium text-slate-200 truncate" :title="metric.name">{{ metric.name }}</span>
+                  <span class="metric-definition block text-xs text-slate-400 mt-1 leading-5 font-sans">{{ cleanDisplayText(metric.definition) || '暂无业务定义' }}</span>
+                </span>
+                <span class="text-[10px] text-amber-400 border border-amber-800/50 rounded-md px-1.5 py-0.5 shrink-0">{{ metric.aggregation }}</span>
+                <span class="text-slate-600 group-hover:text-slate-300 mt-0.5">›</span>
+              </button>
             </div>
           </template>
-          <div v-if="!filteredMetrics.length && !metricsLoading" class="px-4 py-8 text-center text-xs text-slate-600">无匹配指标</div>
+          <div v-if="selectedNode && !metricFieldsData && !metricsLoading" class="px-4 py-8 text-center text-xs text-slate-600">
+            当前表暂无已解析指标
+          </div>
+          <div v-if="metricFieldsData && !filteredMetricFields.length" class="px-4 py-8 text-center text-xs text-slate-600">无匹配指标</div>
         </div>
       </div>
 
@@ -1797,6 +1671,54 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
 
     </div>
 
+    <!-- Metric detail drawer: keep formulas out of the compact metric list. -->
+    <div
+      v-if="selectedMetric"
+      class="absolute inset-y-0 right-0 z-40 w-[520px] max-w-[calc(100%-260px)] flex flex-col bg-[#0b1220] border-l border-slate-600 shadow-2xl"
+    >
+      <div class="shrink-0 px-5 py-4 border-b border-slate-700 flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+            <h3 class="font-mono text-sm font-semibold text-white break-all">{{ selectedMetric.name }}</h3>
+            <span class="text-[10px] text-amber-300 border border-amber-800/60 rounded-md px-2 py-0.5">{{ selectedMetric.aggregation }}</span>
+          </div>
+          <p class="mt-2 text-sm leading-6 text-slate-300 font-sans whitespace-pre-wrap">{{ cleanDisplayText(selectedMetric.definition) || '暂无业务定义' }}</p>
+        </div>
+        <button class="p-1.5 rounded-md text-slate-500 hover:text-white hover:bg-slate-700" title="关闭" @click="selectedMetric = null">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+        <section>
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">计算方式</p>
+          <pre class="overflow-x-auto rounded-lg border border-emerald-900/50 bg-[#060d18] p-4 text-xs text-emerald-300 leading-6"><code>{{ cleanDisplayText(selectedMetric.expression) }}</code></pre>
+        </section>
+        <section v-if="selectedMetric.source_fields.length">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">直接来源字段</p>
+          <div class="space-y-2">
+            <div v-for="source in selectedMetric.source_fields" :key="source" class="rounded-md bg-blue-950/30 border border-blue-900/40 px-3 py-2 font-mono text-xs text-blue-300 break-all">
+              {{ cleanDisplayText(source) }}
+            </div>
+          </div>
+        </section>
+        <section>
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">所属表</p>
+          <p class="rounded-md bg-slate-800/70 px-3 py-2 font-mono text-xs text-slate-300 break-all">{{ metricFieldsData?.table }}</p>
+        </section>
+      </div>
+
+      <div class="shrink-0 px-5 py-4 border-t border-slate-700 bg-slate-900/50">
+        <button
+          class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition-colors"
+          @click="traceColumn(selectedMetric.name); selectedMetric = null"
+        >查看字段血缘</button>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -1823,4 +1745,11 @@ function parsedMeta(node: GraphNode): Record<string, unknown> {
 .slide-down-enter-active, .slide-down-leave-active { transition: max-height 0.2s ease, opacity 0.15s ease; overflow: hidden; }
 .slide-down-enter-from, .slide-down-leave-to { max-height: 0; opacity: 0; }
 .slide-down-enter-to, .slide-down-leave-from { max-height: 320px; opacity: 1; }
+
+.metric-definition {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 </style>

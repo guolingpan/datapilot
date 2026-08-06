@@ -128,9 +128,9 @@ class DWRequirementSkill(BaseSkill):
                 store = get_lineage_store()
                 if store:
                     node_id = f"sr:{table_name}" if "." not in table_name else f"sr:{table_name}"
-                    neighbors = await store.get_neighbors(node_id, depth=2, direction="upstream")
-                    if neighbors and neighbors.get("nodes"):
-                        node_names = [n.get("name", "") for n in neighbors["nodes"][:10]]
+                    upstream_nodes, _ = await store.get_upstream_lineage(node_id, depth=2)
+                    if upstream_nodes:
+                        node_names = [n.get("name", "") for n in upstream_nodes[:10]]
                         context_parts.append(f"## 上游依赖表（Neo4j）\n{', '.join(node_names)}")
             except Exception as exc:
                 logger.debug("Neo4j lineage query failed: %s", exc)

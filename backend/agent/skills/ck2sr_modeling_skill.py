@@ -61,7 +61,7 @@ class CK2SRModelingSkill(BaseSkill):
         yield self._thinking("正在从 StarRocks 中查找对应的表...")
         sr_tables: List[str] = []
         try:
-            all_tables = await self._starrocks.list_all_tables()
+            all_tables = await self._starrocks.get_tables()
             sr_tables = all_tables or []
         except Exception as exc:
             logger.warning("Unable to list SR tables: %s", exc)

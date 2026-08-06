@@ -114,10 +114,18 @@ class OpenLineageService:
 
     def __init__(self) -> None:
         self._settings = get_settings()
+        self._http_client: Optional[httpx.AsyncClient] = None
 
     @property
     def enabled(self) -> bool:
         return self._settings.openlineage_enabled
+
+    def _get_http_client(self) -> httpx.AsyncClient:
+        """Return a lazily-created, reusable AsyncClient."""
+        if self._http_client is None:
+            import httpx
+            self._http_client = httpx.AsyncClient(timeout=self._settings.openlineage_timeout)
+        return self._http_client
 
     async def emit_sql_event(
         self,
@@ -159,24 +167,19 @@ class OpenLineageService:
         """HTTP POST to Marquez API. Silently swallows all errors."""
         url = f"{self._settings.openlineage_url.rstrip('/')}/api/v1/lineage"
         try:
-            import httpx
-            async with httpx.AsyncClient(timeout=self._settings.openlineage_timeout) as client:
-                resp = await client.post(url, json=event)
-                if resp.status_code >= 400:
-                    logger.warning(
-                        "OpenLineage: Marquez returned %s for job '%s'",
-                        resp.status_code,
-                        event.get("job", {}).get("name", "?"),
-                    )
-                else:
-                    logger.debug(
-                        "OpenLineage: emitted COMPLETE event for job '%s'",
-                        event.get("job", {}).get("name", "?"),
-                    )
-        except ImportError:
-            logger.warning(
-                "OpenLineage: httpx not installed — pip install httpx to enable."
-            )
+            client = self._get_http_client()
+            resp = await client.post(url, json=event)
+            if resp.status_code >= 400:
+                logger.warning(
+                    "OpenLineage: Marquez returned %s for job '%s'",
+                    resp.status_code,
+                    event.get("job", {}).get("name", "?"),
+                )
+            else:
+                logger.debug(
+                    "OpenLineage: emitted COMPLETE event for job '%s'",
+                    event.get("job", {}).get("name", "?"),
+                )
         except Exception as exc:
             logger.warning("OpenLineage: emit failed (non-critical): %s", exc)
 

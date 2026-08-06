@@ -14,7 +14,13 @@ async function getHighlighter(): Promise<Highlighter> {
     themes: ['one-dark-pro'],
     langs: ['sql'],
   })
-  highlighter = await loading
+  try {
+    highlighter = await loading
+  } catch {
+    // Reset so the next call retries instead of caching the failure forever
+    loading = null
+    throw new Error('Shiki 初始化失败，将自动重试')
+  }
   return highlighter
 }
 

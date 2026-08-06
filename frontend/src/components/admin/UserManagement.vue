@@ -4,6 +4,11 @@ import { adminApi, type AdminUser } from '@/api'
 
 const emit = defineEmits<{ close: [] }>()
 
+/** Extract axios error detail from an unknown caught value */
+function errDetail(e: unknown, fallback: string): string {
+  return (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? fallback
+}
+
 // ── State ──────────────────────────────────────────────────────────────────────
 const users = ref<AdminUser[]>([])
 const loading = ref(false)
@@ -25,8 +30,8 @@ async function loadUsers() {
   try {
     const res = await adminApi.listUsers()
     users.value = res.users
-  } catch (e: any) {
-    error.value = e?.response?.data?.detail ?? '加载失败'
+  } catch (e: unknown) {
+    error.value = errDetail(e, '加载失败')
   } finally {
     loading.value = false
   }
@@ -52,8 +57,8 @@ async function submitAdd() {
     form.value = { username: '', password: '', email: '', role: 'user' }
     showAddForm.value = false
     await loadUsers()
-  } catch (e: any) {
-    formError.value = e?.response?.data?.detail ?? '创建失败'
+  } catch (e: unknown) {
+    formError.value = errDetail(e, '创建失败')
   } finally {
     formLoading.value = false
   }
@@ -64,8 +69,8 @@ async function toggleActive(u: AdminUser) {
   try {
     await adminApi.updateUser(u.id, { is_active: !u.is_active })
     u.is_active = !u.is_active
-  } catch (e: any) {
-    error.value = e?.response?.data?.detail ?? '操作失败'
+  } catch (e: unknown) {
+    error.value = errDetail(e, '操作失败')
   }
 }
 
@@ -75,8 +80,8 @@ async function toggleRole(u: AdminUser) {
   try {
     await adminApi.updateUser(u.id, { role: newRole })
     u.role = newRole
-  } catch (e: any) {
-    error.value = e?.response?.data?.detail ?? '操作失败'
+  } catch (e: unknown) {
+    error.value = errDetail(e, '操作失败')
   }
 }
 
@@ -85,8 +90,8 @@ async function deleteUser(id: string) {
   try {
     await adminApi.deleteUser(id)
     users.value = users.value.filter(u => u.id !== id)
-  } catch (e: any) {
-    error.value = e?.response?.data?.detail ?? '删除失败'
+  } catch (e: unknown) {
+    error.value = errDetail(e, '删除失败')
   } finally {
     confirmDeleteId.value = null
   }
@@ -97,8 +102,8 @@ async function kickUser(u: AdminUser) {
   try {
     await adminApi.kickUser(u.id)
     error.value = ''
-  } catch (e: any) {
-    error.value = e?.response?.data?.detail ?? '踢出失败'
+  } catch (e: unknown) {
+    error.value = errDetail(e, '踢出失败')
   }
 }
 
@@ -114,7 +119,8 @@ function formatDate(s: string) {
     @click.self="emit('close')"
   >
     <!-- Modal -->
-    <div class="bg-slate-900 border border-slate-700 rounded-xl w-[760px] max-h-[82vh] flex flex-col shadow-2xl">
+    <div role="dialog" aria-modal="true" aria-label="用户管理"
+      class="bg-slate-900 border border-slate-700 rounded-xl w-[760px] max-h-[82vh] flex flex-col shadow-2xl">
 
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0">
@@ -130,6 +136,7 @@ function formatDate(s: string) {
         </div>
         <button
           class="text-slate-500 hover:text-slate-300 transition-colors p-1 rounded"
+          aria-label="关闭"
           @click="emit('close')"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,7 +146,7 @@ function formatDate(s: string) {
       </div>
 
       <!-- Error banner -->
-      <div v-if="error" class="mx-6 mt-3 px-3 py-2 bg-red-900/30 border border-red-700/50 rounded-lg text-xs text-red-300 flex items-center justify-between shrink-0">
+      <div v-if="error" role="alert" class="mx-6 mt-3 px-3 py-2 bg-red-900/30 border border-red-700/50 rounded-lg text-xs text-red-300 flex items-center justify-between shrink-0">
         <span>{{ error }}</span>
         <button class="text-red-400 hover:text-red-200 ml-2" @click="error = ''">×</button>
       </div>
@@ -200,7 +207,7 @@ function formatDate(s: string) {
             </select>
           </div>
         </div>
-        <div v-if="formError" class="text-xs text-red-400 mb-2">{{ formError }}</div>
+        <div v-if="formError" role="alert" class="text-xs text-red-400 mb-2">{{ formError }}</div>
         <div class="flex gap-2">
           <button
             class="px-4 py-1.5 rounded-md text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white transition-colors disabled:opacity-50"

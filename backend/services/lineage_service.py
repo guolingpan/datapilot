@@ -412,6 +412,14 @@ def _build_schema_from_ddls(
 
     Returns:
         {"schema.table": {"col1": "TEXT", "col2": "TEXT", ...}}
+
+    Limitation (measured on sqlglot 29.0.1):
+        `sqlglot.lineage()` stops at a Placeholder node for *unqualified*
+        columns in multi-table queries, even when a schema is provided.
+        Schema injection therefore mainly safeguards qualified column paths
+        (a.user_id) and must not be relied upon to disambiguate bare column
+        names; the AST-walk fallback in extract_column_lineage() covers the
+        failure case.
     """
     schema: Dict[str, Dict[str, str]] = {}
     for table_name, ddl in ddl_map.items():
@@ -426,8 +434,8 @@ def _build_schema_from_ddls(
                 }
                 if cols:
                     schema[table_name] = cols
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Skipping schema for %s (DDL parse failed): %s", table_name, exc)
     return schema
 
 
@@ -443,8 +451,8 @@ def extract_column_lineage(
 
     Args:
         schema_map: Optional SQLGlot schema dict from _build_schema_from_ddls().
-                    When provided, improves column-to-table attribution accuracy
-                    for ambiguous columns that appear in multiple source tables.
+                    Kept for qualified column attribution; see the limitation
+                    note on _build_schema_from_ddls for unqualified columns.
 
     Returns: {output_col_name: ColumnLineageField}
     """

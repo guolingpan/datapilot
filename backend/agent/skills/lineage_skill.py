@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any, AsyncGenerator, Dict, List, Optional, Tuple
 
-from backend.agent.base_skill import BaseSkill, LLMError
+from backend.agent.base_skill import BaseSkill
 from backend.agent.prompts import TABLE_EXTRACTION_PROMPT
 from backend.config import get_settings
 from backend.models.sse_event import (
@@ -58,7 +58,27 @@ class LineageSkill(BaseSkill):
             return
 
         target = table_names[0]
-        yield self._thinking(f"正在扫描 `{target}` 的建表脚本...")
+
+        # The persisted graph is the serving store. Do not rescan SQL files or
+        # call an LLM when the requested lineage has already been materialized.
+        stored = await self._get_stored_lineage(target, question)
+        if stored:
+            nodes, edges, center_id, direction = stored
+            yield make_sse_message(
+                SSEEventType.LINEAGE,
+                LineageConfigData(
+                    nodes=[_to_g6_node(node) for node in nodes],
+                    edges=[_to_g6_edge(edge) for edge in edges],
+                    target_table=target,
+                ),
+            )
+            yield make_sse_message(
+                SSEEventType.SUMMARY,
+                SummaryData(text=_render_stored_lineage(target, nodes, edges, center_id, direction)),
+            )
+            return
+
+        yield self._thinking(f"持久化图未命中，正在扫描 `{target}` 的建表脚本...")
 
         # ── 2. 扫描血缘目录，找到生成目标表的 SQL 文件 ───────────────────────
         from backend.models.lineage import WarehouseType
@@ -136,34 +156,15 @@ class LineageSkill(BaseSkill):
         input_tables = [ds.name for ds in inputs]
         output_tables = [ds.name for ds in outputs]
 
-        yield self._thinking(f"找到脚本 `{file_path}`，正在逐块分析...")
+        yield self._thinking(f"找到脚本 `{file_path}`，正在整理血缘...")
 
-        # SQL 分析 prompt
-        sql_for_analysis = raw_sql[:_SQL_ANALYSIS_LIMIT] if raw_sql else ""
-        analysis_prompt = f"""你是数仓血缘分析专家。以下是生成表 `{target}` 的 SQL 脚本：
-
-```sql
-{sql_for_analysis}
-```
-
-请按以下结构分析（用中文，Markdown 格式）：
-
-### 直接上游表
-列出所有 FROM / JOIN 引用的表（每行一个，格式：`表名` — 作用说明）。
-
-### 逐块逻辑解析
-按 SQL 的主要子句（CTE / INSERT INTO / SELECT / JOIN / WHERE / GROUP BY 等）逐块一句话描述其作用。
-
-### 上游链路总结
-用 1-2 句话总结：数据从哪里来，经过什么加工，最终写入 `{target}`。"""
-
-        try:
-            analysis = await self._call_llm(
-                [{"role": "user", "content": analysis_prompt}],
-                temperature=0.2,
-            )
-        except LLMError as exc:
-            analysis = f"（LLM 分析失败：{exc}）"
+        upstream_lines = "\n".join(f"- `{name}`" for name in input_tables) or "- 未识别到直接上游"
+        analysis = (
+            "### 直接上游表\n\n"
+            f"{upstream_lines}\n\n"
+            "### 上游链路总结\n\n"
+            f"上述 {len(input_tables)} 张输入表经过脚本中的 JOIN、过滤和聚合后写入 `{target}`。"
+        )
 
         # ── 6. 组装最终 summary 输出 ──────────────────────────────────────────
         sql_display = raw_sql[:_SQL_DISPLAY_LIMIT] if raw_sql else ""
@@ -196,6 +197,34 @@ class LineageSkill(BaseSkill):
 
         yield make_sse_message(SSEEventType.SUMMARY, SummaryData(text=response))
 
+    async def _get_stored_lineage(self, target: str, question: str):
+        try:
+            from backend.db.lineage_store import get_lineage_store
+
+            store = get_lineage_store()
+            candidates = await store.search_nodes(target, limit=20)
+            target_lower = target.lower()
+            short_name = target_lower.split(".")[-1]
+            exact = next(
+                (
+                    node for node in candidates
+                    if node.get("name", "").lower() == target_lower
+                    or node.get("name", "").lower().split(".")[-1] == short_name
+                ),
+                None,
+            )
+            if not exact:
+                return None
+            direction = "downstream" if "下游" in question and "上游" not in question else "upstream"
+            if direction == "downstream":
+                nodes, edges = await store.get_downstream_lineage(exact["id"], depth=6)
+            else:
+                nodes, edges = await store.get_upstream_lineage(exact["id"], depth=6)
+            return (nodes, edges, exact["id"], direction) if nodes else None
+        except Exception as exc:
+            logger.warning("Stored lineage lookup failed for %s, falling back to files: %s", target, exc)
+            return None
+
     async def _extract_table_names(self, user_message: str) -> List[str]:
         import re
         # Fast path: schema.table or snake_case_table patterns (no LLM needed)
@@ -220,3 +249,48 @@ class LineageSkill(BaseSkill):
             return [l for l in lines if "." in l or "_" in l]
         except Exception:
             return []
+
+
+def _to_g6_node(node: dict) -> dict:
+    name = node.get("name") or node.get("id", "")
+    return {
+        "id": node["id"],
+        "label": name,
+        "layer": node.get("layer") or "unknown",
+        "warehouse": "stored",
+        "node_type": "table",
+        "schema_name": name.split(".")[0] if "." in name else None,
+        "table_name": name.split(".")[-1],
+    }
+
+
+def _to_g6_edge(edge: dict) -> dict:
+    return {
+        "source": edge["source_id"],
+        "target": edge["target_id"],
+        "label": edge.get("label"),
+        "edge_type": "table",
+    }
+
+
+def _render_stored_lineage(
+    target: str, nodes: list[dict], edges: list[dict], center_id: str, direction: str
+) -> str:
+    names = {node["id"]: node.get("name") or node["id"] for node in nodes}
+    if direction == "downstream":
+        direct_ids = [edge["target_id"] for edge in edges if edge["source_id"] == center_id]
+        heading = "直接下游"
+        direction_text = "下游"
+    else:
+        direct_ids = [edge["source_id"] for edge in edges if edge["target_id"] == center_id]
+        heading = "直接上游"
+        direction_text = "上游"
+    direct = sorted({names[node_id] for node_id in direct_ids if node_id in names})
+    direct_text = "\n".join(f"- `{name}`" for name in direct) or "- 暂无直接关联节点"
+    related_count = max(0, len(nodes) - 1)
+    return (
+        f"## `{target}` {direction_text}血缘\n\n"
+        f"### {heading}\n\n{direct_text}\n\n"
+        f"已从持久化血缘图读取，共找到 **{related_count}** 个{direction_text}节点、"
+        f"**{len(edges)}** 条关系。"
+    )

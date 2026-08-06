@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from contextvars import ContextVar
 from abc import ABC, abstractmethod
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
@@ -27,6 +28,7 @@ from backend.models.sse_event import (
 from backend.services.vanna_service import VannaService, get_vanna_service
 
 logger = logging.getLogger(__name__)
+expert_mode_context: ContextVar[bool] = ContextVar("expert_mode", default=False)
 
 
 class BaseSkill(ABC):
@@ -111,9 +113,14 @@ class BaseSkill(ABC):
         Returns: LLM response text
         """
         t0 = time.monotonic()
+        selected_model = model or (
+            self._settings.llm_expert_model
+            if expert_mode_context.get() and self._settings.llm_expert_model
+            else self._settings.llm_model
+        )
         logger.info(
             "[LLM] 开始调用 | session=%s | model=%s | msgs=%d",
-            session_id or "N/A", self._settings.llm_model, len(messages)
+            session_id or "N/A", selected_model, len(messages)
         )
 
         # Prepare messages for injection
@@ -132,7 +139,7 @@ class BaseSkill(ABC):
                 messages_to_use = messages
 
         kwargs: Dict[str, Any] = {
-            "model": model or self._settings.llm_model,
+            "model": selected_model,
             "messages": messages_to_use,
             "temperature": temperature,
         }
@@ -177,7 +184,11 @@ class BaseSkill(ABC):
         """
         from typing import AsyncGenerator as _AG
         kwargs: Dict[str, Any] = {
-            "model": self._settings.llm_model,
+            "model": (
+                self._settings.llm_expert_model
+                if expert_mode_context.get() and self._settings.llm_expert_model
+                else self._settings.llm_model
+            ),
             "messages": messages,
             "temperature": temperature,
             "stream": True,

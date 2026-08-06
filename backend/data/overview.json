@@ -1,0 +1,43 @@
+{
+  "layer_meta": {
+    "SRC": {"label": "SRC", "color": "#06b6d4", "desc": "埋点原始数据，Flink 实时写入"},
+    "ODS": {"label": "ODS", "color": "#3b82f6", "desc": "贴源层，Flink CDC 实时写入"},
+    "DWD": {"label": "DWD", "color": "#6366f1", "desc": "明细层，数据清洗与标准化"},
+    "DWM": {"label": "DWM", "color": "#8b5cf6", "desc": "中间汇总层，轻度聚合"},
+    "DWS": {"label": "DWS", "color": "#a855f7", "desc": "汇总层，跨域聚合宽表"},
+    "ADS": {"label": "ADS", "color": "#ec4899", "desc": "应用层，对外提供 BI 报表 & API"},
+    "DIM": {"label": "DIM", "color": "#14b8a6", "desc": "维度表，源自 ODS 实时派生"}
+  },
+  "src_tables": ["src.src_app_event_all", "src.src_app_audiences_event"],
+  "flink": {
+    "platform": "StreamPark",
+    "jobs": [
+      {"name": "EntryPointAppEvent",      "source": "Kafka: ffff-app-appEventV1",      "sink": "StarRocks: src.src_app_event_all",      "type": "realtime"},
+      {"name": "EntryPointAudienceEvent", "source": "Kafka: ffff-app-audiences-event", "sink": "StarRocks: src.src_app_audiences_event", "type": "realtime"},
+      {"name": "EntryPointClickAdLpV1",   "source": "Kafka: ffff-app-bs-ad-click-lp",  "sink": "StarRocks: ods.ods_mg_click_ad_lp",     "type": "realtime"},
+      {"name": "EntryPointClickAdLp",     "source": "Kafka: android-lp + ios-lp",       "sink": "StarRocks: ods.ods_mg_click_ad_lp",     "type": "realtime"},
+      {"name": "EntryMain",               "source": "Kafka: ffff-app-appEventV1",       "sink": "Hive: src.src_app_event_all",           "type": "archive"},
+      {"name": "EntryPointAudience",      "source": "Kafka: ffff-app-audiences-event",  "sink": "Hive: src.src_app_audiences_event",     "type": "archive"},
+      {"name": "AwsEntryPointMulti",      "source": "Kafka: Flareflow_maxwell (CDC)",   "sink": "StarRocks: 动态多表映射",                "type": "cdc"}
+    ]
+  },
+  "kafka": {
+    "cluster": "bigdata-server-01/02/03:6667",
+    "topics": [
+      "ffff-app-appEventV1",
+      "ffff-app-audiences-event",
+      "ffff-app-bs-ad-click-lp",
+      "ffff-app-android-lp",
+      "ffff-app-ios-lp",
+      "Flareflow_maxwell"
+    ]
+  },
+  "dolphin": {
+    "offline":  {"count": 125, "online": 120, "schedule": "T+1 每日凌晨", "engine": "Spark SQL / Python"},
+    "realtime": {"count": 15,  "schedule": "小时级 + 日级混合",           "engine": "StarRocks SQL"}
+  },
+  "mysql":  {"source": "Flareflow 业务库", "sync": "Maxwell CDC 实时 + Spark 离线批量"},
+  "spark":  {"queue": "YARN (auto)", "engine": "Spark SQL", "schedule": "DolphinScheduler T+1"},
+  "hive":   {"ods_tables": 84, "engine": "Spark SQL on YARN", "schedule": "DolphinScheduler T+1"},
+  "starrocks": {"fe": "us-feha:6033", "user": "dwuser"}
+}

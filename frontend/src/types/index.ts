@@ -10,10 +10,20 @@ export const SESSION_MODE_LABELS: Record<SessionMode, string> = {
 export interface Session {
   id: string
   title: string
-  mode: string          // string to handle legacy modes from DB (e.g. 'prod_support')
+  mode: SessionMode
   created_at: string
   updated_at: string
   message_count: number
+  expert_id?: string | null
+  expert_context?: Record<string, unknown> | null
+}
+
+export interface ExpertMeta {
+  expertId: string
+  domainTitle: string
+  color: string
+  questions: string[]
+  context: Record<string, unknown>
 }
 
 export interface Message {
@@ -90,4 +100,3 @@ export interface LineageEdge {
   target: string
   label?: string
 }
-

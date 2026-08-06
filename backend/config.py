@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     llm_intent_model: str = ""        # intent 分类专用模型；留空则与 llm_model 相同
     llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_temperature: float = 0.1      # 低温度保证 SQL 生成稳定性
-    llm_timeout: int = 60             # 单次 LLM API 调用超时（秒），可通过 .env 覆盖
+    llm_timeout: int = 120            # 单次 LLM API 调用超时（秒），可通过 .env 覆盖
     llm_stream_total_timeout: int = 180  # 整体 chat_stream 最长允许时间（秒）
 
     # ── Agent runtime selection ─────────────────────────────────────────────
@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     starrocks_query_timeout: int = 60          # seconds
     starrocks_query_mem_limit_mb: int = 2048   # MB；防止大查询打爆 StarRocks 内存
     starrocks_offline_mode: bool = False       # 离线模式：不连接 StarRocks，仅从文件加载 DDL
+    starrocks_pool_size: int = 10              # 连接池大小
+    starrocks_pool_workers: int = 4            # 线程池 workers 数（异步执行器）
 
     # 血缘分析时需要扫描的库（留空则扫描所有库）
     starrocks_lineage_databases: list[str] = []  # 例如: ["ods", "dwd", "dwm", "dws", "ads", "dim"]
@@ -65,6 +67,7 @@ class Settings(BaseSettings):
     redis_db: int = 0
     redis_ttl_ddl: int = 3600          # DDL 缓存 1 小时
     redis_ttl_context: int = 1800      # 会话上下文缓存 30 分钟
+    redis_max_connections: int = 50    # Redis 连接池上限
 
     # ── Vanna / ChromaDB ───────────────────────────────────────────────────
     chroma_db_path: str = os.path.join(os.path.dirname(__file__), "data", "chroma")
@@ -94,6 +97,9 @@ class Settings(BaseSettings):
     # ── CORS ────────────────────────────────────────────────────────────────
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000", "http://localhost:5174"]
 
+    # ── Cookie 安全 ──────────────────────────────────────────────────────────
+    cookie_secure: bool = False        # 生产环境（HTTPS）设为 True
+
     # ── OpenLineage / Marquez 集成（可选）────────────────────────────────────
     # 设为 true 后每次成功执行 SQL 时向 Marquez 上报 RunEvent
     openlineage_enabled: bool = False
@@ -105,6 +111,11 @@ class Settings(BaseSettings):
     debug: bool = False
     app_title: str = "数仓助手"
     app_version: str = "1.0.0"
+    app_workers: int = 4               # uvicorn workers 数（Docker entrypoint 使用）
+
+    # ── 日志 ────────────────────────────────────────────────────────────────
+    log_level: str = "INFO"            # DEBUG / INFO / WARNING / ERROR
+    log_format: str = "text"           # text（人类可读）| json（生产聚合）
 
 
 @lru_cache

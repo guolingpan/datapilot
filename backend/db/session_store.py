@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     title        TEXT NOT NULL DEFAULT '新对话',
     mode         TEXT NOT NULL DEFAULT 'analytics',
     user_id      TEXT,
+    expert_id    TEXT,
+    expert_context_json TEXT,
     created_at   TEXT NOT NULL,
     updated_at   TEXT NOT NULL,
     message_count INTEGER NOT NULL DEFAULT 0
@@ -80,22 +82,31 @@ class SessionStore:
                 await db.execute(
                     "ALTER TABLE sessions ADD COLUMN mode TEXT NOT NULL DEFAULT 'analytics'"
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("sessions.mode column migration skipped (may already exist): %s", exc)
             # 兼容旧数据：如果 user_id 列不存在，添加之
             try:
                 await db.execute(
                     "ALTER TABLE sessions ADD COLUMN user_id TEXT"
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("sessions.user_id column migration skipped (may already exist): %s", exc)
+            for statement in (
+                "ALTER TABLE sessions ADD COLUMN expert_id TEXT",
+                "ALTER TABLE sessions ADD COLUMN expert_context_json TEXT",
+            ):
+                try:
+                    await db.execute(statement)
+                except Exception as exc:
+                    logger.debug("expert session migration skipped: %s", exc)
             await db.commit()
         logger.info("SessionStore initialized at %s", self._db_path)
 
     # ── Session CRUD ─────────────────────────────────────────────────────────
 
     async def create_session(
-        self, title: str = "新对话", mode: str = "analytics", user_id: Optional[str] = None
+        self, title: str = "新对话", mode: str = "analytics", user_id: Optional[str] = None,
+        expert_id: Optional[str] = None, expert_context: Optional[dict] = None,
     ) -> Session:
         now = datetime.now().isoformat()
         session = Session(
@@ -103,14 +114,18 @@ class SessionStore:
             title=title,
             mode=mode,
             user_id=user_id,
+            expert_id=expert_id,
+            expert_context=expert_context,
             created_at=datetime.now(),
             updated_at=datetime.now(),
         )
         async with aiosqlite.connect(self._db_path) as db:
             await db.execute(
-                "INSERT INTO sessions(id, title, mode, user_id, created_at, updated_at, message_count)"
-                " VALUES (?,?,?,?,?,?,?)",
-                (session.id, session.title, session.mode, session.user_id, now, now, 0),
+                "INSERT INTO sessions(id, title, mode, user_id, expert_id, expert_context_json, created_at, updated_at, message_count)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (session.id, session.title, session.mode, session.user_id, session.expert_id,
+                 json.dumps(session.expert_context, ensure_ascii=False) if session.expert_context else None,
+                 now, now, 0),
             )
             await db.commit()
         return session
@@ -124,23 +139,31 @@ class SessionStore:
                 row = await cursor.fetchone()
                 return _row_to_session(row) if row else None
 
-    async def list_sessions(self, limit: int = 50, offset: int = 0) -> List[Session]:
+    async def list_sessions(self, limit: int = 50, offset: int = 0, user_id: Optional[str] = None) -> List[Session]:
         async with aiosqlite.connect(self._db_path) as db:
             db.row_factory = aiosqlite.Row
-            async with db.execute(
-                "SELECT * FROM sessions ORDER BY updated_at DESC LIMIT ? OFFSET ?",
-                (limit, offset),
-            ) as cursor:
+            if user_id:
+                sql = "SELECT * FROM sessions WHERE user_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?"
+                params = (user_id, limit, offset)
+            else:
+                sql = "SELECT * FROM sessions ORDER BY updated_at DESC LIMIT ? OFFSET ?"
+                params = (limit, offset)
+            async with db.execute(sql, params) as cursor:
                 rows = await cursor.fetchall()
                 return [_row_to_session(r) for r in rows]
 
-    async def count_sessions(self) -> int:
+    async def count_sessions(self, user_id: Optional[str] = None) -> int:
         async with aiosqlite.connect(self._db_path) as db:
-            async with db.execute("SELECT COUNT(*) FROM sessions") as cur:
-                row = await cur.fetchone()
-                return row[0] if row else 0
+            if user_id:
+                async with db.execute("SELECT COUNT(*) FROM sessions WHERE user_id = ?", (user_id,)) as cur:
+                    row = await cur.fetchone()
+            else:
+                async with db.execute("SELECT COUNT(*) FROM sessions") as cur:
+                    row = await cur.fetchone()
+            return row[0] if row else 0
 
-    async def update_session(self, session_id: str, title: Optional[str] = None, mode: Optional[str] = None) -> None:
+    async def update_session(self, session_id: str, title: Optional[str] = None, mode: Optional[str] = None,
+                             expert_id: Optional[str] = None, expert_context: Optional[dict] = None) -> None:
         fields: list[str] = ["updated_at=?"]
         values: list[str] = [datetime.now().isoformat()]
         if title is not None:
@@ -149,6 +172,12 @@ class SessionStore:
         if mode is not None:
             fields.append("mode=?")
             values.append(mode)
+        if expert_id is not None:
+            fields.append("expert_id=?")
+            values.append(expert_id)
+        if expert_context is not None:
+            fields.append("expert_context_json=?")
+            values.append(json.dumps(expert_context, ensure_ascii=False))
         values.append(session_id)
 
         async with aiosqlite.connect(self._db_path) as db:
@@ -294,11 +323,17 @@ class SessionStore:
 # ── Row converters ───────────────────────────────────────────────────────────
 
 def _row_to_session(row: aiosqlite.Row) -> Session:
+    keys = set(row.keys())
     return Session(
         id=row["id"],
         title=row["title"],
         mode=row["mode"] or "analytics",
-        user_id=row.get("user_id"),  # 可能为 None（兼容旧数据）
+        user_id=row["user_id"] if "user_id" in keys else None,
+        expert_id=row["expert_id"] if "expert_id" in keys else None,
+        expert_context=(
+            json.loads(row["expert_context_json"])
+            if "expert_context_json" in keys and row["expert_context_json"] else None
+        ),
         created_at=datetime.fromisoformat(row["created_at"]),
         updated_at=datetime.fromisoformat(row["updated_at"]),
         message_count=row["message_count"],

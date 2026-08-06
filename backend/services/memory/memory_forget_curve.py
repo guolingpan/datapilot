@@ -13,7 +13,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Tuple
 
-from sqlalchemy import select, update
+from sqlalchemy import select, update, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.memory_models import UserMemory, MemoryAccessLog
@@ -260,14 +260,22 @@ class EbbinghausForgetCurve:
         Returns: Dict with stats
         """
         try:
-            stmt = select(UserMemory).where(
+            base_filter = (
                 (UserMemory.user_id == user_id)
                 & (UserMemory.is_deleted == False)
             )
-            result = await self.db.execute(stmt)
-            memories = result.scalars().all()
 
-            if not memories:
+            # Global aggregates in one query
+            global_stmt = select(
+                func.count().label("total"),
+                func.avg(UserMemory.strength).label("avg_strength"),
+                func.avg(UserMemory.access_count).label("avg_access_count"),
+                func.count().filter(UserMemory.strength < self.STRENGTH_THRESHOLD_WEAK).label("weak_count"),
+                func.count().filter(UserMemory.strength < self.STRENGTH_THRESHOLD_FORGOTTEN).label("forgotten_count"),
+            ).where(base_filter)
+            g = (await self.db.execute(global_stmt)).one()
+
+            if not g.total:
                 return {
                     "total": 0,
                     "avg_strength": 0.0,
@@ -275,38 +283,33 @@ class EbbinghausForgetCurve:
                     "by_type": {},
                 }
 
-            # Calculate stats by type
-            by_type = {}
-            strengths = []
-            access_counts = []
-
-            for mem in memories:
-                if mem.memory_type not in by_type:
-                    by_type[mem.memory_type] = {
-                        "count": 0,
-                        "avg_strength": 0.0,
-                        "avg_access_count": 0,
-                    }
-
-                by_type[mem.memory_type]["count"] += 1
-                by_type[mem.memory_type]["avg_strength"] += mem.strength
-                by_type[mem.memory_type]["avg_access_count"] += mem.access_count
-
-                strengths.append(mem.strength)
-                access_counts.append(mem.access_count)
-
-            # Finalize averages
-            for mem_type, stats in by_type.items():
-                count = stats["count"]
-                stats["avg_strength"] = stats["avg_strength"] / count
-                stats["avg_access_count"] = stats["avg_access_count"] / count
+            # Per-type aggregates in one query
+            type_stmt = (
+                select(
+                    UserMemory.memory_type,
+                    func.count().label("count"),
+                    func.avg(UserMemory.strength).label("avg_strength"),
+                    func.avg(UserMemory.access_count).label("avg_access_count"),
+                )
+                .where(base_filter)
+                .group_by(UserMemory.memory_type)
+            )
+            type_result = await self.db.execute(type_stmt)
+            by_type = {
+                row.memory_type: {
+                    "count": row.count,
+                    "avg_strength": float(row.avg_strength or 0),
+                    "avg_access_count": float(row.avg_access_count or 0),
+                }
+                for row in type_result.all()
+            }
 
             return {
-                "total": len(memories),
-                "avg_strength": sum(strengths) / len(strengths) if strengths else 0,
-                "avg_access_count": sum(access_counts) / len(access_counts) if access_counts else 0,
-                "weak_count": sum(1 for s in strengths if s < self.STRENGTH_THRESHOLD_WEAK),
-                "forgotten_count": sum(1 for s in strengths if s < self.STRENGTH_THRESHOLD_FORGOTTEN),
+                "total": g.total,
+                "avg_strength": float(g.avg_strength or 0),
+                "avg_access_count": float(g.avg_access_count or 0),
+                "weak_count": g.weak_count or 0,
+                "forgotten_count": g.forgotten_count or 0,
                 "by_type": by_type,
             }
 

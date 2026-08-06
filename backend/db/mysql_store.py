@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import uuid4
 
-from sqlalchemy import Column, String, Text, DateTime, Integer, ForeignKey, Index, create_engine, select
+from sqlalchemy import Column, String, Text, DateTime, Integer, ForeignKey, Index, create_engine, select, func, text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, relationship
 
@@ -38,6 +38,9 @@ class SessionModel(Base):
     id = Column(String(36), primary_key=True)
     title = Column(String(255), nullable=False, default="新对话")
     mode = Column(String(50), nullable=False, default="analytics")
+    user_id = Column(String(36), nullable=True, index=True)
+    expert_id = Column(String(100), nullable=True, index=True)
+    expert_context_json = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=False)
     updated_at = Column(DateTime, nullable=False)
     message_count = Column(Integer, nullable=False, default=0)
@@ -110,6 +113,21 @@ class MySQLSessionStore:
         # Create tables
         async with self._engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+            # create_all() does not add columns to an existing table. Keep
+            # databases created before per-user sessions backward compatible.
+            try:
+                await conn.execute(text("ALTER TABLE sessions ADD COLUMN user_id VARCHAR(36) NULL"))
+                await conn.execute(text("CREATE INDEX idx_sessions_user_id ON sessions (user_id)"))
+            except Exception as exc:
+                logger.debug("sessions.user_id migration skipped (may already exist): %s", exc)
+            for statement in (
+                "ALTER TABLE sessions ADD COLUMN expert_id VARCHAR(100) NULL",
+                "ALTER TABLE sessions ADD COLUMN expert_context_json TEXT NULL",
+            ):
+                try:
+                    await conn.execute(text(statement))
+                except Exception as exc:
+                    logger.debug("expert session migration skipped: %s", exc)
 
         logger.info("MySQLSessionStore initialized at %s", self._engine_url.split("@")[1])
 
@@ -125,12 +143,18 @@ class MySQLSessionStore:
 
     # ── Session CRUD ─────────────────────────────────────────────────────────
 
-    async def create_session(self, title: str = "新对话", mode: str = "analytics") -> Session:
+    async def create_session(
+        self, title: str = "新对话", mode: str = "analytics", user_id: Optional[str] = None,
+        expert_id: Optional[str] = None, expert_context: Optional[dict] = None,
+    ) -> Session:
         now = datetime.now()
         session = Session(
             id=str(uuid4()),
             title=title,
             mode=mode,
+            user_id=user_id,
+            expert_id=expert_id,
+            expert_context=expert_context,
             created_at=now,
             updated_at=now,
         )
@@ -138,6 +162,9 @@ class MySQLSessionStore:
             id=session.id,
             title=session.title,
             mode=session.mode,
+            user_id=session.user_id,
+            expert_id=session.expert_id,
+            expert_context_json=json.dumps(session.expert_context, ensure_ascii=False) if session.expert_context else None,
             created_at=now,
             updated_at=now,
             message_count=0,
@@ -157,23 +184,29 @@ class MySQLSessionStore:
             row = result.scalar_one_or_none()
             return _model_to_session(row) if row else None
 
-    async def list_sessions(self, limit: int = 50, offset: int = 0) -> List[Session]:
+    async def list_sessions(
+        self, limit: int = 50, offset: int = 0, user_id: Optional[str] = None
+    ) -> List[Session]:
         async with self._get_session_maker()() as db:
+            query = select(SessionModel)
+            if user_id is not None:
+                query = query.where(SessionModel.user_id == user_id)
             result = await db.execute(
-                select(SessionModel)
-                .order_by(SessionModel.updated_at.desc())
-                .limit(limit)
-                .offset(offset)
+                query.order_by(SessionModel.updated_at.desc()).limit(limit).offset(offset)
             )
             rows = result.scalars().all()
             return [_model_to_session(r) for r in rows]
 
-    async def count_sessions(self) -> int:
+    async def count_sessions(self, user_id: Optional[str] = None) -> int:
         async with self._get_session_maker()() as db:
-            result = await db.execute(select(SessionModel))
-            return len(result.scalars().all())
+            query = select(func.count()).select_from(SessionModel)
+            if user_id is not None:
+                query = query.where(SessionModel.user_id == user_id)
+            result = await db.execute(query)
+            return result.scalar() or 0
 
-    async def update_session(self, session_id: str, title: Optional[str] = None, mode: Optional[str] = None) -> None:
+    async def update_session(self, session_id: str, title: Optional[str] = None, mode: Optional[str] = None,
+                             expert_id: Optional[str] = None, expert_context: Optional[dict] = None) -> None:
         async with self._get_session_maker()() as db:
             result = await db.execute(
                 select(SessionModel).where(SessionModel.id == session_id)
@@ -184,6 +217,10 @@ class MySQLSessionStore:
                     session_model.title = title
                 if mode is not None:
                     session_model.mode = mode
+                if expert_id is not None:
+                    session_model.expert_id = expert_id
+                if expert_context is not None:
+                    session_model.expert_context_json = json.dumps(expert_context, ensure_ascii=False)
                 session_model.updated_at = datetime.now()
                 await db.commit()
 
@@ -259,9 +296,9 @@ class MySQLSessionStore:
     async def count_messages(self, session_id: str) -> int:
         async with self._get_session_maker()() as db:
             result = await db.execute(
-                select(MessageModel).where(MessageModel.session_id == session_id)
+                select(func.count()).select_from(MessageModel).where(MessageModel.session_id == session_id)
             )
-            return len(result.scalars().all())
+            return result.scalar() or 0
 
     # ── Lineage Patch CRUD ───────────────────────────────────────────────────
 
@@ -326,6 +363,9 @@ def _model_to_session(model: SessionModel) -> Session:
         id=model.id,
         title=model.title,
         mode=model.mode or "analytics",
+        user_id=model.user_id,
+        expert_id=model.expert_id,
+        expert_context=json.loads(model.expert_context_json) if model.expert_context_json else None,
         created_at=model.created_at,
         updated_at=model.updated_at,
         message_count=model.message_count,

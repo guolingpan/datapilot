@@ -36,7 +36,7 @@ class AlertSkill(BaseSkill):
         # Try to find alert tables in StarRocks
         alert_tables: List[str] = []
         try:
-            all_tables = await self._starrocks.list_all_tables()
+            all_tables = await self._starrocks.get_tables()
             alert_tables = [
                 t for t in (all_tables or [])
                 if any(kw in t.lower() for kw in _ALERT_TABLE_KEYWORDS)

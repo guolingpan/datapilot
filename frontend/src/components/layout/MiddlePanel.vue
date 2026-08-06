@@ -4,7 +4,7 @@ import { useSessionsStore } from '@/stores/sessions'
 import { useChatStore } from '@/stores/chat'
 import { sessionApi } from '@/api'
 import MessageBubble from '@/components/chat/MessageBubble.vue'
-import type { ChatBubble, Message, SessionMode } from '@/types'
+import type { ChatBubble, ExpertMeta, Message, SessionMode } from '@/types'
 import { SESSION_MODE_LABELS } from '@/types'
 
 const sessionsStore = useSessionsStore()
@@ -16,11 +16,11 @@ const input = ref('')
 const listRef = ref<HTMLElement | null>(null)
 const loadingHistory = ref(false)
 const loadingMore = ref(false)
-const loadedSessions = new Set<string>()
+const loadedSessions = ref(new Set<string>())
 const sessionTotal = ref<Record<string, number>>({})
 const sessionOffset = ref<Record<string, number>>({})
 const showModeMenu = ref(false)
-const expertMeta = ref<{ domainTitle: string; color: string; questions: string[] } | null>(null)
+const expertMeta = ref<ExpertMeta | null>(null)
 
 const activeId = computed(() => sessionsStore.activeId)
 const activeMode = computed(() => sessionsStore.activeMode)
@@ -55,29 +55,52 @@ function mapMessage(m: Message): ChatBubble {
   }
 }
 
+let loadRequestId = 0
+
 watch(activeId, async (id) => {
+  const activeSession = sessionsStore.list.find(session => session.id === id)
+  const expertContext = activeSession?.expert_context
+  expertMeta.value = activeSession?.expert_id && expertContext
+    ? {
+        expertId: activeSession.expert_id,
+        domainTitle: String(expertContext.domain_title ?? activeSession.expert_id),
+        color: String(expertContext.color ?? '#6366f1'),
+        questions: Array.isArray(expertContext.questions) ? expertContext.questions.map(String) : [],
+        context: expertContext,
+      }
+    : null
   if (!id) {
     input.value = ''
     showModeMenu.value = false
     return
   }
   input.value = chatStore.getDraft(id)
-  if (loadedSessions.has(id)) return
+  if (loadedSessions.value.has(id)) return
 
+  const thisRequest = ++loadRequestId
   loadingHistory.value = true
   try {
-    // Peek at total using a tiny request, then fetch the latest PAGE_SIZE messages
-    const peek = await sessionApi.messages(id, { limit: 1, offset: 0 })
-    const total = peek.total
+    const res = await sessionApi.messages(id, { limit: PAGE_SIZE, offset: 0 })
+    if (thisRequest !== loadRequestId) return // stale — user already switched away
+    const total = res.total
     sessionTotal.value[id] = total
 
-    const startOffset = Math.max(0, total - PAGE_SIZE)
-    const res = await sessionApi.messages(id, { limit: PAGE_SIZE, offset: startOffset })
-    sessionOffset.value[id] = startOffset
-    chatStore.loadHistory(id, res.messages.map(mapMessage))
-    loadedSessions.add(id)
+    // If there are more messages than we fetched, get the latest PAGE_SIZE
+    if (total > PAGE_SIZE) {
+      const startOffset = total - PAGE_SIZE
+      const latest = await sessionApi.messages(id, { limit: PAGE_SIZE, offset: startOffset })
+      if (thisRequest !== loadRequestId) return
+      sessionOffset.value[id] = startOffset
+      chatStore.loadHistory(id, latest.messages.map(mapMessage))
+    } else {
+      sessionOffset.value[id] = 0
+      chatStore.loadHistory(id, res.messages.map(mapMessage))
+    }
+    loadedSessions.value.add(id)
   } finally {
-    loadingHistory.value = false
+    if (thisRequest === loadRequestId) {
+      loadingHistory.value = false
+    }
   }
 }, { immediate: true })
 
@@ -126,18 +149,48 @@ watch(() => chatStore.pendingInjection, (pending) => {
   }
 }, { deep: true, immediate: true })
 
-watch(bubbles, async () => {
+// Auto-scroll on new messages (watch length only — avoids deep comparison of entire array)
+watch(() => bubbles.value.length, async () => {
   await nextTick()
   if (listRef.value) {
     listRef.value.scrollTop = listRef.value.scrollHeight
   }
-}, { deep: true })
+})
+
+// Auto-scroll during streaming via RAF (avoids per-token deep watcher overhead)
+let scrollRafId: number | null = null
+watch(() => chatStore.isStreaming, (streaming) => {
+  if (streaming) {
+    const tick = () => {
+      if (listRef.value) {
+        listRef.value.scrollTop = listRef.value.scrollHeight
+      }
+      scrollRafId = requestAnimationFrame(tick)
+    }
+    scrollRafId = requestAnimationFrame(tick)
+  } else if (scrollRafId !== null) {
+    cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
+})
 
 onMounted(() => {
   const meta = chatStore.pendingExpertMeta
   if (meta) {
     expertMeta.value = meta
     chatStore.setExpertMeta(null)
+    return
+  }
+  const session = sessionsStore.activeSession
+  const context = session?.expert_context
+  if (session?.expert_id && context) {
+    expertMeta.value = {
+      expertId: session.expert_id,
+      domainTitle: String(context.domain_title ?? session.expert_id),
+      color: String(context.color ?? '#6366f1'),
+      questions: Array.isArray(context.questions) ? context.questions.map(String) : [],
+      context,
+    }
   }
 })
 
@@ -153,7 +206,7 @@ async function sendMessage() {
   if (!sid) return
 
   input.value = ''
-  await chatStore.send(sid, text, activeMode.value, !!expertMeta.value)
+  await chatStore.send(sid, text, activeMode.value, expertMeta.value)
   sessionsStore.incrementCount(sid)
 }
 
@@ -378,7 +431,7 @@ async function selectQuestion(q: string) {
 
     <div class="shrink-0 px-4 py-3 border-t border-theme bg-panel backdrop-blur-sm">
       <!-- 可视化面板切换按钮 -->
-      <div v-if="bubbles.length && !chatStore.showRightPanel" class="mb-2.5">
+      <div v-if="false" class="mb-2.5">
         <button
           @click="chatStore.toggleRightPanel()"
           class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600/20 to-cyan-600/20 border border-blue-500/40 hover:border-blue-500/70 text-blue-300 text-xs font-medium transition-all hover:from-blue-600/30 hover:to-cyan-600/30 flex items-center justify-center gap-2"
@@ -410,6 +463,7 @@ async function selectQuestion(q: string) {
           <button
             v-if="chatStore.isStreaming"
             @click="abortStream"
+            aria-label="中止生成"
             class="w-9 h-9 rounded-xl flex items-center justify-center bg-red-600/80 hover:bg-red-500 text-white transition-all"
             title="中止生成"
           >
@@ -420,6 +474,7 @@ async function selectQuestion(q: string) {
           <!-- 发送按钮 -->
           <button
             v-else
+            aria-label="发送"
             class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
             :class="!input.trim()
               ? 'bg-slate-600/60 text-slate-600 cursor-not-allowed'

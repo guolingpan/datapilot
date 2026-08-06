@@ -6,21 +6,25 @@ import '@vue-flow/core/dist/style.css'
 import { overviewApi, type OverviewSummary } from '@/api'
 import { useSessionsStore } from '@/stores/sessions'
 import { useChatStore } from '@/stores/chat'
+import type { ExpertMeta } from '@/types'
 import SourceNode       from '@/components/overview/SourceNode.vue'
 import ComputeNode      from '@/components/overview/ComputeNode.vue'
 import StorageLayerNode from '@/components/overview/StorageLayerNode.vue'
 import SchedulerNode    from '@/components/overview/SchedulerNode.vue'
 import AnimatedEdge     from '@/components/overview/AnimatedEdge.vue'
+import { OVERVIEW_THEMES } from '@/components/overview/overviewThemes'
 
 const emit = defineEmits<{ (e: 'switch-tab', tab: string): void }>()
 
-const nodeTypes: Record<string, unknown> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const nodeTypes: Record<string, any> = {
   sourceNode:  markRaw(SourceNode),
   computeNode: markRaw(ComputeNode),
   storageNode: markRaw(StorageLayerNode),
   schedNode:   markRaw(SchedulerNode),
 }
-const edgeTypes: Record<string, unknown> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const edgeTypes: Record<string, any> = {
   animEdge: markRaw(AnimatedEdge),
 }
 
@@ -28,43 +32,10 @@ const { fitView, onNodeClick } = useVueFlow()
 const sessionsStore = useSessionsStore()
 const chatStore = useChatStore()
 
-// ── 主题切换 ──────────────────────────────────────────────
-const themes = [
-  {
-    id: 'deep-space',
-    label: '深空蓝',
-    icon: '🌌',
-    wrap: 'radial-gradient(ellipse at 40% 40%, #0a1628 0%, #050d18 100%)',
-    grid: 'rgba(56,189,248,0.035)',
-    gridSize: '44px 44px',
-  },
-  {
-    id: 'aurora',
-    label: '极光绿',
-    icon: '🌿',
-    wrap: 'radial-gradient(ellipse at 30% 60%, #001a0f 0%, #000d08 60%, #000508 100%)',
-    grid: 'rgba(52,211,153,0.04)',
-    gridSize: '40px 40px',
-  },
-  {
-    id: 'cyber',
-    label: '赛博紫',
-    icon: '⚡',
-    wrap: 'radial-gradient(ellipse at 60% 30%, #12052e 0%, #070010 60%, #020008 100%)',
-    grid: 'rgba(168,85,247,0.045)',
-    gridSize: '36px 36px',
-  },
-  {
-    id: 'black-gold',
-    label: '黑金',
-    icon: '✨',
-    wrap: 'radial-gradient(ellipse at 50% 50%, #1a1200 0%, #0a0800 60%, #050400 100%)',
-    grid: 'rgba(251,191,36,0.04)',
-    gridSize: '48px 48px',
-  },
-]
+// ── 主题切换（配置见 overviewThemes.ts）──────────────────────
+const themes = OVERVIEW_THEMES
 const currentThemeIdx = ref(0)
-const currentTheme = computed(() => themes[currentThemeIdx.value])
+const currentTheme = computed(() => themes[currentThemeIdx.value]!)
 const showThemePicker = ref(false)
 function selectTheme(idx: number) {
   currentThemeIdx.value = idx
@@ -259,8 +230,7 @@ onNodeClick(({ node }) => {
 const expertLoading = ref(false)
 
 interface ExpertPayload {
-  context: string
-  meta: { domainTitle: string; color: string; questions: string[] }
+  meta: ExpertMeta
 }
 
 function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
@@ -270,19 +240,22 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     return shown + (tables.length > n ? `…等共 ${tables.length} 张` : '')
   }
   const make = (
+    expertId: string,
     domainTitle: string,
     color: string,
     intro: string,
     questions: string[],
   ): ExpertPayload => ({
-    context: `【专家分析请求 · ${domainTitle}】\n\n${intro}\n\n请基于已掌握的表结构，回答以下问题：\n${questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}`,
-    meta: { domainTitle, color, questions },
+    meta: {
+      expertId, domainTitle, color, questions,
+      context: { node_id: nodeId, domain_title: domainTitle, color, intro, questions },
+    },
   })
 
   switch (nodeId) {
     case 'sr-src': {
       const l = layer('src')
-      return make('StarRocks SRC 原始层', '#06b6d4',
+      return make('starrocks_src', 'StarRocks SRC 原始层', '#06b6d4',
         `该层共 ${l?.count ?? 2} 张表，Flink 实时写入原始埋点事件。表：${tableSnippet(l?.tables)}`,
         [
           '原始埋点有哪些核心字段（事件类型 / 用户 / 设备 / 时间）？',
@@ -294,7 +267,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-ods': {
       const l = layer('ods')
-      return make('StarRocks ODS 贴源层', '#3b82f6',
+      return make('starrocks_ods', 'StarRocks ODS 贴源层', '#3b82f6',
         `该层共 ${l?.count ?? 84} 张表，Flink CDC 实时写入，覆盖 Flareflow 业务库全量。部分表：${tableSnippet(l?.tables)}`,
         [
           '这些表覆盖哪些主要业务域（用户 / 订单 / 内容 / 营销）？',
@@ -306,7 +279,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-dwd': {
       const l = layer('dwd')
-      return make('StarRocks DWD 明细层', '#6366f1',
+      return make('starrocks_dwd', 'StarRocks DWD 明细层', '#6366f1',
         `该层共 ${l?.count ?? 25} 张明细表，承接 ODS/SRC 清洗标准化。部分表：${tableSnippet(l?.tables)}`,
         [
           '各明细表对应哪些核心业务事实（交易 / 行为 / 日志）？',
@@ -318,7 +291,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-dwm': {
       const l = layer('dwm')
-      return make('StarRocks DWM 汇总层', '#8b5cf6',
+      return make('starrocks_dwm', 'StarRocks DWM 汇总层', '#8b5cf6',
         `该层共 ${l?.count ?? 9} 张表，轻度聚合，为 DWS 提供中间计算结果。部分表：${tableSnippet(l?.tables)}`,
         [
           '各表聚合了哪些维度和指标？粒度（日 / 小时 / 用户级）是什么？',
@@ -330,7 +303,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-dws': {
       const l = layer('dws')
-      return make('StarRocks DWS 宽表层', '#a855f7',
+      return make('starrocks_dws', 'StarRocks DWS 宽表层', '#a855f7',
         `该层共 ${l?.count ?? 3} 张汇总宽表，跨域聚合，直接服务 ADS 应用层。表：${tableSnippet(l?.tables)}`,
         [
           '各宽表的主题域是什么（用户域 / 交易域 / 内容域）？',
@@ -342,7 +315,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-ads': {
       const l = layer('ads')
-      return make('StarRocks ADS 应用层', '#ec4899',
+      return make('starrocks_ads', 'StarRocks ADS 应用层', '#ec4899',
         `该层共 ${l?.count ?? 102} 张应用表，面向 BI 报表和对外 API。部分表：${tableSnippet(l?.tables)}`,
         [
           '这些表主要服务哪些业务场景（报表 / API / 大屏 / 运营工具）？',
@@ -354,7 +327,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'sr-dim': {
       const l = layer('dim')
-      return make('StarRocks DIM 维度层', '#14b8a6',
+      return make('starrocks_dim', 'StarRocks DIM 维度层', '#14b8a6',
         `该层共 ${l?.count ?? 6} 张维度表，全局基准数据，源自 ODS/SRC 实时派生。表：${tableSnippet(l?.tables)}`,
         [
           '这几张维度表各自代表哪些业务实体（用户 / 商品 / 渠道）？',
@@ -366,7 +339,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'flink': {
       const jobs = s.flink.jobs.map(j => `${j.name}（${j.source} → ${j.sink}）`).join('；')
-      return make('Flink 实时计算链路', '#22c55e',
+      return make('flink_realtime', 'Flink 实时计算链路', '#22c55e',
         `${s.flink.job_count} 个任务运行于 StreamPark，处理 Kafka → StarRocks 实时链路。任务：${jobs}`,
         [
           '这些任务分别承担哪些数据流转职责？任务间有无依赖关系？',
@@ -378,7 +351,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     }
     case 'spark':
     case 'hive': {
-      return make('离线数仓（Spark + Hive）', '#a855f7',
+      return make('offline_dw', '离线数仓（Spark + Hive）', '#a855f7',
         `Spark SQL on YARN，DolphinScheduler T+1 调度，数据落 Hive（${s.hive.ods_tables} 张 ODS 表）`,
         [
           '离线 Hive ODS 与实时 StarRocks ODS 的关系是什么？数据是否重叠？',
@@ -393,7 +366,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
       const isRt = nodeId === 'dolphin-rt'
       const d = isRt ? s.dolphin.realtime : s.dolphin.offline
       const type = isRt ? '实时' : '离线'
-      return make(`DolphinScheduler ${type}调度`, '#64748b',
+      return make('dolphin_scheduler', `DolphinScheduler ${type}调度`, '#64748b',
         `${d.count} 个工作流，调度频率：${d.schedule}，执行引擎：${d.engine}`,
         [
           `${type} ${d.count} 个工作流的关键执行链路是什么？核心路径有哪些？`,
@@ -404,7 +377,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
       )
     }
     default:
-      return make('数仓智能顾问', '#6366f1', '请描述你遇到的问题，我会结合数仓架构为你分析。', [
+      return make('dw_architecture', '数仓智能顾问', '#6366f1', '请描述你遇到的问题，我会结合数仓架构为你分析。', [
         '当前数仓架构中最大的性能瓶颈在哪里？',
         '如何评估各层数据质量，给出监控方案？',
         '数据链路中有哪些高风险的单点依赖？',
@@ -419,7 +392,7 @@ async function handleExpert(_label: string) {
     : buildExpertPayload('default', summary.value ?? { layers: [], flink: { job_count: 0, platform: '', jobs: [] }, kafka: { topic_count: 0, topics: [], cluster: '' }, dolphin: { offline: { count: 0, online: 0, schedule: '', engine: '' }, realtime: { count: 0, schedule: '', engine: '' } }, mysql: { source: '', sync: '' }, spark: { queue: '', engine: '', schedule: '' }, hive: { ods_tables: 0, engine: '', schedule: '' }, starrocks: { fe: '', user: '' } })
   expertLoading.value = true
   try {
-    await sessionsStore.createSession()
+    await sessionsStore.createSession('analytics', payload.meta.expertId, payload.meta.context)
   } catch (e) {
     console.warn('[expert] createSession failed, using current session', e)
   } finally {
@@ -440,11 +413,15 @@ function closeDetail() {
 }
 
 // ── Init ───────────────────────────────────────────────────────────────────────
+let initTimer: ReturnType<typeof setTimeout> | null = null
+
 onMounted(async () => {
   try {
     summary.value = await overviewApi.summary()
     buildGraph(summary.value)
-    setTimeout(() => fitView({ padding: 0.1, duration: 600 }), 100)
+    initTimer = setTimeout(() => fitView({ padding: 0.1, duration: 600 }), 100)
+  } catch (err) {
+    console.error('[DWOverview] init failed:', err)
   } finally {
     loading.value = false
   }

@@ -19,9 +19,12 @@ class FakeSessionStore:
 class RecordingChatRuntime:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, str | None, str | None]] = []
+        self.expert_calls: list[tuple[bool, str | None, dict | None]] = []
 
-    async def stream_chat(self, session_id: str, message: str, mode: str | None = None, user_id: str | None = None):
+    async def stream_chat(self, session_id: str, message: str, mode: str | None = None, user_id: str | None = None,
+                          expert: bool = False, expert_id: str | None = None, expert_context: dict | None = None):
         self.calls.append((session_id, message, mode, user_id))
+        self.expert_calls.append((expert, expert_id, expert_context))
         intent = "incident" if mode == "prod_support" else "chat"
         yield f'event: done\\ndata: {{"intent": "{intent}"}}\\n\\n'
 
@@ -44,6 +47,28 @@ async def test_chat_stream_uses_session_mode_for_incident(monkeypatch):
     assert resp.status_code == 200
     assert chat_runtime.calls == [("s1", "线上报错怎么排查", "prod_support", None)]
     assert '"intent": "incident"' in resp.text
+
+
+@pytest.mark.asyncio
+async def test_chat_restores_expert_identity_from_session(monkeypatch):
+    chat_runtime = RecordingChatRuntime()
+
+    class ExpertStore:
+        async def get_session(self, session_id: str):
+            return Session(id=session_id, expert_id="starrocks_dwm", expert_context={"node_id": "sr-dwm"})
+
+    monkeypatch.setattr(chat_api, "get_session_store", lambda: ExpertStore())
+    monkeypatch.setattr(chat_api, "get_chat_runtime", lambda: chat_runtime)
+    app = FastAPI()
+    app.include_router(chat_api.router)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/api/chat/stream", json={
+            "session_id": "expert-session", "message": "有哪些表？",
+        })
+
+    assert response.status_code == 200
+    assert chat_runtime.expert_calls == [(False, "starrocks_dwm", {"node_id": "sr-dwm"})]
 
 
 @pytest.mark.asyncio

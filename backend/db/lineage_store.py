@@ -324,7 +324,8 @@ class LineageStore:
         for rec in edge_records:
             try:
                 col_map = _json.loads(rec["col_map"])
-            except Exception:
+            except Exception as exc:
+                logger.debug("Skipping edge with unparseable col_map: %s", exc)
                 continue
             for target_col, val in col_map.items():
                 if isinstance(val, dict):
@@ -444,23 +445,22 @@ class LineageStore:
                 return []
             start_node = self._neo4j_node_to_dict(start_rec["n"])
 
-        chain.append({
-            "table_id":      node_id,
-            "table_name":    start_node["name"],
-            "node_type":     start_node["node_type"],
-            "layer":         start_node.get("layer"),
-            "col":           col_name,
-            "transform_type": None,   # origin — no incoming transformation
-            "terminal":      False,
-            "reason":        None,
-        })
-        visited.add(node_id)
+            chain.append({
+                "table_id":      node_id,
+                "table_name":    start_node["name"],
+                "node_type":     start_node["node_type"],
+                "layer":         start_node.get("layer"),
+                "col":           col_name,
+                "transform_type": None,   # origin — no incoming transformation
+                "terminal":      False,
+                "reason":        None,
+            })
+            visited.add(node_id)
 
-        current_node_id = node_id
-        current_col     = col_name
+            current_node_id = node_id
+            current_col     = col_name
 
-        for _ in range(max_depth):
-            async with self._driver.session() as s:
+            for _ in range(max_depth):
                 if direction == "upstream":
                     # Find incoming edges (sources of current node)
                     res = await s.run(
@@ -483,74 +483,75 @@ class LineageStore:
                     )
                 records = await res.data()
 
-            # Find which source edge carries the current column
-            found = False
-            for rec in records:
-                try:
-                    col_map: dict = _json.loads(rec["col_map"])
-                except Exception:
-                    continue
-
-                def _parse_col_entry(val):
-                    if isinstance(val, dict):
-                        return val.get("source", ""), val.get("type", "IDENTITY")
-                    return val, "IDENTITY"
-
-                if direction == "upstream":
-                    if current_col not in col_map:
+                # Find which source edge carries the current column
+                found = False
+                for rec in records:
+                    try:
+                        col_map: dict = _json.loads(rec["col_map"])
+                    except Exception as exc:
+                        logger.debug("Skipping record with unparseable col_map: %s", exc)
                         continue
-                    source_col, transform_type = _parse_col_entry(col_map[current_col])
-                    src_node = self._neo4j_node_to_dict(rec["src"])
-                else:
-                    matched_target = next(
-                        (k for k, v in col_map.items() if _parse_col_entry(v)[0] == current_col),
-                        None,
-                    )
-                    if matched_target is None:
-                        continue
-                    source_col = matched_target
-                    _, transform_type = _parse_col_entry(col_map[matched_target])
-                    src_node = self._neo4j_node_to_dict(rec["src"])
 
-                src_id = src_node["id"]
-                if src_id in visited:
-                    continue
+                    def _parse_col_entry(val):
+                        if isinstance(val, dict):
+                            return val.get("source", ""), val.get("type", "IDENTITY")
+                        return val, "IDENTITY"
 
-                visited.add(src_id)
-                chain.append({
-                    "table_id":      src_id,
-                    "table_name":    src_node["name"],
-                    "node_type":     src_node["node_type"],
-                    "layer":         src_node.get("layer"),
-                    "col":           source_col,
-                    "transform_type": transform_type,
-                    "terminal":      False,
-                    "reason":        None,
-                })
-                current_node_id = src_id
-                current_col     = source_col
-                found = True
-                break
-
-            if not found:
-                # Mark last step as terminal, explain why
-                if chain:
-                    last = chain[-1]
-                    node_type = last["node_type"]
-                    if node_type in ("mysql_db", "kafka_topic"):
-                        last["terminal"] = True
-                        last["reason"] = "CDC 数据源终点"
-                    elif node_type == "flink_job":
-                        last["terminal"] = True
-                        last["reason"] = "Flink 实时写入"
-                    elif node_type in ("sr_table", "hive_table"):
-                        # Check if there are any incoming edges at all
-                        last["terminal"] = True
-                        last["reason"] = "数据源终点（无上游 SQL 血缘）"
+                    if direction == "upstream":
+                        if current_col not in col_map:
+                            continue
+                        source_col, transform_type = _parse_col_entry(col_map[current_col])
+                        src_node = self._neo4j_node_to_dict(rec["src"])
                     else:
-                        last["terminal"] = True
-                        last["reason"] = "追溯终止"
-                break
+                        matched_target = next(
+                            (k for k, v in col_map.items() if _parse_col_entry(v)[0] == current_col),
+                            None,
+                        )
+                        if matched_target is None:
+                            continue
+                        source_col = matched_target
+                        _, transform_type = _parse_col_entry(col_map[matched_target])
+                        src_node = self._neo4j_node_to_dict(rec["src"])
+
+                    src_id = src_node["id"]
+                    if src_id in visited:
+                        continue
+
+                    visited.add(src_id)
+                    chain.append({
+                        "table_id":      src_id,
+                        "table_name":    src_node["name"],
+                        "node_type":     src_node["node_type"],
+                        "layer":         src_node.get("layer"),
+                        "col":           source_col,
+                        "transform_type": transform_type,
+                        "terminal":      False,
+                        "reason":        None,
+                    })
+                    current_node_id = src_id
+                    current_col     = source_col
+                    found = True
+                    break
+
+                if not found:
+                    # Mark last step as terminal, explain why
+                    if chain:
+                        last = chain[-1]
+                        node_type = last["node_type"]
+                        if node_type in ("mysql_db", "kafka_topic"):
+                            last["terminal"] = True
+                            last["reason"] = "CDC 数据源终点"
+                        elif node_type == "flink_job":
+                            last["terminal"] = True
+                            last["reason"] = "Flink 实时写入"
+                        elif node_type in ("sr_table", "hive_table"):
+                            # Check if there are any incoming edges at all
+                            last["terminal"] = True
+                            last["reason"] = "数据源终点（无上游 SQL 血缘）"
+                        else:
+                            last["terminal"] = True
+                            last["reason"] = "追溯终止"
+                    break
 
         return chain
 

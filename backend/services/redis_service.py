@@ -8,9 +8,10 @@ Handles:
 """
 from __future__ import annotations
 
+import functools
 import json
 import logging
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import redis.asyncio
 
@@ -39,6 +40,7 @@ async def get_redis() -> redis.asyncio.Redis:
             decode_responses=True,
             socket_connect_timeout=5,
             socket_keepalive=True,
+            max_connections=settings.redis_max_connections,
         )
         # Test connection
         try:
@@ -60,6 +62,33 @@ async def close_redis() -> None:
         logger.info("Redis connection closed")
 
 
+# ── Helper ────────────────────────────────────────────────────────────────
+
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def _try_redis(op_label: str, log_level: int = logging.WARNING):
+    """
+    Yield the Redis client; on any error, log at *log_level* and suppress.
+    If the client cannot be obtained, yields None so callers can short-circuit.
+
+    Eliminates the repeated try/except boilerplate across cache helpers.
+
+    NOTE: exactly one ``yield`` is executed per call. Connection errors are
+    handled before the yield; errors raised by the caller's ``with`` body are
+    caught as they propagate back through the single yield.
+    """
+    try:
+        client = await get_redis()
+    except Exception as exc:
+        logger.log(log_level, "Redis connect %s (non-critical): %s", op_label, exc)
+        client = None
+    try:
+        yield client
+    except Exception as exc:
+        logger.log(log_level, "Redis %s (non-critical): %s", op_label, exc)
+
+
 # ── DDL Caching ───────────────────────────────────────────────────────────
 
 async def get_cached_ddls() -> Optional[dict]:
@@ -69,14 +98,11 @@ async def get_cached_ddls() -> Optional[dict]:
     Returns:
         dict of {table_name: ddl_sql} or None if not cached
     """
-    try:
-        redis_client = await get_redis()
-        cached = await redis_client.get(CACHE_KEY_DDL)
-        if cached:
-            return json.loads(cached)
-    except Exception as exc:
-        logger.warning("Failed to get cached DDLs: %s", exc)
-    return None
+    async with _try_redis("get DDL cache", logging.WARNING) as r:
+        if r is None:
+            return None
+        cached = await r.get(CACHE_KEY_DDL)
+        return json.loads(cached) if cached else None
 
 
 async def set_cached_ddls(ddl_map: dict, ttl: Optional[int] = None) -> None:
@@ -87,24 +113,22 @@ async def set_cached_ddls(ddl_map: dict, ttl: Optional[int] = None) -> None:
         ddl_map: Dictionary of {table_name: ddl_sql}
         ttl: Time to live in seconds (default from settings.redis_ttl_ddl)
     """
-    try:
-        redis_client = await get_redis()
-        settings = get_settings()
-        ttl = ttl or settings.redis_ttl_ddl
-        await redis_client.setex(CACHE_KEY_DDL, ttl, json.dumps(ddl_map))
+    settings = get_settings()
+    ttl = ttl or settings.redis_ttl_ddl
+    async with _try_redis("set DDL cache") as r:
+        if r is None:
+            return
+        await r.setex(CACHE_KEY_DDL, ttl, json.dumps(ddl_map))
         logger.info("Cached %d DDLs in Redis (TTL=%ds)", len(ddl_map), ttl)
-    except Exception as exc:
-        logger.warning("Failed to set cached DDLs: %s", exc)
 
 
 async def invalidate_ddl_cache() -> None:
     """Clear DDL cache (call when DDL file is updated)."""
-    try:
-        redis_client = await get_redis()
-        await redis_client.delete(CACHE_KEY_DDL)
+    async with _try_redis("invalidate DDL cache") as r:
+        if r is None:
+            return
+        await r.delete(CACHE_KEY_DDL)
         logger.info("Invalidated DDL cache")
-    except Exception as exc:
-        logger.warning("Failed to invalidate DDL cache: %s", exc)
 
 
 # ── Session Context Caching ────────────────────────────────────────────────
@@ -119,15 +143,12 @@ async def get_cached_context(session_id: str) -> Optional[list]:
     Returns:
         List of message dicts or None if not cached
     """
-    try:
-        redis_client = await get_redis()
+    async with _try_redis(f"get context[{session_id}]", logging.WARNING) as r:
+        if r is None:
+            return None
         cache_key = CACHE_KEY_CONTEXT.format(session_id=session_id)
-        cached = await redis_client.get(cache_key)
-        if cached:
-            return json.loads(cached)
-    except Exception as exc:
-        logger.warning("Failed to get cached context for %s: %s", session_id, exc)
-    return None
+        cached = await r.get(cache_key)
+        return json.loads(cached) if cached else None
 
 
 async def set_cached_context(session_id: str, messages: list, ttl: Optional[int] = None) -> None:
@@ -139,14 +160,13 @@ async def set_cached_context(session_id: str, messages: list, ttl: Optional[int]
         messages: List of message dicts to cache
         ttl: Time to live in seconds (default from settings.redis_ttl_context)
     """
-    try:
-        redis_client = await get_redis()
-        settings = get_settings()
-        ttl = ttl or settings.redis_ttl_context
-        cache_key = CACHE_KEY_CONTEXT.format(session_id=session_id)
-        await redis_client.setex(cache_key, ttl, json.dumps(messages))
-    except Exception as exc:
-        logger.warning("Failed to set cached context for %s: %s", session_id, exc)
+    settings = get_settings()
+    ttl = ttl or settings.redis_ttl_context
+    cache_key = CACHE_KEY_CONTEXT.format(session_id=session_id)
+    async with _try_redis(f"set context[{session_id}]") as r:
+        if r is None:
+            return
+        await r.setex(cache_key, ttl, json.dumps(messages))
 
 
 async def invalidate_context(session_id: str) -> None:
@@ -156,12 +176,11 @@ async def invalidate_context(session_id: str) -> None:
     Args:
         session_id: Session ID
     """
-    try:
-        redis_client = await get_redis()
-        cache_key = CACHE_KEY_CONTEXT.format(session_id=session_id)
-        await redis_client.delete(cache_key)
-    except Exception as exc:
-        logger.warning("Failed to invalidate context for %s: %s", session_id, exc)
+    cache_key = CACHE_KEY_CONTEXT.format(session_id=session_id)
+    async with _try_redis(f"invalidate context[{session_id}]") as r:
+        if r is None:
+            return
+        await r.delete(cache_key)
 
 
 # ── NL2SQL Query Result Caching ───────────────────────────────────────────────
@@ -178,14 +197,11 @@ def _sql_cache_key(sql: str) -> str:
 
 async def get_cached_query_result(sql: str) -> Optional[dict]:
     """Return cached (columns, rows) for the given SQL, or None on miss."""
-    try:
-        redis_client = await get_redis()
-        raw = await redis_client.get(_sql_cache_key(sql))
-        if raw:
-            return json.loads(raw)
-    except Exception as exc:
-        logger.debug("NL2SQL cache get failed (non-critical): %s", exc)
-    return None
+    async with _try_redis("NL2SQL cache get", logging.DEBUG) as r:
+        if r is None:
+            return None
+        raw = await r.get(_sql_cache_key(sql))
+        return json.loads(raw) if raw else None
 
 
 async def set_cached_query_result(
@@ -195,9 +211,8 @@ async def set_cached_query_result(
     ttl: int = NL2SQL_DEFAULT_TTL,
 ) -> None:
     """Cache query result for the given SQL."""
-    try:
-        redis_client = await get_redis()
+    async with _try_redis("NL2SQL cache set", logging.DEBUG) as r:
+        if r is None:
+            return
         payload = json.dumps({"columns": columns, "rows": rows})
-        await redis_client.setex(_sql_cache_key(sql), ttl, payload)
-    except Exception as exc:
-        logger.debug("NL2SQL cache set failed (non-critical): %s", exc)
+        await r.setex(_sql_cache_key(sql), ttl, payload)

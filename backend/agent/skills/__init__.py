@@ -10,11 +10,12 @@ from backend.agent.skills.knowledge_skill import KnowledgeSkill
 from backend.agent.skills.ck2sr_modeling_skill import CK2SRModelingSkill
 from backend.agent.skills.dw_requirement_skill import DWRequirementSkill
 from backend.agent.skills.alert_skill import AlertSkill
+from backend.agent.skills.dwm_expert_skill import DwmExpertSkill
 
 ALL_SKILLS = [
     NL2SQLSkill, LineageSkill, ChatSkill, SchemaSkill,
     SQLExplainSkill, KnowledgeSkill,
-    CK2SRModelingSkill, DWRequirementSkill, AlertSkill,
+    CK2SRModelingSkill, DWRequirementSkill, AlertSkill, DwmExpertSkill,
 ]
 
 __all__ = [
@@ -22,4 +23,5 @@ __all__ = [
     "NL2SQLSkill", "LineageSkill", "ChatSkill",
     "SchemaSkill", "SQLExplainSkill", "KnowledgeSkill",
     "CK2SRModelingSkill", "DWRequirementSkill", "AlertSkill",
+    "DwmExpertSkill",
 ]

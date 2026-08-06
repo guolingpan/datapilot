@@ -31,16 +31,16 @@ from backend.api import learn
 from backend.api import auth
 from backend.api import admin
 from backend.config import get_settings
+from backend.core.logging_config import setup_logging, RequestIdMiddleware
 from backend.db.session_store import get_session_store
 from backend.services.vanna_service import get_vanna_service
 from backend.services.redis_service import get_redis, close_redis
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+setup_logging(level=get_settings().log_level, fmt=get_settings().log_format)
 logger = logging.getLogger(__name__)
+
+# Reusable AsyncOpenAI client for /health/llm (lazily initialized)
+_health_llm_client = None
 
 
 # ── Lifespan ─────────────────────────────────────────────────────────────────
@@ -129,6 +129,53 @@ async def lifespan(app: FastAPI):
     yield  # ← application runs here
 
     logger.info("Shutting down...")
+
+    # Stop memory TTL scheduler
+    try:
+        from backend.services.memory import MemoryTTLManager
+        # The scheduler is an APScheduler instance; shut it down if running
+        if hasattr(MemoryTTLManager, '_scheduler_instance') and MemoryTTLManager._scheduler_instance:
+            MemoryTTLManager._scheduler_instance.shutdown(wait=False)
+            logger.info("Memory TTL scheduler stopped")
+    except Exception as exc:
+        logger.warning("Error stopping memory TTL scheduler: %s", exc)
+
+    # Close Qdrant client
+    try:
+        from backend.services.qdrant_service import get_qdrant_client
+        qdrant_client = get_qdrant_client()
+        if qdrant_client is not None:
+            await qdrant_client.close()
+            logger.info("Qdrant client closed")
+    except Exception as exc:
+        logger.warning("Error closing Qdrant client: %s", exc)
+
+    # Close memory DB engine
+    try:
+        from backend.db.memory_models import get_memory_db_manager
+        memory_db_mgr = get_memory_db_manager()
+        if memory_db_mgr.engine is not None:
+            await memory_db_mgr.engine.dispose()
+            logger.info("Memory DB engine closed")
+    except Exception as exc:
+        logger.warning("Error closing memory DB: %s", exc)
+
+    # Close Neo4j driver (via lineage store)
+    try:
+        from backend.db.lineage_store import get_lineage_store
+        lineage_store = get_lineage_store()
+        await lineage_store.close()
+        logger.info("Neo4j driver closed")
+    except Exception as exc:
+        logger.warning("Error closing Neo4j driver: %s", exc)
+
+    # Close LLM health client
+    global _health_llm_client
+    if _health_llm_client is not None:
+        await _health_llm_client.close()
+        _health_llm_client = None
+        logger.info("LLM health client closed")
+
     await close_redis()
 
 
@@ -158,6 +205,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Request-ID：每个请求注入 X-Request-ID，贯穿全链路日志
+app.add_middleware(RequestIdMiddleware)
 
 # ── Routers ───────────────────────────────────────────────────────────────────
 
@@ -205,13 +255,15 @@ async def health_db():
 @app.get("/health/llm", tags=["system"])
 async def health_llm():
     """Quick LLM connectivity check (sends a minimal prompt)."""
-    from openai import OpenAI
-    client = OpenAI(
-        api_key=settings.llm_api_key,
-        base_url=settings.llm_base_url,
-    )
+    from openai import AsyncOpenAI
+    global _health_llm_client
+    if _health_llm_client is None:
+        _health_llm_client = AsyncOpenAI(
+            api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url,
+        )
     try:
-        resp = client.chat.completions.create(
+        resp = await _health_llm_client.chat.completions.create(
             model=settings.llm_model,
             messages=[{"role": "user", "content": "回复：OK"}],
             max_tokens=5,

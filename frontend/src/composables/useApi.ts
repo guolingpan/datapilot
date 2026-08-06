@@ -10,11 +10,10 @@ import { useAuthStore } from '@/stores/auth'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 
-export const api = axios.create({ baseURL: API, withCredentials: true })
+export const api = axios.create({ baseURL: API, timeout: 15000, withCredentials: true })
 
 let isRefreshing = false
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let failedQueue: Array<{ resolve: (v: any) => void; reject: (e: any) => void }> = []
+let failedQueue: Array<{ resolve: (v: string | null) => void; reject: (e: unknown) => void }> = []
 
 function processQueue(error: unknown, token: string | null) {
   failedQueue.forEach(({ resolve, reject }) => {

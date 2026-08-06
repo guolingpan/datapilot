@@ -23,6 +23,7 @@ from backend.core.security import (
     decode_access_token,
     generate_refresh_token,
 )
+from backend.config import get_settings
 from backend.db.user_store import (
     authenticate_user,
     create_session,
@@ -147,7 +148,7 @@ async def login(
         max_age=REFRESH_COOKIE_MAX_AGE,
         httponly=True,
         samesite="lax",
-        secure=False,   # 生产环境改为 True（HTTPS）
+        secure=get_settings().cookie_secure,
     )
     return TokenResponse(access_token=access_token, user=user.to_dict())
 
@@ -194,7 +195,7 @@ async def refresh(
         max_age=REFRESH_COOKIE_MAX_AGE,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=get_settings().cookie_secure,
     )
     return TokenResponse(access_token=access_token, user=user.to_dict())
 

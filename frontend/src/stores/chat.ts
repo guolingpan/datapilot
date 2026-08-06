@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useSSE } from '@/composables/useSSE'
 import { useSessionsStore } from '@/stores/sessions'
-import type { ChatBubble, QueryResultEvent, LineageEvent, SessionMode } from '@/types'
+import type { ChatBubble, QueryResultEvent, LineageEvent, SessionMode, ExpertMeta } from '@/types'
 import { nanoid } from '@/utils/nanoid'
 
 export const useChatStore = defineStore('chat', () => {
@@ -20,8 +20,8 @@ export const useChatStore = defineStore('chat', () => {
   const pendingExpertText = ref<string | null>(null)
   function setExpertContext(text: string) { pendingExpertText.value = text }
 
-  const pendingExpertMeta = ref<{ domainTitle: string; color: string; questions: string[] } | null>(null)
-  function setExpertMeta(meta: { domainTitle: string; color: string; questions: string[] } | null) {
+  const pendingExpertMeta = ref<ExpertMeta | null>(null)
+  function setExpertMeta(meta: ExpertMeta | null) {
     pendingExpertMeta.value = meta
   }
 
@@ -34,6 +34,7 @@ export const useChatStore = defineStore('chat', () => {
   const latestSql = ref<string | null>(null)
   const draftsMap = ref<Record<string, string>>({})
   const showRightPanel = ref(false)
+  const fullLineageTarget = ref<string | null>(null)
 
   function getBubbles(sessionId: string): ChatBubble[] {
     return bubblesMap.value[sessionId] ?? []
@@ -52,10 +53,10 @@ export const useChatStore = defineStore('chat', () => {
     bubblesMap.value[sessionId] = bubbles
   }
 
-  async function send(sessionId: string, text: string, mode: SessionMode, expert: boolean = false) {
+  async function send(sessionId: string, text: string, mode: SessionMode, expertMeta: ExpertMeta | null = null) {
     if (isStreaming.value) return
 
-    if (expert) expertSessionIds.value.add(sessionId)
+    if (expertMeta) expertSessionIds.value.add(sessionId)
     const isExpert = expertSessionIds.value.has(sessionId)
 
     // user bubble
@@ -86,6 +87,7 @@ export const useChatStore = defineStore('chat', () => {
     }
     _setBubbles(sessionId, [...getBubbles(sessionId), assistantBubble])
 
+    let lineageSynced = false
     await sendMessage(sessionId, text, mode, assistantBubble, (updated) => {
       const bubbles = getBubbles(sessionId)
       const idx = bubbles.findIndex(b => b.id === updated.id)
@@ -95,13 +97,17 @@ export const useChatStore = defineStore('chat', () => {
       }
       // sync right panel
       if (updated.queryResult)  latestTable.value = updated.queryResult
-      if (updated.lineage) {
+      if (updated.lineage && !lineageSynced) {
+        lineageSynced = true
         latestLineage.value = updated.lineage
+        // A lineage event is actionable visual output: reveal the panel instead
+        // of silently storing data behind the collapsed right column.
+        showRightPanel.value = true
       }
       if (updated.sql) {
         latestSql.value = updated.sql
       }
-    }, isExpert)
+    }, isExpert, expertMeta?.expertId, expertMeta?.context)
   }
 
   function loadHistory(sessionId: string, bubbles: ChatBubble[]) {
@@ -121,6 +127,20 @@ export const useChatStore = defineStore('chat', () => {
     showRightPanel.value = !showRightPanel.value
   }
 
+  function openRightPanel() {
+    showRightPanel.value = true
+  }
+
+  function openFullLineage(targetTable: string) {
+    fullLineageTarget.value = targetTable
+  }
+
+  function consumeFullLineageTarget(): string | null {
+    const target = fullLineageTarget.value
+    fullLineageTarget.value = null
+    return target
+  }
+
   function clearAll() {
     bubblesMap.value = {}
     draftsMap.value = {}
@@ -128,6 +148,7 @@ export const useChatStore = defineStore('chat', () => {
     latestLineage.value = null
     latestSql.value = null
     showRightPanel.value = false
+    fullLineageTarget.value = null
     pendingInjection.value = null
     pendingExpertText.value = null
     pendingExpertMeta.value = null
@@ -165,6 +186,10 @@ export const useChatStore = defineStore('chat', () => {
     latestSql,
     showRightPanel,
     toggleRightPanel,
+    openRightPanel,
+    fullLineageTarget,
+    openFullLineage,
+    consumeFullLineageTarget,
     clearAll,
   }
 })

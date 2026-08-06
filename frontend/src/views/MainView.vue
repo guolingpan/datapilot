@@ -44,9 +44,13 @@ const MIN_RIGHT = 300
 const STORAGE_KEY = 'layout:workbench:v1'
 
 onMounted(async () => {
-  await sessionsStore.fetchList()
-  if (!sessionsStore.list.length) {
-    await sessionsStore.createSession()
+  try {
+    await sessionsStore.fetchList()
+    if (!sessionsStore.list.length) {
+      await sessionsStore.createSession()
+    }
+  } catch (err) {
+    console.error('[MainView] 初始化失败:', err)
   }
 
   try {
@@ -87,6 +91,10 @@ watch([leftWidth, rightWidth, fullPanel], () => {
       fullPanel: fullPanel.value,
     }),
   )
+})
+
+watch(() => chatStore.fullLineageTarget, (target) => {
+  if (target) currentPage.value = 'lineage'
 })
 
 const gridStyle = computed(() => {

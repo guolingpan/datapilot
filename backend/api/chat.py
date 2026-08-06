@@ -99,6 +99,8 @@ async def chat_stream(
                             mode=effective_mode,
                             user_id=effective_user_id,
                             expert=req.expert,
+                            expert_id=req.expert_id or session.expert_id,
+                            expert_context=req.expert_context or session.expert_context,
                         ):
                             await queue.put(chunk.encode("utf-8"))
                             await asyncio.sleep(0)  # 让出事件循环，确保每条事件立即下发

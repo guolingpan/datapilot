@@ -25,36 +25,58 @@ export const useSessionsStore = defineStore('sessions', () => {
       if (!activeId.value && res.sessions.length) {
         activeId.value = res.sessions[0]?.id ?? null
       }
+    } catch (err) {
+      console.error('[sessions] fetchList failed:', err)
     } finally {
       loading.value = false
     }
   }
 
-  async function createSession(mode: SessionMode = 'analytics') {
-    const s = await sessionApi.create(undefined, mode)
-    list.value.unshift(s)
-    activeId.value = s.id
-    return s
+  async function createSession(mode: SessionMode = 'analytics', expertId?: string, expertContext?: Record<string, unknown>) {
+    try {
+      const s = await sessionApi.create(undefined, mode, expertId, expertContext)
+      list.value.unshift(s)
+      activeId.value = s.id
+      return s
+    } catch (err) {
+      console.error('[sessions] createSession failed:', err)
+      throw err
+    }
   }
 
   async function removeSession(id: string) {
-    await sessionApi.remove(id)
-    list.value = list.value.filter(s => s.id !== id)
-    if (activeId.value === id) {
-      activeId.value = list.value[0]?.id ?? null
+    try {
+      await sessionApi.remove(id)
+      list.value = list.value.filter(s => s.id !== id)
+      if (activeId.value === id) {
+        activeId.value = list.value[0]?.id ?? null
+      }
+    } catch (err) {
+      console.error('[sessions] removeSession failed:', err)
+      throw err
     }
   }
 
   async function renameSession(id: string, title: string) {
-    const updated = await sessionApi.rename(id, title)
-    const idx = list.value.findIndex(s => s.id === id)
-    if (idx !== -1) list.value[idx] = updated
+    try {
+      const updated = await sessionApi.rename(id, title)
+      const idx = list.value.findIndex(s => s.id === id)
+      if (idx !== -1) list.value[idx] = updated
+    } catch (err) {
+      console.error('[sessions] renameSession failed:', err)
+      throw err
+    }
   }
 
   async function updateSessionMode(id: string, mode: SessionMode) {
-    const updated = await sessionApi.updateMode(id, mode)
-    const idx = list.value.findIndex(s => s.id === id)
-    if (idx !== -1) list.value[idx] = updated
+    try {
+      const updated = await sessionApi.updateMode(id, mode)
+      const idx = list.value.findIndex(s => s.id === id)
+      if (idx !== -1) list.value[idx] = updated
+    } catch (err) {
+      console.error('[sessions] updateSessionMode failed:', err)
+      throw err
+    }
   }
 
   function setActive(id: string) {

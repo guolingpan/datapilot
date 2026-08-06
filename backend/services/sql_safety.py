@@ -30,10 +30,21 @@ _READONLY_STMT_TYPES = (
 # 涵盖 DML 写操作、DDL、权限操作、事务提交。
 # 设计选择：此层不剥离字符串字面量，而是直接扫描原始文本。
 # 特例：SHOW CREATE TABLE / SHOW CREATE VIEW 等为只读元数据查询，CREATE 仅在此语境下放行。
+# DDL 写操作（不含 CREATE，CREATE 单独处理以放行 SHOW CREATE）
+_FORBIDDEN_DDL = re.compile(
+    r"\b(DROP|ALTER|TRUNCATE|RENAME)\b",
+    re.IGNORECASE,
+)
+# 独立的 CREATE（非 SHOW CREATE 的一部分）→ 拒绝
+# 匹配语句开头或分号后的 CREATE TABLE/VIEW/DATABASE/INDEX 等
+_STANDALONE_CREATE = re.compile(
+    r"(?:^|;\s*)\s*CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW|DATABASE|INDEX|FUNCTION|PROCEDURE|SCHEMA)\b",
+    re.IGNORECASE,
+)
+# DML 写操作 + 权限/系统/事务
 _FORBIDDEN_KEYWORDS = re.compile(
     r"\b("
     r"INSERT|UPDATE|DELETE|REPLACE|MERGE|UPSERT"       # DML 写
-    r"|(?<!SHOW\s)CREATE|DROP|ALTER|TRUNCATE|RENAME"   # DDL（CREATE 前有 SHOW 空格时放行）
     r"|GRANT|REVOKE|FLUSH|RESET"                       # 权限/系统
     r"|LOAD\s+DATA|IMPORT|EXPORT|OUTFILE"              # 数据导入导出
     r"|INTO\s+OUTFILE|INTO\s+DUMPFILE"                 # 文件写出
@@ -82,12 +93,17 @@ def is_readonly_sql(sql: str, dialect: str = "mysql") -> bool:
         return False
 
     # ── Layer 2: 关键词黑名单 ───────────────────────────────────────────
-    match = _FORBIDDEN_KEYWORDS.search(sql)
-    if match:
-        logger.warning(
-            "sql_safety [L2]: rejected forbidden keyword '%s'", match.group()
-        )
-        return False
+    for pattern, label in [
+        (_FORBIDDEN_DDL, "forbidden DDL"),
+        (_STANDALONE_CREATE, "standalone CREATE (not SHOW CREATE)"),
+        (_FORBIDDEN_KEYWORDS, "forbidden keyword"),
+    ]:
+        match = pattern.search(sql)
+        if match:
+            logger.warning(
+                "sql_safety [L2]: rejected %s '%s'", label, match.group()
+            )
+            return False
 
     # ── Layer 3: SQLGlot AST 语义校验 ──────────────────────────────────
     return _is_readonly_by_ast(sql, dialect)
@@ -108,7 +124,8 @@ def extract_table_names(sql: str, dialect: str = "mysql") -> List[str]:
         statements = sqlglot.parse(
             sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE
         )
-    except Exception:
+    except Exception as exc:
+        logger.warning("extract_table_names: sqlglot parse failed: %s | SQL: %.120s", exc, sql[:120])
         return []
 
     tables: List[str] = []

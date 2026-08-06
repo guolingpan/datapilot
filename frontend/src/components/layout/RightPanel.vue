@@ -9,7 +9,9 @@ const chatStore = useChatStore()
 const { theme, toggle: toggleTheme } = useTheme()
 
 type Tab = 'table' | 'lineage' | 'sql'
-const activeTab = ref<Tab>('table')
+// The panel may be mounted only after visualization data has already arrived,
+// so initialize from existing state instead of waiting for a future watcher.
+const activeTab = ref<Tab>(chatStore.latestLineage ? 'lineage' : chatStore.latestTable ? 'table' : 'table')
 
 const viz = computed(() => chatStore.activeViz)
 
@@ -17,7 +19,7 @@ const hasTable = computed(() => !!viz.value.table)
 const hasLineage = computed(() => !!viz.value.lineage)
 const hasSQL = computed(() => !!viz.value.sql)
 
-watch(() => viz.value.lineage, (v) => { if (v) activeTab.value = 'lineage' })
+watch(() => viz.value.lineage, (v) => { if (v) activeTab.value = 'lineage' }, { immediate: true })
 watch(() => viz.value.table,   (v) => { if (v) activeTab.value = 'table' })
 watch(() => viz.value.lineage, () => { selectedTable.value = null })
 
@@ -38,11 +40,13 @@ function onNodeClick(tableName: string) {
 }
 
 const sqlCopied = ref(false)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
 async function copySQL() {
   if (!viz.value.sql) return
   await navigator.clipboard.writeText(viz.value.sql)
   sqlCopied.value = true
-  setTimeout(() => { sqlCopied.value = false }, 2000)
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { sqlCopied.value = false; copyTimer = null }, 2000)
 }
 </script>
 

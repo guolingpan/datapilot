@@ -15,7 +15,6 @@ export default defineConfig({
         manualChunks: {
           'vendor-vue':     ['vue', 'pinia'],
           'vendor-echarts': ['echarts', 'vue-echarts'],
-          'vendor-g6':      ['@antv/g6'],
           'vendor-axios':   ['axios'],
         },
       },

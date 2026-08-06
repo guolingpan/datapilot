@@ -22,12 +22,13 @@ import time
 from typing import AsyncGenerator, Dict, List, Optional
 from uuid import uuid4
 
-from openai import OpenAI, AsyncOpenAI
+from openai import AsyncOpenAI
 
 from backend.agent.base_skill import BaseSkill
-from backend.agent.intent_router import normalize_intent, resolve_intent_from_mode
+from backend.agent.intent_router import normalize_intent, resolve_intent_from_mode, resolve_intent_from_rules
 from backend.agent.prompts import INTENT_CLASSIFICATION_PROMPT
 from backend.agent.skills import ALL_SKILLS
+from backend.agent.experts import get_expert
 from backend.config import get_settings
 from backend.db.session_store import SessionStore, get_session_store
 from backend.db.starrocks import StarRocksDB, get_starrocks
@@ -65,8 +66,8 @@ class AgentOrchestrator:
         self._openlineage = openlineage or get_openlineage_service()
         self._settings = get_settings()
 
-        # Direct OpenAI client for intent classification
-        self._llm = OpenAI(
+        # Direct OpenAI client for intent classification (async — avoids blocking event loop)
+        self._llm = AsyncOpenAI(
             api_key=self._settings.llm_api_key,
             base_url=self._settings.llm_base_url,
         )
@@ -78,7 +79,7 @@ class AgentOrchestrator:
             starrocks=self._starrocks,
             store=self._store,
             settings=self._settings,
-            # llm not passed: each skill creates its own AsyncOpenAI client
+            llm=self._llm,  # shared async client — avoids per-skill instantiation
         )
         for skill_cls in ALL_SKILLS:
             skill = skill_cls(**shared_deps)
@@ -87,6 +88,9 @@ class AgentOrchestrator:
 
         # Fallback skill (always "chat")
         self._fallback_intent = "chat"
+
+        # Background task set — prevents GC of fire-and-forget tasks
+        self._background_tasks: set[asyncio.Task] = set()
 
     @property
     def registered_intents(self) -> List[str]:
@@ -98,6 +102,7 @@ class AgentOrchestrator:
     async def chat_stream(
         self, session_id: str, user_message: str, mode: Optional[str] = None,
         user_id: Optional[str] = None, expert: bool = False,
+        expert_id: Optional[str] = None, expert_context: Optional[dict] = None,
     ) -> AsyncGenerator[str, None]:
         """
         Main async generator. Yields raw SSE strings.
@@ -134,6 +139,8 @@ class AgentOrchestrator:
             async for chunk in self._dispatch(
                 user_message, context_messages, session_id, mode=mode, user_id=user_id,
                 expert=expert,
+                expert_id=expert_id,
+                expert_context=expert_context,
             ):
                 yield chunk
                 # Track intent from done event
@@ -141,8 +148,8 @@ class AgentOrchestrator:
                     try:
                         data = json.loads(chunk.split("data: ", 1)[1])
                         intent = data.get("intent", "chat")
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        logger.debug("intent extraction from SSE chunk failed: %s", exc)
                 full_response += chunk
 
         except Exception as exc:
@@ -151,6 +158,7 @@ class AgentOrchestrator:
             yield make_sse_message(SSEEventType.DONE, DoneData(intent=intent))
 
         # 4. Persist assistant response summary
+        summary = None
         try:
             summary = _extract_text_response(full_response)
             if summary:
@@ -168,12 +176,18 @@ class AgentOrchestrator:
         # Use real user_id if provided; otherwise fall back to session_id
         effective_user_id = user_id or session_id
         try:
-            asyncio.create_task(self._extract_memory_async(
-                user_message=user_message,
-                assistant_message=summary or full_response,
-                session_id=session_id,
-                user_id=effective_user_id,
-            ))
+            task = asyncio.create_task(
+                self._extract_memory_async(
+                    user_message=user_message,
+                    assistant_message=summary or full_response,
+                    session_id=session_id,
+                    user_id=effective_user_id,
+                ),
+                name=f"memory_extract_{session_id}",
+            )
+            # Keep a strong reference so GC doesn't kill the task mid-flight
+            self._background_tasks.add(task)
+            task.add_done_callback(self._background_tasks.discard)
         except Exception as exc:
             logger.debug("Memory extraction task creation failed (non-blocking): %s", exc)
 
@@ -187,6 +201,8 @@ class AgentOrchestrator:
         mode: Optional[str] = None,
         user_id: Optional[str] = None,
         expert: bool = False,
+        expert_id: Optional[str] = None,
+        expert_context: Optional[dict] = None,
     ) -> AsyncGenerator[str, None]:
         """Classify intent and route to the matching skill."""
 
@@ -212,6 +228,8 @@ class AgentOrchestrator:
             session_id=session_id,
             user_id=user_id,
             expert=expert,
+            expert_id=expert_id,
+            expert_context=expert_context,
         ):
             yield chunk
 
@@ -230,6 +248,10 @@ class AgentOrchestrator:
         forced_intent = resolve_intent_from_mode(mode)
         if forced_intent:
             return forced_intent, None
+        rule_intent = resolve_intent_from_rules(user_message)
+        if rule_intent:
+            logger.info("[Intent] rule matched → %s", rule_intent)
+            return rule_intent, None
         return await self._classify_intent(user_message)
 
     async def execute_resolved_intent(
@@ -241,20 +263,50 @@ class AgentOrchestrator:
         session_id: str,
         user_id: Optional[str] = None,
         expert: bool = False,
+        expert_id: Optional[str] = None,
+        expert_context: Optional[dict] = None,
     ) -> AsyncGenerator[str, None]:
-        normalized_intent = normalize_intent(intent, self._skills.keys(), self._fallback_intent)
+        # A real expert owns its execution flow. The classified intent remains
+        # useful for ordinary sessions, but DWM questions always enter the
+        # evidence-first DWM pipeline.
+        resolved_expert = get_expert(expert_id)
+        if resolved_expert and resolved_expert.id == "starrocks_dwm":
+            normalized_intent = "dwm_expert"
+        else:
+            normalized_intent = normalize_intent(intent, self._skills.keys(), self._fallback_intent)
         skill = self._skills.get(normalized_intent) or self._skills[self._fallback_intent]
 
         t_skill = time.monotonic()
         logger.info("[Step:skill_start] skill=%s | session=%s | user=%s", normalized_intent, session_id, user_id or session_id)
-        async for chunk in skill.handle(
-            question=user_message,
-            context=context,
-            session_id=session_id,
-            user_id=user_id or session_id,
-            expert=expert,
-        ):
-            yield chunk
+        from backend.agent.base_skill import expert_mode_context
+        expert_enabled = bool(expert or expert_id)
+        scoped_context = list(context)
+        expert_definition = get_expert(expert_id)
+        if expert_id:
+            if expert_definition is None:
+                logger.warning("Unknown expert_id=%s; using generic expert policy", expert_id)
+            scoped_context.append({
+                "role": "system",
+                "content": expert_definition.system_prompt(expert_context) if expert_definition else (
+                    f"当前专家身份：{expert_id}。"
+                    f"领域上下文：{json.dumps(expert_context or {}, ensure_ascii=False)}。"
+                    "回答必须限定在该领域，并区分事实、推断和缺失信息。"
+                ),
+            })
+        token = expert_mode_context.set(expert_enabled)
+        try:
+            async for chunk in skill.handle(
+                question=user_message,
+                context=scoped_context,
+                session_id=session_id,
+                user_id=user_id or session_id,
+                expert=expert_enabled,
+                expert_id=expert_id,
+                expert_context=expert_context or {},
+            ):
+                yield chunk
+        finally:
+            expert_mode_context.reset(token)
 
         logger.info(
             "[Step:skill_done] skill=%s | 耗时=%.2fs | session=%s",
@@ -271,15 +323,13 @@ class AgentOrchestrator:
         ]
         intent_model = self._settings.llm_intent_model or self._settings.llm_model
         try:
-            response = await asyncio.get_running_loop().run_in_executor(
-                None,
-                lambda: self._llm.chat.completions.create(
-                    model=intent_model,
-                    messages=messages,
-                    temperature=0.0,
-                    max_tokens=200,
-                ).choices[0].message.content,
+            response = await self._llm.chat.completions.create(
+                model=intent_model,
+                messages=messages,
+                temperature=0.0,
+                max_tokens=200,
             )
+            response = response.choices[0].message.content
             if not response:
                 logger.warning("[Intent] model returned empty/None content, using fallback")
                 return self._fallback_intent, None
@@ -322,11 +372,8 @@ class AgentOrchestrator:
                 logger.debug("User message filtered by value checker, skipping extraction")
                 return
 
-            # Initialize extractor with async LLM client
-            llm_client = AsyncOpenAI(
-                api_key=self._settings.llm_api_key,
-                base_url=self._settings.llm_base_url,
-            )
+            # Reuse the shared async LLM client (avoids per-call instantiation)
+            llm_client = self._llm
             extractor = MemoryExtractionLLM(llm_client, self._settings.llm_model)
 
             # Extract memories

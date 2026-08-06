@@ -5,8 +5,8 @@ import { useAuthStore } from '@/stores/auth'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 
-/** 流式请求总超时（秒），超时后中止并提示用户 */
-const STREAM_TIMEOUT_SEC = 120
+/** 流式请求总超时（秒），与后端 llm_stream_total_timeout 保持一致 */
+const STREAM_TIMEOUT_SEC = 180
 
 /** 断线重连配置 */
 const MAX_RETRIES = 3
@@ -47,6 +47,8 @@ export function useSSE() {
     bubble: ChatBubble,
     onUpdate: (b: ChatBubble) => void,
     expert: boolean = false,
+    expertId?: string,
+    expertContext?: Record<string, unknown>,
   ) {
     if (isStreaming.value) return
 
@@ -54,7 +56,7 @@ export function useSSE() {
     retryCount.value = 0
     controller = new AbortController()
 
-    await _doStream(sessionId, message, mode, bubble, onUpdate, expert)
+    await _doStream(sessionId, message, mode, bubble, onUpdate, expert, expertId, expertContext)
   }
 
   /**
@@ -68,6 +70,8 @@ export function useSSE() {
     bubble: ChatBubble,
     onUpdate: (b: ChatBubble) => void,
     expert: boolean = false,
+    expertId?: string,
+    expertContext?: Record<string, unknown>,
   ) {
     const showError = (msg: string) => {
       bubble.status = 'error'
@@ -76,13 +80,11 @@ export function useSSE() {
     }
 
     const resetBubble = () => {
+      // 重连时保留已接收的内容，只重置状态为 streaming
       bubble.status = 'streaming'
-      bubble.content = ''
-      bubble.sql = undefined
-      bubble.queryResult = undefined
-      bubble.lineage = undefined
-      bubble.thinkingText = undefined
       bubble.errorMsg = undefined
+      // 不清空 content/sql/queryResult/lineage/thinkingText
+      // 这样重连后新内容会追加到已有内容后面
     }
 
     clearStreamTimeout()
@@ -105,6 +107,8 @@ export function useSSE() {
           mode,
           user_id: useAuthStore().user?.id ?? getOrCreateUserId(),
           expert,
+          expert_id: expertId,
+          expert_context: expertContext,
         }),
         signal: controller!.signal,
       })
@@ -222,7 +226,7 @@ export function useSSE() {
         resetBubble()
         onUpdate({ ...bubble })
         controller = new AbortController()
-        await _doStream(sessionId, message, mode, bubble, onUpdate, expert)
+        await _doStream(sessionId, message, mode, bubble, onUpdate, expert, expertId, expertContext)
 
       } else {
         // Max retries exhausted

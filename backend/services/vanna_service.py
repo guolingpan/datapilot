@@ -116,13 +116,18 @@ class VannaService:
             logger.error("[Vanna] %s 超时 | 超过 %ds", label, timeout)
             raise RuntimeError(f"{label} 超时（>{timeout}s），请稍后重试。")
 
+    async def _run_sync(self, fn: Callable[..., Any]) -> Any:
+        """
+        Run a blocking function in the thread pool without timeout.
+        Use for fast, non-LLM operations (ChromaDB reads, training counts, etc.).
+        """
+        return await asyncio.get_running_loop().run_in_executor(_executor, fn)
+
     # ── Initialization / training ─────────────────────────────────────────
 
     async def initialize(self) -> None:
         """Warm up the ChromaDB connection (lazy, non-blocking)."""
-        await asyncio.get_running_loop().run_in_executor(
-            _executor, self._get_vanna
-        )
+        await self._run_sync(self._get_vanna)
         self._ready = True
         logger.info("VannaService ready")
 
@@ -131,7 +136,7 @@ class VannaService:
         def _train():
             self._get_vanna().train(ddl=ddl)
 
-        await asyncio.get_running_loop().run_in_executor(_executor, _train)
+        await self._run_sync(_train)
         logger.debug("Trained DDL: %.80s...", ddl)
 
     async def train_sql(self, question: str, sql: str) -> None:
@@ -170,7 +175,7 @@ class VannaService:
             vanna.train(question=question, sql=sql)
             return True
 
-        trained = await asyncio.get_running_loop().run_in_executor(_executor, _train_with_dedup)
+        trained = await self._run_sync(_train_with_dedup)
         if trained:
             logger.debug("Trained Q&A: %s → %.60s", question[:60], sql[:60])
 
@@ -179,17 +184,20 @@ class VannaService:
         def _train():
             self._get_vanna().train(documentation=doc)
 
-        await asyncio.get_running_loop().run_in_executor(_executor, _train)
+        await self._run_sync(_train)
 
     async def batch_train_ddl(self, ddl_list: List[str]) -> int:
-        """Inject multiple DDL strings. Returns count of successful inserts."""
-        count = 0
-        for ddl in ddl_list:
+        """Inject multiple DDL strings in parallel. Returns count of successful inserts."""
+        async def _train_one(ddl: str) -> bool:
             try:
                 await self.train_ddl(ddl)
-                count += 1
+                return True
             except Exception as exc:
                 logger.warning("DDL training failed: %s | %.80s", exc, ddl[:80])
+                return False
+
+        results = await asyncio.gather(*[_train_one(ddl) for ddl in ddl_list])
+        count = sum(1 for ok in results if ok)
         logger.info("Batch DDL training done: %d/%d", count, len(ddl_list))
         return count
 
@@ -354,11 +362,11 @@ class VannaService:
                 return self._get_vanna().generate_followup_questions(
                     question=question, sql=sql, df=None
                 )
-            similar = await asyncio.get_running_loop().run_in_executor(_executor, _similar)
+            similar = await self._run_sync(_similar)
             if not isinstance(similar, list):
                 similar = []
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("generate_followup_questions failed (non-critical): %s", exc)
         return sql, similar[:3]
 
     # ── Question answering (non-SQL chat) ─────────────────────────────────
@@ -410,7 +418,7 @@ class VannaService:
             return docs, sqls
 
         try:
-            docs, sqls = await asyncio.get_running_loop().run_in_executor(_executor, _search)
+            docs, sqls = await self._run_sync(_search)
         except Exception as exc:
             logger.warning("lineage search failed: %s", exc)
             return {"lineage_doc": "", "cte_sql": [], "sources": []}
@@ -465,7 +473,11 @@ class VannaService:
             return vanna.submit_prompt(messages, model=settings.llm_model)
 
         try:
-            sql = await asyncio.get_running_loop().run_in_executor(_executor, _call)
+            sql = await self._run_with_timeout(
+                _call,
+                timeout=settings.llm_timeout,
+                label="generate_sql_with_lineage",
+            )
             sql = _clean_sql(sql or "")
             logger.info("Generated SQL (with lineage): %.200s", sql[:200])
             return sql
@@ -494,7 +506,7 @@ class VannaService:
                 "doc": counts.get("documentation", 0),
             }
 
-        return await asyncio.get_running_loop().run_in_executor(_executor, _count)
+        return await self._run_sync(_count)
 
 
 # ── 辅助函数 ─────────────────────────────────────────────────────────────────

@@ -4,10 +4,14 @@ SQL dialect conversion API — powered by sqlglot.
 from __future__ import annotations
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import sqlglot
 from sqlglot.errors import SqlglotError
+
+from backend.config import get_settings
+from backend.db.starrocks import get_starrocks
+from backend.services.sql_converter import convert_sql_text, sql_for_explain
 
 router = APIRouter(prefix="/api/learn", tags=["learn"])
 
@@ -40,6 +44,7 @@ class ConvertResponse(BaseModel):
     result: str
     warnings: list[str]
     error: str | None = None
+    validation_report: dict | None = None
 
 
 class ValidateRequest(BaseModel):
@@ -50,6 +55,8 @@ class ValidateRequest(BaseModel):
 class ValidateResponse(BaseModel):
     valid: bool
     errors: list[str]
+    level: str = "static"
+    warnings: list[str] = Field(default_factory=list)
 
 
 @router.get("/dialects")
@@ -58,7 +65,7 @@ def get_dialects():
 
 
 @router.post("/convert", response_model=ConvertResponse)
-def convert_sql(req: ConvertRequest):
+async def convert_sql(req: ConvertRequest):
     if req.from_dialect not in VALID_KEYS:
         return ConvertResponse(result="", warnings=[], error=f"不支持的源方言: {req.from_dialect}")
     if req.to_dialect not in VALID_KEYS:
@@ -66,36 +73,47 @@ def convert_sql(req: ConvertRequest):
     if not req.sql.strip():
         return ConvertResponse(result="", warnings=[])
 
-    warnings: list[str] = []
+    result, warnings, report = convert_sql_text(
+        req.sql, req.from_dialect, req.to_dialect
+    )
+    if report.source_parse != "passed":
+        message = report.manual_review[0] if report.manual_review else "源 SQL 严格解析失败"
+        return ConvertResponse(
+            result="", warnings=warnings, error=message,
+            validation_report=report.as_dict(),
+        )
 
-    try:
-        expressions = sqlglot.parse(req.sql, read=req.from_dialect, error_level=sqlglot.ErrorLevel.WARN)
-    except SqlglotError as e:
-        return ConvertResponse(result="", warnings=[], error=f"SQL 解析失败: {e}")
+    settings = get_settings()
+    can_explain = (
+        req.to_dialect == "starrocks"
+        and not settings.starrocks_offline_mode
+        and report.target_parse == "passed"
+        and not report.residual_syntax
+        and not report.manual_review
+    )
+    if can_explain:
+        ok, explain_error, explain_warnings = await _explain_statements(result)
+        report.execution_check = "passed" if ok else "failed"
+        report.execution_message = "StarRocks EXPLAIN 通过" if ok else explain_error
+        warnings.extend(explain_warnings)
+        if not ok:
+            warnings.append(f"StarRocks EXPLAIN 失败: {explain_error}")
+    elif req.to_dialect == "starrocks" and settings.starrocks_offline_mode:
+        report.execution_check = "offline"
+        report.execution_message = "当前为离线模式，未连接 StarRocks，无法保证 SQL 可运行"
+        warnings.append(report.execution_message)
+    elif report.manual_review:
+        report.execution_check = "blocked"
+        report.execution_message = "存在需要人工确认的转换，未执行 EXPLAIN"
 
-    output_parts: list[str] = []
-    for expr in expressions:
-        if expr is None:
-            continue
-        try:
-            out = expr.sql(dialect=req.to_dialect, pretty=True)
-            output_parts.append(out)
-        except SqlglotError as e:
-            warnings.append(f"某条语句转换失败: {e}")
-
-    result = ";\n\n".join(output_parts)
-    if output_parts and not result.endswith(";"):
-        result += ";"
-
-    # Collect unsupported function warnings
-    if not result.strip() and not warnings:
-        warnings.append("转换结果为空，可能存在不支持的语法")
-
-    return ConvertResponse(result=result, warnings=warnings)
+    return ConvertResponse(
+        result=result, warnings=list(dict.fromkeys(warnings)),
+        validation_report=report.as_dict(),
+    )
 
 
 @router.post("/validate", response_model=ValidateResponse)
-def validate_sql(req: ValidateRequest):
+async def validate_sql(req: ValidateRequest):
     if req.dialect not in VALID_KEYS:
         return ValidateResponse(valid=False, errors=[f"不支持的方言: {req.dialect}"])
     if not req.sql.strip():
@@ -114,7 +132,38 @@ def validate_sql(req: ValidateRequest):
             errors.append(f"{desc}{loc}")
     except SqlglotError as e:
         errors.append(str(e))
-    return ValidateResponse(valid=len(errors) == 0, errors=errors)
+    if errors:
+        return ValidateResponse(valid=False, errors=errors, level="static")
+
+    settings = get_settings()
+    if req.dialect == "starrocks" and not settings.starrocks_offline_mode:
+        ok, explain_error, explain_warnings = await _explain_statements(req.sql)
+        return ValidateResponse(
+            valid=ok,
+            errors=[] if ok else [explain_error],
+            warnings=explain_warnings,
+            level="explain",
+        )
+    return ValidateResponse(
+        valid=True,
+        errors=[],
+        warnings=["仅完成静态解析，未连接目标数据库验证"],
+        level="static",
+    )
+
+
+async def _explain_statements(sql: str) -> tuple[bool, str, list[str]]:
+    """EXPLAIN every statement separately and stop at the first rejection."""
+    statements = sqlglot.parse(sql, read="starrocks", error_level=sqlglot.ErrorLevel.RAISE)
+    warnings: list[str] = []
+    for index, statement in enumerate((item for item in statements if item), start=1):
+        ok, error, statement_warnings = await get_starrocks().explain_query(
+            sql_for_explain(statement.sql(dialect="starrocks"))
+        )
+        warnings.extend(statement_warnings)
+        if not ok:
+            return False, f"第 {index} 条 SQL：{error}", warnings
+    return True, "", warnings
 
 
 @router.post("/format")

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from typing import Any, Dict, List, Optional, Tuple
@@ -28,7 +29,11 @@ from backend.services.sql_safety import assert_readonly_sql
 
 logger = logging.getLogger(__name__)
 
-_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="starrocks")
+_settings = get_settings()
+_executor = ThreadPoolExecutor(
+    max_workers=_settings.starrocks_pool_workers,
+    thread_name_prefix="starrocks",
+)
 
 
 class StarRocksDB:
@@ -43,7 +48,7 @@ class StarRocksDB:
     def __init__(self) -> None:
         self._settings = get_settings()
         self._pool: Optional[MySQLConnectionPool] = None
-        self._pool_lock = asyncio.Lock()
+        self._pool_lock = threading.Lock()
 
     # ── Connection pool (lazy init) ─────────────────────────────────────────
 
@@ -51,7 +56,7 @@ class StarRocksDB:
         cfg = self._settings
         return MySQLConnectionPool(
             pool_name="starrocks_pool",
-            pool_size=10,
+            pool_size=cfg.starrocks_pool_size,
             host=cfg.starrocks_host,
             port=cfg.starrocks_port,
             user=cfg.starrocks_user,
@@ -65,7 +70,10 @@ class StarRocksDB:
 
     def _get_pool(self) -> MySQLConnectionPool:
         if self._pool is None:
-            self._pool = self._init_pool()
+            with self._pool_lock:
+                # Double-check after acquiring lock
+                if self._pool is None:
+                    self._pool = self._init_pool()
         return self._pool
 
     @contextmanager
@@ -181,13 +189,22 @@ class StarRocksDB:
     async def get_tables(self, database: Optional[str] = None) -> List[str]:
         """List tables in a database (defaults to configured database)."""
         db = database or self._settings.starrocks_database
-        _, rows = await self.execute_query(f"SHOW TABLES FROM `{db}`")
+        # 防止 SQL 注入：转义反引号，验证数据库名格式
+        db_escaped = str(db).replace("`", "``")
+        _, rows = await self.execute_query(f"SHOW TABLES FROM `{db_escaped}`")
         return [r[0] for r in rows]
 
     async def get_create_table_ddl(self, table_name: str) -> str:
         """Return CREATE TABLE DDL for a given table (schema.table or table)."""
+        # Qualified identifiers must quote each component separately. Quoting
+        # the whole value (e.g. `ads.orders`) asks StarRocks for a table whose
+        # literal name contains a dot instead of table `orders` in DB `ads`.
+        parts = str(table_name).split(".", 1)
+        quoted_name = ".".join(
+            f"`{part.replace('`', '``')}`" for part in parts
+        )
         try:
-            _, rows = await self.execute_query(f"SHOW CREATE TABLE {table_name}")
+            _, rows = await self.execute_query(f"SHOW CREATE TABLE {quoted_name}")
             return rows[0][1] if rows else ""
         except Exception as exc:
             logger.warning("get_create_table_ddl failed for %s: %s", table_name, exc)
@@ -208,7 +225,8 @@ class StarRocksDB:
         if databases is None:
             databases = [self._settings.starrocks_database]
 
-        result: Dict[str, str] = {}
+        # Collect all table names first
+        all_tables: List[Tuple[str, str]] = []  # (full_name, db)
         for db in databases:
             try:
                 tables = await self.get_tables(db)
@@ -216,10 +234,25 @@ class StarRocksDB:
                 logger.warning("get_all_ddls: cannot list tables in %s: %s", db, exc)
                 continue
             for table in tables:
-                full_name = f"{db}.{table}"
-                ddl = await self.get_create_table_ddl(full_name)
-                if ddl:
-                    result[full_name] = ddl
+                all_tables.append((f"{db}.{table}", db))
+
+        # Parallelize DDL fetches (avoids sequential N+1)
+        async def _fetch_ddl(full_name: str) -> Optional[Tuple[str, str]]:
+            ddl = await self.get_create_table_ddl(full_name)
+            return (full_name, ddl) if ddl else None
+
+        results = await asyncio.gather(
+            *[_fetch_ddl(name) for name, _ in all_tables],
+            return_exceptions=True,
+        )
+
+        result: Dict[str, str] = {}
+        for r in results:
+            if isinstance(r, tuple):
+                result[r[0]] = r[1]
+            elif isinstance(r, Exception):
+                logger.warning("get_all_ddls: DDL fetch failed: %s", r)
+
         logger.info("get_all_ddls: fetched %d DDLs from %s", len(result), databases)
         return result
 
@@ -270,14 +303,41 @@ class StarRocksDB:
         Returns:
             {"schema.table": True/False, ...}
         """
-        exist_map: Dict[str, bool] = {}
+        if not table_names:
+            return {}
+
+        # Parse table names into (database, table) pairs
+        default_db = self._settings.starrocks_database
+        parsed: List[Tuple[str, str]] = []
         for name in table_names:
+            parts = name.split(".", 1)
+            if len(parts) == 2:
+                parsed.append((parts[0], parts[1]))
+            else:
+                parsed.append((default_db, parts[0]))
+
+        # Group by database to minimize queries
+        db_tables: Dict[str, List[str]] = {}
+        for db, tbl in parsed:
+            db_tables.setdefault(db, []).append(tbl)
+
+        # Query INFORMATION_SCHEMA per database (one query per DB, not per table)
+        exist_set: set = set()
+        for db, tables in db_tables.items():
+            db_escaped = str(db).replace("`", "``")
+            placeholders = ", ".join(["%s"] * len(tables))
+            sql = (
+                f"SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES "
+                f"WHERE TABLE_SCHEMA = %s AND TABLE_NAME IN ({placeholders})"
+            )
             try:
-                ddl = await self.get_create_table_ddl(name)
-                exist_map[name] = bool(ddl)
-            except Exception:
-                exist_map[name] = False
-        return exist_map
+                _, rows = await self.execute_query(sql, (db, *tables))
+                for row in rows:
+                    exist_set.add(f"{db}.{row[0]}")
+            except Exception as exc:
+                logger.warning("check_tables_exist: query failed for %s: %s", db, exc)
+
+        return {name: name in exist_set for name in table_names}
 
 
 # ── EXPLAIN plan analysis ───────────────────────────────────────────────────

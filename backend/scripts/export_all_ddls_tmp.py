@@ -23,7 +23,7 @@ async def main():
             if j % 20 == 0 or j == len(tables):
                 print(f"  - {db}: {j}/{len(tables)}")
 
-    out = Path("/Users/mac/Desktop/code/db_nl2sql/backend/data/all_ddls.json")
+    out = Path(__file__).resolve().parents[1] / "data" / "all_ddls.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(all_ddls, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"saved: {out}")
