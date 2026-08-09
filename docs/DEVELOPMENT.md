@@ -29,14 +29,14 @@ db_nl2sql/
 │   │   └── starrocks.py      # StarRocks 连接与只读执行、DDL 拉取
 │   ├── services/             # 业务服务
 │   │   ├── vanna_service.py  # Vanna + ChromaDB 训练与生成 SQL
-│   │   ├── lineage_service.py# 血缘解析、G6 转换、缓存、patches
+│   │   ├── lineage_service.py# 血缘解析、图谱转换、缓存、patches
 │   │   ├── chart_service.py  # ECharts option 生成
 │   │   ├── sql_safety.py     # 只读校验、LIMIT 注入
 │   │   └── openlineage_service.py  # Marquez 上报（可选）
 │   ├── models/               # Pydantic 模型
 │   │   ├── session.py        # Session, Message, 请求/响应 DTO
 │   │   ├── sse_event.py      # SSE 事件类型与 data 模型
-│   │   └── lineage.py        # OpenLineage / G6 模型、ManualLineagePatch
+│   │   └── lineage.py        # OpenLineage / 图谱模型、ManualLineagePatch
 │   ├── data/                 # 运行时数据（可 gitignore 部分）
 │   │   ├── sessions.db       # SQLite 库文件
 │   │   ├── chroma/           # ChromaDB 向量库
@@ -118,7 +118,7 @@ cd frontend && npm run test
 
 - 用户消息先经 LLM 做意图分类：`nl2sql` / `lineage` / `chat`。
 - `nl2sql`：Vanna 生成 SQL → 只读校验 → StarRocks 执行 → 结果 + 图表 + 血缘 → 持久化消息。
-- `lineage`：从消息中抽表名或整句解析 → 调用血缘服务 → 返回 G6 → 发 SSE `lineage_config`。
+- `lineage`：从消息中抽表名或整句解析 → 调用血缘服务 → 返回图谱数据 → 发 SSE `lineage_config`。
 - `chat`：仅做对话回复，可选落库。
 
 ### 4.2 SSE 协议（chat）
@@ -135,7 +135,7 @@ cd frontend && npm run test
 ### 4.4 血缘数据流
 
 - **来源**：① 配置目录下 SQL 文件扫描（Realtime/Batch）；② 单条 SQL 解析 `POST /api/lineage/analyze`；③ SQLite 中手动 patches。
-- **合并**：表血缘查询时，目录解析结果 + 启用状态的 patches 合并为 OpenLineage 事件，再转为 G6 nodes/edges。
+- **合并**：表血缘查询时，目录解析结果 + 启用状态的 patches 合并为 OpenLineage 事件，再转为通用 nodes/edges。
 - **缓存**：目录扫描结果有 TTL 缓存；增删改 patches 后需 invalidate 缓存（接口内已调用）。
 
 ### 4.5 Schema 训练（Vanna）

@@ -33,9 +33,9 @@
 
 | 需求项 | 描述 | 验收要点 |
 |--------|------|----------|
-| 表血缘图 | 指定表名获取其上下游表级血缘，以 G6 图展示 | GET /api/lineage/table/{table_name} 或 GET /api/lineage/neighbors/{table_name} |
+| 表血缘图 | 指定表名获取其上下游表级血缘，以 血缘图展示 | GET /api/lineage/table/{table_name} 或 GET /api/lineage/neighbors/{table_name} |
 | 懒加载邻居 | 按需加载 N 跳上下游，避免一次性加载全库 | GET /api/lineage/neighbors/{table_name}?depth=&direction= |
-| SQL 解析 | 输入任意 SQL 字符串，解析得到表级/列级血缘并返回 G6 | POST /api/lineage/analyze，支持 dialect、enable_column_lineage、dag_id/task_id/executor |
+| SQL 解析 | 输入任意 SQL 字符串，解析得到表级/列级血缘并返回图谱数据 | POST /api/lineage/analyze，支持 dialect、enable_column_lineage、dag_id/task_id/executor |
 | 目录扫描 | 从配置的 Realtime/Batch SQL 目录扫描血缘并统计 | GET /api/lineage/scan，支持 force 刷新缓存 |
 | 手动补丁 | 对无 SQL 血缘的链路（如 DataX、Python）做手动补录 | CRUD：GET/POST/DELETE/PATCH /api/lineage/patches |
 | 补丁生效 | 仅启用（active）的补丁参与血缘合并 | list_patches(active_only=true) |
@@ -75,7 +75,7 @@
 ## 4. 依赖与约束
 
 - **后端**：Python 3.10+，FastAPI、Vanna、ChromaDB、StarRocks（MySQL 协议）、SQLite、阿里云百炼（Qwen）。
-- **前端**：Node 18+，Vue 3、TypeScript、Vite、Pinia、Axios、ECharts、AntV G6。
+- **前端**：Node 18+，Vue 3、TypeScript、Vite、Pinia、Axios、ECharts、Vue Flow + Dagre。
 - **外部**：需可用的阿里云百炼 API Key；数仓为 StarRocks（或兼容 MySQL 协议）；血缘扫描依赖本地或挂载的 SQL 文件目录（可选）。
 
 ---

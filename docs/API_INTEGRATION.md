@@ -153,7 +153,7 @@ w# 前后端 API 对接文档
 ### 5.1 单表血缘图（目录 + 补丁）
 
 - **请求**：`GET /api/lineage/table/{table_name}?depth=3`
-- **响应**：`200 OK` — G6 图；`404` 无该表血缘。
+- **响应**：`200 OK` — 血缘图；`404` 无该表血缘。
 
 ```json
 {
@@ -179,7 +179,7 @@ w# 前后端 API 对接文档
 }
 ```
 
-- **响应**：`200 OK` 同上 G6 结构；`422` 解析失败或无血缘。
+- **响应**：`200 OK` 同上 图谱结构；`422` 解析失败或无血缘。
 
 ### 5.3 目录扫描
 
@@ -201,7 +201,7 @@ w# 前后端 API 对接文档
 
 - **请求**：`GET /api/lineage/neighbors/{table_name}?depth=1&direction=both`  
   `direction`：`upstream` | `downstream` | `both`
-- **响应**：`200 OK` — 同上 G6 结构（nodes/edges/target_table）。
+- **响应**：`200 OK` — 同上 图谱结构（nodes/edges/target_table）。
 
 ### 5.5 训练状态（轮询）
 
