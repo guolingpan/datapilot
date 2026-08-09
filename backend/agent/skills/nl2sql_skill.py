@@ -26,8 +26,9 @@ from backend.services.lineage_service import (
 )
 from backend.services.openlineage_service import get_openlineage_service
 from backend.services.sql_safety import extract_table_names, inject_limit_if_missing, is_readonly_sql
-from backend.context import DataContextService
-from backend.nl2sql.adapters.vanna_generator import _context_prompt
+from backend.core.sql_dialect import EXECUTION_DIALECT
+from backend.nl2sql import NL2SQLService
+from backend.nl2sql.adapters import VannaSQLGenerator
 from backend.nl2sql.result_summarizer import LocalResultSummarizer
 
 logger = logging.getLogger(__name__)
@@ -84,9 +85,24 @@ class NL2SQLSkill(BaseSkill):
     ) -> AsyncGenerator[str, None]:
         """Generate SQL → Validate Tables → Execute → Chart → Lineage."""
 
-        # Step 1: Generate SQL
+        # Step 1: use the same governed pipeline as Evaluation.
         yield self._thinking("正在解析指标、业务术语和候选表...")
-        governed_context = DataContextService().get_context(question, purpose="nl2sql")
+        try:
+            candidate = await NL2SQLService(
+                generator=VannaSQLGenerator(self._vanna),
+            ).generate(
+                question,
+                history=context,
+                user_id=kwargs.get("user_id"),
+                # Runtime keeps its database-aware heal below; avoid running
+                # both offline and EXPLAIN heal strategies for one request.
+                heal_once=False,
+            )
+        except Exception as exc:
+            yield self._error(_user_friendly_sql_error(exc))
+            return
+
+        governed_context = candidate.context
         if governed_context.metrics:
             yield self._thinking(
                 "已识别指标：" + "、".join(metric.display_name for metric in governed_context.metrics[:3])
@@ -97,21 +113,23 @@ class NL2SQLSkill(BaseSkill):
             )
         else:
             yield self._thinking("未命中已治理候选表，将严格限制为离线安全校验。")
-        governed_question = f"{question}\n\n{_context_prompt(governed_context)}"
-        try:
-            sql = await self._vanna.generate_sql(governed_question, context)
-        except Exception as exc:
-            yield self._error(_user_friendly_sql_error(exc))
+
+        if candidate.rejected:
+            yield self._error(candidate.rejection_reason or "当前请求不符合只读查询边界。")
             return
 
+        sql = candidate.sql
         if not sql or sql.startswith("--"):
             yield self._thinking(sql or "无法根据当前信息生成 SQL，请提供更多表结构信息。")
             return
 
-        yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=sql, dialect="starrocks"))
+        if candidate.attempts > 1:
+            yield self._thinking("初始 SQL 未通过统一校验，已完成一次自动修正。")
+
+        yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=sql))
 
         # Step 2: Readonly check
-        if not is_readonly_sql(sql, dialect="mysql"):
+        if not is_readonly_sql(sql):
             yield self._error("出于安全考虑，仅允许执行只读查询（SELECT/SHOW），当前 SQL 已被拒绝执行。")
             return
 
@@ -207,7 +225,7 @@ class NL2SQLSkill(BaseSkill):
         try:
             from backend.models.lineage import WarehouseType
             processed = preprocess_sql(sql)
-            select_event = extract_select_lineage(processed, "starrocks", WarehouseType.REALTIME)
+            select_event = extract_select_lineage(processed, EXECUTION_DIALECT, WarehouseType.REALTIME)
             if select_event:
                 g6 = lineage_events_to_g6([select_event], include_columns=False)
                 if g6.nodes:
@@ -232,7 +250,7 @@ class NL2SQLSkill(BaseSkill):
                 openlineage.emit_sql_event(
                     sql=sql,
                     question=question,
-                    input_tables=list(extract_table_names(sql, dialect="mysql")),
+                    input_tables=list(extract_table_names(sql)),
                 )
             )
 
@@ -259,7 +277,7 @@ class NL2SQLSkill(BaseSkill):
                 if attempt > 0:
                     chunks.append(self._thinking(f"SQL 已通过验证（第 {attempt + 1} 次修正后）。"))
                     chunks.append(make_sse_message(
-                        SSEEventType.SQL, SqlGeneratedData(sql=current_sql, dialect="starrocks"),
+                        SSEEventType.SQL, SqlGeneratedData(sql=current_sql),
                     ))
 
                 for w in explain_warnings:
@@ -306,7 +324,7 @@ class NL2SQLSkill(BaseSkill):
                 chunks.append(self._error("自我纠错后未生成有效 SQL，请尝试换一种提问方式。"))
                 return "", chunks
 
-            if not is_readonly_sql(current_sql, dialect="mysql"):
+            if not is_readonly_sql(current_sql):
                 chunks.append(self._error("纠错后的 SQL 含写操作，已被安全机制拒绝。"))
                 return "", chunks
 
@@ -319,7 +337,7 @@ class NL2SQLSkill(BaseSkill):
     ) -> tuple[str, list[str]]:
         chunks: list[str] = []
 
-        table_names = extract_table_names(sql, dialect="mysql")
+        table_names = extract_table_names(sql)
         if not table_names:
             return sql, chunks
 
@@ -376,10 +394,10 @@ class NL2SQLSkill(BaseSkill):
 
         new_sql = new_sql.strip()
         chunks.append(make_sse_message(
-            SSEEventType.SQL, SqlGeneratedData(sql=new_sql, dialect="starrocks"),
+            SSEEventType.SQL, SqlGeneratedData(sql=new_sql),
         ))
 
-        if not is_readonly_sql(new_sql, dialect="mysql"):
+        if not is_readonly_sql(new_sql):
             chunks.append(self._error("重生成的 SQL 包含写操作，已被安全机制拒绝。"))
             return "", chunks
 

@@ -47,6 +47,7 @@ class LineageStore:
     async def close(self) -> None:
         if self._driver:
             await self._driver.close()
+            self._driver = None
 
     # ── Write ──────────────────────────────────────────────────────────────────
 

@@ -57,7 +57,7 @@ async def close_redis() -> None:
     """Close the global Redis connection."""
     global _redis_client
     if _redis_client:
-        await _redis_client.close()
+        await _redis_client.aclose()
         _redis_client = None
         logger.info("Redis connection closed")
 

@@ -81,7 +81,7 @@ class DWRequirementSkill(BaseSkill):
 
         modified_sql = modified_sql.strip()
         if modified_sql:
-            yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=modified_sql, dialect="starrocks"))
+            yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=modified_sql))
 
         # ── Step 4: Deployment guidance ───────────────────────────────────────
         yield self._thinking("正在生成改动说明和验证 SQL...")

@@ -57,7 +57,7 @@ export const trainingApi = {
 }
 
 // ─── Lineage ──────────────────────────────────────────────────────────────────
-import type { LineageEvent as G6LineageGraph } from '@/types'
+import type { LineageEvent as LineageGraphPayload } from '@/types'
 
 export interface LineagePatch {
   id: string
@@ -93,7 +93,7 @@ export const lineageApi = {
     tableName: string,
     depth = 1,
     direction: 'upstream' | 'downstream' | 'both' = 'both',
-  ): Promise<G6LineageGraph> =>
+  ): Promise<LineageGraphPayload> =>
     api
       .get(`/api/lineage/neighbors/${encodeURIComponent(tableName)}`, {
         params: { depth, direction },

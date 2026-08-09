@@ -149,7 +149,7 @@ class OpenLineageService:
         # Extract table names from SQL if not provided
         if input_tables is None or output_tables is None:
             from backend.services.sql_safety import extract_table_names
-            tables = list(extract_table_names(sql, dialect="mysql"))
+            tables = list(extract_table_names(sql))
             input_tables = input_tables or tables
             output_tables = output_tables or []
 

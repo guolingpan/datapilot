@@ -12,6 +12,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel
 
+from backend.core.sql_dialect import EXECUTION_DIALECT
+
 
 class SSEEventType(str, Enum):
     THINKING   = "thinking"        # Agent 思考过程（流式文本）
@@ -32,7 +34,7 @@ class ThinkingData(BaseModel):
 
 class SqlGeneratedData(BaseModel):
     sql: str
-    dialect: str = "starrocks"
+    dialect: str = EXECUTION_DIALECT
     original_sql: Optional[str] = None   # 有则前端渲染 diff 视图
 
 

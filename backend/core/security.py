@@ -17,16 +17,12 @@ from jose import JWTError, jwt
 
 # ── 配置 ──────────────────────────────────────────────────────────────────────
 # 生产环境必须在 .env 中设置 JWT_SECRET_KEY（至少 32 字节随机字符串）
-# 未设置时自动生成随机密钥（警告：重启后所有已签发 token 失效）
+# 开发环境未设置时生成临时密钥；生产环境必须显式配置。
 SECRET_KEY: str = os.environ.get("JWT_SECRET_KEY", "")
 if not SECRET_KEY:
-    import warnings as _warnings
+    if os.environ.get("DATAPILOT_ENV", "development").lower() in {"production", "prod"}:
+        raise RuntimeError("生产环境必须配置 JWT_SECRET_KEY")
     SECRET_KEY = secrets.token_hex(32)
-    _warnings.warn(
-        "JWT_SECRET_KEY 未配置，已自动生成随机密钥。"
-        "重启后所有已签发的 token 将失效！请在 .env 中设置 JWT_SECRET_KEY。",
-        stacklevel=2,
-    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 15
 REFRESH_TOKEN_EXPIRE_DAYS = 7

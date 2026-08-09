@@ -22,6 +22,16 @@ class FixedGenerator(SQLGenerator):
         return self.healed
 
 
+class CountingGenerator(FixedGenerator):
+    def __init__(self):
+        super().__init__("SELECT 1")
+        self.calls = 0
+
+    async def generate(self, question, context, history=None):
+        self.calls += 1
+        return self.sql
+
+
 def test_validator_rejects_unknown_table_and_column():
     validator = SQLValidator()
     unknown_table = validator.validate("SELECT dt FROM ads.not_real LIMIT 10")
@@ -52,3 +62,22 @@ async def test_pipeline_uses_context_validates_and_heals_once():
 def test_result_guard_blocks_external_transfer():
     with pytest.raises(PermissionError):
         ResultGuard().assert_external_transfer_allowed([[1]])
+
+
+@pytest.mark.asyncio
+async def test_write_request_is_rejected_before_llm_generation():
+    generator = CountingGenerator()
+    candidate = await NL2SQLService(generator=generator).generate(
+        "删除 ads.ads_bs_day_report_v3 中30天前的数据"
+    )
+    assert candidate.rejected
+    assert candidate.attempts == 0
+    assert candidate.generator == "policy_guard"
+    assert generator.calls == 0
+
+
+@pytest.mark.asyncio
+async def test_read_question_containing_delete_word_is_not_rejected():
+    generator = CountingGenerator()
+    await NL2SQLService(generator=generator).generate("查询昨天的删除记录数量")
+    assert generator.calls == 1

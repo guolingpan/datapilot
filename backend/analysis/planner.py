@@ -5,30 +5,66 @@ from backend.context.schemas import DataContext
 from .schemas import AnalysisPlan, AnalysisStep
 
 
+CORE_DIMENSIONS = ("country_code", "platform", "channel")
+
+
 class AnalysisPlanner:
-    """Deterministic first version: total → trend → country → platform → channel."""
+    """Deterministic v1: total comparison plus independent governed dimensions."""
 
     def plan(self, question: str, context: DataContext) -> AnalysisPlan:
         metric = context.metrics[0] if context.metrics else None
-        steps = [
-            AnalysisStep(order=1, operation="baseline", description="确认分析指标、当前周期和对比基准"),
-            AnalysisStep(order=2, operation="trend", dimension="dt", description="检查指标的时间趋势与变化发生点"),
-            AnalysisStep(order=3, operation="drilldown", dimension="country_code", description="按国家计算变化贡献"),
-            AnalysisStep(order=4, operation="drilldown", dimension="platform", description="对主要变化国家继续按平台拆解"),
-            AnalysisStep(order=5, operation="drilldown", dimension="channel", description="对主要变化平台继续按渠道拆解"),
-            AnalysisStep(order=6, operation="summary", description="汇总事实、发现、假设、建议与限制"),
-        ]
-        supported = set(metric.dimensions if metric else [])
-        warnings = [
-            f"⚠️ 指标 {metric.display_name} 未声明维度 `{step.dimension}`，该层下钻需确认替代表"
-            for step in steps if step.dimension and step.dimension != "dt" and step.dimension not in supported
-        ]
         if not metric:
-            warnings.append("⚠️ 未识别到已发布指标，不能执行分析")
+            return AnalysisPlan(
+                question=question,
+                baseline="最近完整日与前一完整日；具体业务时区 ⚠️ 待确认",
+                steps=[],
+                warnings=["⚠️ 未识别到已发布指标，不能构造或执行分析 SQL"],
+            )
+
+        supported = set(metric.dimensions)
+        steps = [AnalysisStep(
+            order=1,
+            operation="total_comparison",
+            description="比较最近完整日与前一完整日的指标整体变化",
+            executable=True,
+        )]
+        order = 2
+        for dimension in CORE_DIMENSIONS:
+            if dimension in supported:
+                steps.append(AnalysisStep(
+                    order=order,
+                    operation="dimension_breakdown",
+                    dimension=dimension,
+                    description=f"按 {dimension} 独立分解变化并计算贡献",
+                    executable=True,
+                ))
+                order += 1
+        steps.extend([
+            AnalysisStep(
+                order=order,
+                operation="contribution",
+                description="基于查询结果在本地计算各维度变化贡献",
+            ),
+            AnalysisStep(
+                order=order + 1,
+                operation="summary",
+                description="输出整体事实、主要下降来源和分析限制",
+            ),
+        ])
+        warnings = [
+            f"⚠️ 指标 {metric.display_name} 未声明核心维度 `{dimension}`，本次不执行该维度分解"
+            for dimension in CORE_DIMENSIONS if dimension not in supported
+        ]
         return AnalysisPlan(
             question=question,
-            metric_key=metric.metric_key if metric else None,
-            baseline="默认比较最近完整日与前一完整日；具体时区 ⚠️ 待确认",
+            metric_key=metric.metric_key,
+            metric_display_name=metric.display_name,
+            source_table=metric.source_table,
+            metric_formula=metric.formula,
+            baseline=(
+                f"按 {metric.default_comparison} 比较最近两个完整日；"
+                f"时区 {metric.timezone}，数据新鲜度 {metric.freshness}，日期字段 {metric.date_column}"
+            ),
             steps=steps,
             warnings=warnings,
         )

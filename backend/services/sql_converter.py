@@ -11,6 +11,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
+from backend.core.sql_dialect import EXECUTION_DIALECT, RENDER_DIALECT
 
 SOURCE_RESIDUALS: dict[str, tuple[str, ...]] = {
     "clickhouse": (
@@ -58,7 +59,7 @@ def convert_sql_text(sql: str, source: str, target: str) -> tuple[str, list[str]
 
     converted: list[str] = []
     for statement in expressions:
-        if source == "clickhouse" and target in {"starrocks", "doris"}:
+        if source == "clickhouse" and target in {EXECUTION_DIALECT, "doris"}:
             statement = _rewrite_clickhouse(statement, report)
         converted.append(statement.sql(dialect=target, pretty=True))
 
@@ -108,7 +109,7 @@ def _rewrite_clickhouse(statement: exp.Expression, report: ConversionReport) -> 
             return exp.ApproxDistinct(this=node.this.copy())
         if isinstance(node, exp.JSONExtractScalar):
             report.applied_rules.append("JSONExtractString → GET_JSON_STRING")
-            path = node.expression.sql(dialect="starrocks") if node.expression else "'$'"
+            path = node.expression.sql(dialect=RENDER_DIALECT) if node.expression else "'$'"
             return exp.Anonymous(this="GET_JSON_STRING", expressions=[node.this.copy(), sqlglot.parse_one(path)])
         if isinstance(node, exp.Explode):
             report.manual_review.append("arrayJoin/EXPLODE 会改变行数，需要人工确认 LATERAL JOIN 语义")
@@ -121,7 +122,7 @@ def _rewrite_clickhouse(statement: exp.Expression, report: ConversionReport) -> 
 
 
 def _validate_local_metadata(sql: str, dialect: str, report: ConversionReport, warnings: list[str]) -> None:
-    if dialect not in {"starrocks", "doris"}:
+    if dialect not in {EXECUTION_DIALECT, "doris"}:
         report.metadata_check = "not_applicable"
         return
     try:

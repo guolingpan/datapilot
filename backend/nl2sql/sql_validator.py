@@ -6,6 +6,7 @@ import sqlglot
 import sqlglot.expressions as exp
 
 from backend.context.metadata_repository import MetadataRepository
+from backend.core.sql_dialect import parse_sql
 from backend.services.sql_safety import extract_table_names, is_readonly_sql
 
 from .schemas import SQLValidationResult, ValidationIssue
@@ -20,16 +21,16 @@ class SQLValidator:
     def validate(self, sql: str) -> SQLValidationResult:
         issues: list[ValidationIssue] = []
         try:
-            statements = sqlglot.parse(sql, dialect="mysql", error_level=sqlglot.ErrorLevel.RAISE)
+            statements = parse_sql(sql, error_level=sqlglot.ErrorLevel.RAISE)
         except Exception as exc:
             return SQLValidationResult(valid=False, level="L0", issues=[
                 ValidationIssue(level="error", code="parse_error", message=str(exc)[:240])
             ])
         if len(statements) != 1 or not statements[0]:
             issues.append(ValidationIssue(level="error", code="statement_count", message="只允许一条 SQL"))
-        if not is_readonly_sql(sql, dialect="mysql"):
+        if not is_readonly_sql(sql):
             issues.append(ValidationIssue(level="error", code="not_readonly", message="只允许只读查询"))
-        tables = extract_table_names(sql, dialect="mysql")
+        tables = extract_table_names(sql)
         table_contexts = {name.lower(): self.metadata.get(name) for name in tables}
         for name, table in table_contexts.items():
             if not table:

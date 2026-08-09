@@ -31,6 +31,13 @@ import sqlglot
 import sqlglot.expressions as exp
 from sqlglot.lineage import lineage as sqlglot_lineage, Node as LineageNode
 
+from backend.core.sql_dialect import (
+    EXECUTION_DIALECT,
+    PARSE_DIALECT,
+    SPARK_DIALECT,
+    parse_one_sql,
+    parse_sql,
+)
 from backend.models.lineage import (
     BatchLineageResult,
     ColumnLineageDatasetFacet,
@@ -220,10 +227,10 @@ def detect_dialect(file_path: str) -> Tuple[str, WarehouseType]:
     """
     path_lower = file_path.lower().replace("\\", "/")
     if "realtimewarehouse" in path_lower or "realtimeda" in path_lower or "/starrocks/" in path_lower:
-        return "starrocks", WarehouseType.REALTIME
+        return EXECUTION_DIALECT, WarehouseType.REALTIME
     if "batchdatawarehouse" in path_lower or "/spark/" in path_lower:
-        return "spark", WarehouseType.BATCH
-    return "starrocks", WarehouseType.UNKNOWN
+        return SPARK_DIALECT, WarehouseType.BATCH
+    return EXECUTION_DIALECT, WarehouseType.UNKNOWN
 
 
 # ---------------------------------------------------------------------------
@@ -424,8 +431,7 @@ def _build_schema_from_ddls(
     schema: Dict[str, Dict[str, str]] = {}
     for table_name, ddl in ddl_map.items():
         try:
-            parsed = sqlglot.parse_one(ddl, dialect="starrocks",
-                                       error_level=sqlglot.ErrorLevel.IGNORE)
+            parsed = parse_one_sql(ddl, error_level=sqlglot.ErrorLevel.RAISE)
             if isinstance(parsed, exp.Create):
                 cols = {
                     col_def.name: str(col_def.args.get("kind", "TEXT") or "TEXT")
@@ -479,7 +485,7 @@ def extract_column_lineage(
 
         try:
             node = sqlglot_lineage(
-                col_name, sql, dialect="starrocks",
+                col_name, sql, dialect=PARSE_DIALECT,
                 schema=schema_map if schema_map else None,
             )
             input_refs = _lineage_node_to_input_refs(node, namespace)
@@ -540,15 +546,19 @@ def extract_lineage_from_sql(
     events: List[LineageRunEvent] = []
 
     try:
-        statements = sqlglot.parse(sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE)
+        # Historical StarRocks jobs may use MySQL-compatible expressions.
+        # The compatibility fallback is centralized in core.sql_dialect and is
+        # enabled only when the primary dialect is StarRocks.
+        statements = parse_sql(
+            sql,
+            dialect=dialect,
+            error_level=sqlglot.ErrorLevel.RAISE,
+            allow_compatibility_fallback=dialect == PARSE_DIALECT,
+            allow_tolerant_fallback=True,
+        )
     except Exception as exc:
-        # Fallback: try mysql dialect (more permissive, handles date_sub(date, n) shorthand)
-        logger.warning("SQLGlot parse error with %s dialect: %s — retrying with mysql", dialect, exc)
-        try:
-            statements = sqlglot.parse(sql, dialect="mysql", error_level=sqlglot.ErrorLevel.IGNORE)
-        except Exception as exc2:
-            logger.warning("SQLGlot parse error (mysql fallback): %s", exc2)
-            return events
+        logger.warning("SQLGlot parse error with configured dialect policy (%s): %s", dialect, exc)
+        return events
 
     for stmt in statements:
         if stmt is None:
@@ -657,7 +667,7 @@ def extract_lineage_from_file(
     dialect, warehouse = detect_dialect(file_path)
     result.warehouse_type = warehouse
 
-    namespace = NAMESPACE_STARROCKS if dialect == "starrocks" else NAMESPACE_SPARK
+    namespace = NAMESPACE_STARROCKS if dialect == EXECUTION_DIALECT else NAMESPACE_SPARK
 
     processed_sql = preprocess_sql(raw_sql)
     result.raw_sql = processed_sql
@@ -967,8 +977,7 @@ def extract_select_lineage(
       - 只做表级血缘，不做列级（性能优先）
     """
     try:
-        stmts = sqlglot.parse(sql, dialect="starrocks",
-                              error_level=sqlglot.ErrorLevel.IGNORE)
+        stmts = parse_sql(sql, error_level=sqlglot.ErrorLevel.RAISE)
     except Exception:
         return None
 

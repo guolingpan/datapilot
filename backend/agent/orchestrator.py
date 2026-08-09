@@ -46,6 +46,17 @@ from backend.services.vanna_service import VannaService, get_vanna_service
 logger = logging.getLogger(__name__)
 
 
+# These skills may return SQL query rows, aggregate values, or evidence derived
+# from enterprise data. Their conversations must not be forwarded to the
+# external LLM used by the optional memory extraction feature.
+_MEMORY_BLOCKED_INTENTS = frozenset({"nl2sql", "analysis"})
+
+
+def is_memory_extraction_allowed(intent: str) -> bool:
+    """Return whether a completed skill response may enter LLM memory extraction."""
+    return intent.strip().lower() not in _MEMORY_BLOCKED_INTENTS
+
+
 class AgentOrchestrator:
     """
     Stateless orchestrator. One instance per application.
@@ -172,10 +183,20 @@ class AgentOrchestrator:
         except Exception as exc:
             logger.warning("Failed to persist assistant message: %s", exc)
 
-        # 5. Non-blocking memory extraction (Phase 1)
+        # 5. Non-blocking memory extraction (Phase 1).
+        # Data-query and analysis responses can contain enterprise facts, so
+        # they are excluded at the orchestration boundary rather than relying
+        # on brittle text redaction.
         # Use real user_id if provided; otherwise fall back to session_id
         effective_user_id = user_id or session_id
         try:
+            if not is_memory_extraction_allowed(intent):
+                logger.info(
+                    "Memory extraction skipped for data-bearing intent=%s | session=%s",
+                    intent,
+                    session_id,
+                )
+                return
             task = asyncio.create_task(
                 self._extract_memory_async(
                     user_message=user_message,

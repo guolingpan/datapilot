@@ -17,6 +17,8 @@ from typing import List
 import sqlglot
 import sqlglot.expressions as exp
 
+from backend.core.sql_dialect import PARSE_DIALECT, parse_sql
+
 logger = logging.getLogger(__name__)
 
 # ── Layer 3: 允许的只读 AST 节点类型 ────────────────────────────────────────
@@ -71,13 +73,13 @@ _BARE_SEMICOLON = re.compile(
 
 # ── 公开接口 ──────────────────────────────────────────────────────────────────
 
-def is_readonly_sql(sql: str, dialect: str = "mysql") -> bool:
+def is_readonly_sql(sql: str, dialect: str = PARSE_DIALECT) -> bool:
     """
     判断 SQL 是否完全只读，三层校验全部通过才返回 True。
 
     Args:
         sql:     待校验 SQL 字符串
-        dialect: SQLGlot 方言（默认 mysql，兼容 StarRocks）
+        dialect: SQLGlot 解析方言；默认遵循全局 StarRocks-first 策略
 
     Returns:
         True  — 安全，可以发往数据库
@@ -109,7 +111,7 @@ def is_readonly_sql(sql: str, dialect: str = "mysql") -> bool:
     return _is_readonly_by_ast(sql, dialect)
 
 
-def extract_table_names(sql: str, dialect: str = "mysql") -> List[str]:
+def extract_table_names(sql: str, dialect: str = PARSE_DIALECT) -> List[str]:
     """
     从 SQL 中提取所有引用的表名（包含 schema 前缀，如 dwm.user_active）。
     用于执行前验证表是否存在，避免 StarRocks 返回 "Unknown table" 错误。
@@ -121,8 +123,8 @@ def extract_table_names(sql: str, dialect: str = "mysql") -> List[str]:
     if not sql:
         return []
     try:
-        statements = sqlglot.parse(
-            sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE
+        statements = parse_sql(
+            sql, dialect=dialect, error_level=sqlglot.ErrorLevel.RAISE,
         )
     except Exception as exc:
         logger.warning("extract_table_names: sqlglot parse failed: %s | SQL: %.120s", exc, sql[:120])
@@ -155,7 +157,7 @@ def extract_table_names(sql: str, dialect: str = "mysql") -> List[str]:
     return tables
 
 
-def assert_readonly_sql(sql: str, dialect: str = "mysql") -> None:
+def assert_readonly_sql(sql: str, dialect: str = PARSE_DIALECT) -> None:
     """
     与 is_readonly_sql 相同，但在不合法时直接抛出 ValueError，方便在 execute_query 中调用。
     """
@@ -166,7 +168,7 @@ def assert_readonly_sql(sql: str, dialect: str = "mysql") -> None:
         )
 
 
-def inject_limit_if_missing(sql: str, limit: int = 500, dialect: str = "mysql") -> str:
+def inject_limit_if_missing(sql: str, limit: int = 500, dialect: str = PARSE_DIALECT) -> str:
     """
     如果 SELECT 语句末尾没有 LIMIT 子句，自动注入 LIMIT N，避免 StarRocks 全表扫描。
 
@@ -187,7 +189,7 @@ def inject_limit_if_missing(sql: str, limit: int = 500, dialect: str = "mysql") 
     if not sql:
         return sql
     try:
-        stmts = sqlglot.parse(sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE)
+        stmts = parse_sql(sql, dialect=dialect, error_level=sqlglot.ErrorLevel.RAISE)
         stmt = stmts[0] if stmts else None
         if not isinstance(stmt, exp.Select):
             return sql
@@ -216,8 +218,8 @@ def _is_readonly_by_ast(sql: str, dialect: str) -> bool:
     用 SQLGlot 将 SQL 解析为 AST，校验每条语句的根节点类型。
     """
     try:
-        statements: List[exp.Expression] = sqlglot.parse(
-            sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE
+        statements: List[exp.Expression] = parse_sql(
+            sql, dialect=dialect, error_level=sqlglot.ErrorLevel.RAISE,
         )
     except Exception as exc:
         logger.warning("sql_safety [L3]: parse error: %s — rejecting SQL", exc)

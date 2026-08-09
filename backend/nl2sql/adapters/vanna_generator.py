@@ -34,6 +34,10 @@ class VannaSQLGenerator(SQLGenerator):
 
 def _context_prompt(context: DataContext) -> str:
     payload = {
+        "generation_rules": [
+            "用户明确要求关联或 JOIN 指定表时，必须保留这些表和显式 JOIN 条件，不得改写为单表等价查询",
+            "JOIN 必须使用上下文中真实存在的字段，无法确认关联键时拒绝生成而不是猜测",
+        ],
         "approved_metrics": [{
             "key": metric.metric_key,
             "formula": metric.formula,

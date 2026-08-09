@@ -11,6 +11,12 @@ import sqlglot
 from sqlglot.errors import SqlglotError
 
 from backend.config import get_settings
+from backend.core.sql_dialect import (
+    EXECUTION_DIALECT,
+    PARSE_FALLBACK_DIALECT,
+    RENDER_DIALECT,
+    parse_sql,
+)
 from backend.db.starrocks import get_starrocks
 from backend.services.sql_converter import convert_sql_text, sql_for_explain
 
@@ -22,14 +28,14 @@ router = APIRouter(
 DIALECTS: list[dict] = [
     {"key": "hive",        "label": "Hive"},
     {"key": "spark",       "label": "Spark SQL"},
-    {"key": "starrocks",   "label": "StarRocks"},
+    {"key": EXECUTION_DIALECT, "label": "StarRocks"},
     {"key": "doris",       "label": "Doris"},
     {"key": "clickhouse",  "label": "ClickHouse"},
     {"key": "bigquery",    "label": "BigQuery"},
     {"key": "snowflake",   "label": "Snowflake"},
     {"key": "trino",       "label": "Trino"},
     {"key": "presto",      "label": "Presto"},
-    {"key": "mysql",       "label": "MySQL"},
+    {"key": PARSE_FALLBACK_DIALECT, "label": "MySQL"},
     {"key": "postgres",    "label": "PostgreSQL"},
     {"key": "redshift",    "label": "Redshift"},
 ]
@@ -88,7 +94,7 @@ async def convert_sql(req: ConvertRequest):
 
     settings = get_settings()
     can_explain = (
-        req.to_dialect == "starrocks"
+        req.to_dialect == EXECUTION_DIALECT
         and not settings.starrocks_offline_mode
         and report.target_parse == "passed"
         and not report.residual_syntax
@@ -101,7 +107,7 @@ async def convert_sql(req: ConvertRequest):
         warnings.extend(explain_warnings)
         if not ok:
             warnings.append(f"StarRocks EXPLAIN 失败: {explain_error}")
-    elif req.to_dialect == "starrocks" and settings.starrocks_offline_mode:
+    elif req.to_dialect == EXECUTION_DIALECT and settings.starrocks_offline_mode:
         report.execution_check = "offline"
         report.execution_message = "当前为离线模式，未连接 StarRocks，无法保证 SQL 可运行"
         warnings.append(report.execution_message)
@@ -139,7 +145,7 @@ async def validate_sql(req: ValidateRequest):
         return ValidateResponse(valid=False, errors=errors, level="static")
 
     settings = get_settings()
-    if req.dialect == "starrocks" and not settings.starrocks_offline_mode:
+    if req.dialect == EXECUTION_DIALECT and not settings.starrocks_offline_mode:
         ok, explain_error, explain_warnings = await _explain_statements(req.sql)
         return ValidateResponse(
             valid=ok,
@@ -157,11 +163,11 @@ async def validate_sql(req: ValidateRequest):
 
 async def _explain_statements(sql: str) -> tuple[bool, str, list[str]]:
     """EXPLAIN every statement separately and stop at the first rejection."""
-    statements = sqlglot.parse(sql, read="starrocks", error_level=sqlglot.ErrorLevel.RAISE)
+    statements = parse_sql(sql, error_level=sqlglot.ErrorLevel.RAISE)
     warnings: list[str] = []
     for index, statement in enumerate((item for item in statements if item), start=1):
         ok, error, statement_warnings = await get_starrocks().explain_query(
-            sql_for_explain(statement.sql(dialect="starrocks"))
+            sql_for_explain(statement.sql(dialect=RENDER_DIALECT))
         )
         warnings.extend(statement_warnings)
         if not ok:

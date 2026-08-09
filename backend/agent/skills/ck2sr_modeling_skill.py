@@ -123,7 +123,7 @@ class CK2SRModelingSkill(BaseSkill):
 
         sr_sql = sr_sql.strip()
         if sr_sql:
-            yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=sr_sql, dialect="starrocks"))
+            yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=sr_sql))
 
         # ── Step 5: Deployment checklist ─────────────────────────────────────
         yield self._thinking("正在生成部署清单...")

@@ -50,11 +50,11 @@ class SQLExplainSkill(BaseSkill):
         # Show the extracted SQL
         yield make_sse_message(
             SSEEventType.SQL,
-            SqlGeneratedData(sql=sql, dialect="starrocks"),
+            SqlGeneratedData(sql=sql),
         )
 
         # Safety check — only EXPLAIN readonly SQL
-        if not is_readonly_sql(sql, dialect="mysql"):
+        if not is_readonly_sql(sql):
             yield self._error("该 SQL 包含写操作，系统只分析只读查询（SELECT/SHOW）。")
             return
 

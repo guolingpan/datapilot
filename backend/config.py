@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
+from typing import Any
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -92,7 +94,7 @@ class Settings(BaseSettings):
     # ── Neo4j 血缘图谱 ─────────────────────────────────────────────────────
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
-    neo4j_password: str = "neo4jpassword"
+    neo4j_password: str = ""
 
     # ── CORS ────────────────────────────────────────────────────────────────
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000", "http://localhost:5174"]
@@ -117,9 +119,20 @@ class Settings(BaseSettings):
     log_level: str = "INFO"            # DEBUG / INFO / WARNING / ERROR
     log_format: str = "text"           # text（人类可读）| json（生产聚合）
 
+    @field_validator("debug", mode="before")
+    @classmethod
+    def normalize_debug_mode(cls, value: Any) -> Any:
+        """Accept deployment-style DEBUG=release/development values."""
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"release", "prod", "production"}:
+                return False
+            if normalized in {"dev", "develop", "development"}:
+                return True
+        return value
+
 
 @lru_cache
 def get_settings() -> Settings:
     """单例 Settings，全局共享。"""
     return Settings()
-

@@ -1,4 +1,5 @@
 from backend.context import DataContextService
+from backend.context.schemas import MetricContext
 
 
 def test_context_resolves_metric_table_and_business_rules():
@@ -21,3 +22,22 @@ def test_impact_analysis_returns_offline_lineage_or_warning():
     result = DataContextService().impact_analysis("ads.ads_bs_day_report_v3")
     assert result.subject == "ads.ads_bs_day_report_v3"
     assert result.upstream or result.downstream or result.impacted_metrics or result.warnings
+
+
+def test_legacy_metric_context_receives_backward_compatible_time_defaults():
+    metric = MetricContext(
+        metric_key="legacy_metric",
+        display_name="旧指标",
+        definition="未声明时间语义的历史指标",
+        formula="SUM(amount)",
+        source_table="ads.legacy_metric_1d",
+        measure_columns=["amount"],
+        dimensions=["dt"],
+        time_grain="day",
+        evidence_level="verified",
+        lifecycle_status="published",
+    )
+    assert metric.timezone == "Asia/Shanghai"
+    assert metric.default_comparison == "day_over_day"
+    assert metric.freshness == "T+1 09:00"
+    assert metric.date_column == "dt"

@@ -17,6 +17,7 @@ from backend.api.auth import get_current_user, require_admin
 from pydantic import BaseModel, Field
 
 from backend.config import get_settings
+from backend.core.sql_dialect import EXECUTION_DIALECT
 from backend.db.session_store import get_session_store
 from backend.db.starrocks import get_starrocks
 from backend.models.lineage import G6LineageGraph, ManualLineagePatch, WarehouseType
@@ -54,7 +55,7 @@ _auto_ddl_lock = asyncio.Lock()   # 防止并发触发多次 auto-ddl
 
 class SqlAnalyzeRequest(BaseModel):
     sql: str
-    dialect: str = "starrocks"
+    dialect: str = EXECUTION_DIALECT
     enable_column_lineage: bool = True
     # I-2-job: 可选调度任务关联字段
     dag_id: Optional[str] = Field(default=None, description="关联的 Airflow DAG ID")

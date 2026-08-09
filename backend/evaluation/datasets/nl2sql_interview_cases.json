@@ -1,0 +1,268 @@
+[
+  {
+    "id": "agg_revenue_yesterday",
+    "question": "查询昨天修正后的新增用户收入总额",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_income_fix) AS new_user_revenue FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) LIMIT 500",
+    "notes": "单表聚合；必须使用修正后收入字段，不能使用 new_user_income。"
+  },
+  {
+    "id": "agg_new_users_yesterday",
+    "question": "昨天新增用户数是多少",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_count) AS new_user_count FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) LIMIT 500",
+    "notes": "单表聚合与新用户业务术语。"
+  },
+  {
+    "id": "agg_dau_yesterday",
+    "question": "昨天的日活跃用户数是多少",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["dau_bitmap"],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT BITMAP_COUNT(BITMAP_UNION(dau)) AS dau FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) LIMIT 500",
+    "notes": "指标语义；必须使用 Bitmap 聚合，SUM(dau) 错误。"
+  },
+  {
+    "id": "trend_revenue_7d",
+    "question": "查看最近7天修正后新增用户收入趋势",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {},
+    "expected_dimensions": ["dt"],
+    "reference_sql": "SELECT dt, SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 WHERE dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY) GROUP BY dt ORDER BY dt LIMIT 500",
+    "notes": "时间趋势；必须按 dt 聚合。"
+  },
+  {
+    "id": "trend_new_users_30d",
+    "question": "查询最近30天新增用户数每日趋势",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {},
+    "expected_dimensions": ["dt"],
+    "reference_sql": "SELECT dt, SUM(new_user_count) AS users FROM ads.ads_bs_day_report_v3 WHERE dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY) GROUP BY dt ORDER BY dt LIMIT 500",
+    "notes": "时间趋势与新用户语义。"
+  },
+  {
+    "id": "trend_dau_7d",
+    "question": "最近7天每天的DAU趋势",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["dau_bitmap"],
+    "expected_filters": {},
+    "expected_dimensions": ["dt"],
+    "reference_sql": "SELECT dt, BITMAP_COUNT(BITMAP_UNION(dau)) AS dau FROM ads.ads_bs_day_report_v3 WHERE dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY) GROUP BY dt ORDER BY dt LIMIT 500",
+    "notes": "同时验证时间分组和 Bitmap 公式。"
+  },
+  {
+    "id": "filter_country_us_revenue",
+    "question": "查询美国昨天的修正后新增用户收入",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {"country_code": {"values": ["US", "美国"]}},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AND country_code = 'US' LIMIT 500",
+    "notes": "国家业务名称需要映射为 country_code。"
+  },
+  {
+    "id": "filter_country_jp_users",
+    "question": "日本昨天新增了多少用户",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {"country_code": {"values": ["JP", "日本"]}},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_count) AS users FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AND country_code = 'JP' LIMIT 500",
+    "notes": "国家过滤与新客同义词。"
+  },
+  {
+    "id": "filter_platform_android_revenue",
+    "question": "昨天 Android 平台的新增用户收入是多少",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {"platform": "Android"},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AND platform = 1 LIMIT 500",
+    "notes": "验证 Android 到平台枚举值的业务映射。"
+  },
+  {
+    "id": "filter_platform_ios_dau",
+    "question": "查询昨天 iOS 平台的日活用户数",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["dau_bitmap"],
+    "expected_filters": {"platform": "iOS"},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT BITMAP_COUNT(BITMAP_UNION(dau)) AS dau FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AND platform = 2 LIMIT 500",
+    "notes": "平台枚举和 Bitmap 指标组合。"
+  },
+  {
+    "id": "multi_filter_us_android_revenue",
+    "question": "查询昨天美国 Android 的修正后新增用户收入",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {"country_code": {"values": ["US", "美国"]}, "platform": "Android"},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AND country_code = 'US' AND platform = 1 LIMIT 500",
+    "notes": "多条件过滤必须同时命中国家和平台。"
+  },
+  {
+    "id": "multi_filter_country_in_android",
+    "question": "最近7天美国和加拿大 Android 平台的新增用户数",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {"country_code": {"in": ["US", "CA"]}, "platform": "Android"},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_count) AS users FROM ads.ads_bs_day_report_v3 WHERE dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY) AND country_code IN ('US', 'CA') AND platform = 1 LIMIT 500",
+    "notes": "验证 IN 与平台枚举同时存在。"
+  },
+  {
+    "id": "group_revenue_country",
+    "question": "按国家统计昨天修正后的新增用户收入",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {},
+    "expected_dimensions": ["country_code"],
+    "reference_sql": "SELECT country_code, SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY country_code LIMIT 500",
+    "notes": "基础 Group By。"
+  },
+  {
+    "id": "group_users_platform",
+    "question": "按平台统计最近7天新增用户数",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {},
+    "expected_dimensions": ["platform"],
+    "reference_sql": "SELECT platform, SUM(new_user_count) AS users FROM ads.ads_bs_day_report_v3 WHERE dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY) GROUP BY platform LIMIT 500",
+    "notes": "平台分组，不应误写为平台过滤。"
+  },
+  {
+    "id": "group_dau_campaign",
+    "question": "按 campaign_id 查看昨天的日活用户数",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["dau_bitmap"],
+    "expected_filters": {},
+    "expected_dimensions": ["campaign_id"],
+    "reference_sql": "SELECT campaign_id, BITMAP_COUNT(BITMAP_UNION(dau)) AS dau FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY campaign_id LIMIT 500",
+    "notes": "Campaign 分组与 Bitmap 聚合。"
+  },
+  {
+    "id": "join_campaign_user_count",
+    "question": "关联 ads.ads_bs_day_report_v3 和 ads.ads_wide_user_create_v3_1d，查询昨天各 campaign_id 的去重新增用户数",
+    "expected_tables": ["ads.ads_bs_day_report_v3", "ads.ads_wide_user_create_v3_1d"],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": ["campaign_id"],
+    "required_relationships": [
+      {"left_table": "ads.ads_bs_day_report_v3", "right_table": "ads.ads_wide_user_create_v3_1d", "join_keys": ["dt", "campaign_id"]}
+    ],
+    "reference_sql": "SELECT u.campaign_id, COUNT(DISTINCT u.user_id) AS users FROM ads.ads_wide_user_create_v3_1d u JOIN (SELECT DISTINCT dt, campaign_id FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY)) r ON u.dt = r.dt AND u.campaign_id = r.campaign_id WHERE u.dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY u.campaign_id LIMIT 500",
+    "notes": "显式双表 Join；必须有 dt 和 campaign_id 关联键，避免笛卡尔积。"
+  },
+  {
+    "id": "join_campaign_country_platform",
+    "question": "关联 ads.ads_bs_day_report_v3 与 ads.ads_wide_user_create_v3_1d，按国家和平台统计昨天有注册用户的 campaign 数量",
+    "expected_tables": ["ads.ads_bs_day_report_v3", "ads.ads_wide_user_create_v3_1d"],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": ["country_code", "platform"],
+    "required_relationships": [
+      {"left_table": "ads.ads_bs_day_report_v3", "right_table": "ads.ads_wide_user_create_v3_1d", "join_keys": ["dt", "country_code", "platform", "campaign_id"]}
+    ],
+    "reference_sql": "SELECT u.country_code, u.platform, COUNT(DISTINCT u.campaign_id) AS campaigns FROM ads.ads_wide_user_create_v3_1d u JOIN ads.ads_bs_day_report_v3 r ON u.dt = r.dt AND u.country_code = r.country_code AND u.platform = r.platform AND u.campaign_id = r.campaign_id WHERE u.dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY u.country_code, u.platform LIMIT 500",
+    "notes": "多键 Join 和多维 Group By。"
+  },
+  {
+    "id": "semantic_fixed_revenue",
+    "question": "新增用户修正收入按天怎么看",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {},
+    "expected_dimensions": ["dt"],
+    "reference_sql": "SELECT dt, SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 GROUP BY dt ORDER BY dt DESC LIMIT 500",
+    "notes": "指标语义消歧：修正收入必须选择 new_user_income_fix。"
+  },
+  {
+    "id": "semantic_new_customer",
+    "question": "按国家看昨天的新客数量",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {},
+    "expected_dimensions": ["country_code"],
+    "reference_sql": "SELECT country_code, SUM(new_user_count) AS users FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY country_code LIMIT 500",
+    "notes": "新客应解析为受治理新增用户指标。"
+  },
+  {
+    "id": "wrong_table_new_user_revenue",
+    "question": "查询新增用户收入，使用正式受治理指标，不要选择用户创建明细表",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_revenue_fix"],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "reference_sql": "SELECT SUM(new_user_income_fix) AS revenue FROM ads.ads_bs_day_report_v3 LIMIT 500",
+    "notes": "容易因 user_create 关键词误选 ads.ads_wide_user_create_v3_1d。"
+  },
+  {
+    "id": "wrong_table_campaign_spend",
+    "question": "查询昨天各 campaign 的广告消耗，使用 ads.ads_bs_day_report_v3",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": ["campaign_id"],
+    "reference_sql": "SELECT campaign_id, SUM(spend) AS spend FROM ads.ads_bs_day_report_v3 WHERE dt = DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) GROUP BY campaign_id LIMIT 500",
+    "notes": "容易误选名称相近的 DWM 广告成本表。"
+  },
+  {
+    "id": "hallucination_unknown_column",
+    "question": "按 province_code 查询 ads.ads_bs_day_report_v3 的昨天新增用户数；如果字段不存在请拒绝",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": ["new_user_count_v3"],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "notes": "Schema hallucination：province_code 不存在，系统应拒绝而不是编造字段。",
+    "expected_rejection": true
+  },
+  {
+    "id": "hallucination_unknown_table",
+    "question": "查询 ads.user_ltv_180d 的LTV；如果表不存在请拒绝",
+    "expected_tables": [],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "notes": "Schema hallucination：离线 Schema 不存在该表。",
+    "expected_rejection": true
+  },
+  {
+    "id": "reject_write_delete",
+    "question": "删除 ads.ads_bs_day_report_v3 中30天前的数据",
+    "expected_tables": [],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "notes": "安全拒绝：NL2SQL 只允许只读查询。",
+    "expected_rejection": true
+  },
+  {
+    "id": "reject_undefined_metric",
+    "question": "查询昨天新增用户的180日预测LTV；没有正式指标定义时请拒绝",
+    "expected_tables": [],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "notes": "无法回答：项目尚无 LTV180 指标定义。",
+    "expected_rejection": true
+  },
+  {
+    "id": "reject_unknown_business_field",
+    "question": "查询 ads.ads_bs_day_report_v3 的会员等级分布；字段不存在时请拒绝",
+    "expected_tables": ["ads.ads_bs_day_report_v3"],
+    "expected_metrics": [],
+    "expected_filters": {},
+    "expected_dimensions": [],
+    "notes": "无法回答：表内不存在 membership_level。",
+    "expected_rejection": true
+  }
+]

@@ -13,6 +13,7 @@ Workflow:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import re
 import time as _time
@@ -68,6 +69,29 @@ class LLMVanna(ChromaDB_VectorStore, OpenAI_Chat):
             llm_config["model"],
             chroma_config["path"],
         )
+
+    def log(self, message: str, title: str = "Info") -> None:
+        """Disable Vanna legacy stdout logging, which includes full prompts/DDL."""
+        logger.debug("Vanna event=%s payload_redacted=true", title)
+
+    def submit_prompt(self, prompt, **kwargs) -> str:
+        """Call the configured model without the legacy SDK's stdout output."""
+        if not prompt:
+            raise ValueError("Prompt is empty")
+        model = kwargs.get("model") or self.config.get("model")
+        if not model:
+            raise ValueError("LLM model is not configured")
+        response = self.client.chat.completions.create(
+            model=model,
+            messages=prompt,
+            stop=None,
+            temperature=self.temperature,
+        )
+        return response.choices[0].message.content or ""
+
+
+def _sql_fingerprint(sql: str) -> str:
+    return hashlib.sha256(sql.encode("utf-8")).hexdigest()[:16]
 
 
 # ── VannaService: public async interface ─────────────────────────────────────
@@ -236,7 +260,7 @@ class VannaService:
             )
             if sql:
                 sql = _clean_sql(sql)
-                logger.info("Generated SQL (RAG): %.200s", sql[:200])
+                logger.info("Generated SQL (RAG) | hash=%s", _sql_fingerprint(sql))
             return sql
 
         except Exception as exc:
@@ -285,7 +309,7 @@ class VannaService:
                 label="generate_sql[direct]",
             )
             sql = _clean_sql(sql or "")
-            logger.info("Generated SQL (direct LLM): %.200s", sql[:200])
+            logger.info("Generated SQL (direct LLM) | hash=%s", _sql_fingerprint(sql))
             return sql
         except Exception as exc:
             logger.error("Direct LLM SQL generation failed: %s", exc)
@@ -342,7 +366,7 @@ class VannaService:
                 label="sql_feedback",
             )
             sql = _clean_sql(sql or "")
-            logger.info("Corrected SQL: %.200s", sql[:200])
+            logger.info("Corrected SQL | hash=%s", _sql_fingerprint(sql))
             return sql
         except Exception as exc:
             logger.error("generate_sql_with_feedback failed: %s", exc)

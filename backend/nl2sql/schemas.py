@@ -27,3 +27,5 @@ class SQLCandidate(BaseModel):
     context: DataContext
     validation: SQLValidationResult
     attempts: int = 1
+    rejected: bool = False
+    rejection_reason: str | None = None

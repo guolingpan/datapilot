@@ -41,6 +41,10 @@ class MetricContext(BaseModel):
     measure_columns: list[str]
     dimensions: list[str]
     time_grain: str
+    timezone: str = "Asia/Shanghai"
+    default_comparison: Literal["day_over_day"] = "day_over_day"
+    freshness: str = "T+1 09:00"
+    date_column: str = "dt"
     default_filters: list[str] = Field(default_factory=list)
     owner: str = "admin"
     evidence_level: EvidenceLevel

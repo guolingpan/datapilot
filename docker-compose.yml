@@ -11,6 +11,11 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
@@ -29,6 +34,11 @@ services:
       --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 600M
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
@@ -48,6 +58,11 @@ services:
       - neo4j_data:/data
     expose:
       - "7687"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1500M
     healthcheck:
       test: ["CMD", "neo4j", "status"]
       interval: 30s
@@ -114,6 +129,11 @@ services:
       - chroma_data:/data/chroma
     expose:
       - "8000"
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
 
   # ── Frontend (Vue + Nginx) ───────────────────────────────
   frontend:
@@ -126,6 +146,11 @@ services:
       - "80:80"
     depends_on:
       - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
 
 volumes:
   mysql_data:

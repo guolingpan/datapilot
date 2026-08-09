@@ -19,6 +19,8 @@ from typing import Optional
 import sqlglot
 import sqlglot.expressions as exp
 
+from backend.core.sql_dialect import parse_sql
+
 ETL_ROOT = Path("/Users/mac/Desktop/bigcode/realtimedatawarehouse/starrocks")
 OUTPUT_DIR = Path("/Users/mac/Desktop/code/db_nl2sql/backend/data/metric_lineage")
 
@@ -61,18 +63,17 @@ def get_target_table(sql: str) -> str:
 
 
 def parse_sql_safe(sql: str) -> Optional[exp.Expression]:
-    """尝试用 StarRocks/MySQL 方言解析，失败时返回 None"""
-    for dialect in ('starrocks', 'mysql', None):
-        try:
-            stmts = sqlglot.parse(sql, dialect=dialect, error_level=sqlglot.ErrorLevel.IGNORE)
-            for stmt in stmts:
-                if stmt and isinstance(stmt, (exp.Insert, exp.Select, exp.Create, exp.With)):
-                    return stmt
-                # 裸 WITH 可能被解析为 Select 含 with_ 属性
-                if stmt and isinstance(stmt, exp.Select) and stmt.args.get('with_'):
-                    return stmt
-        except Exception:
-            continue
+    """按统一 StarRocks-first 策略解析，失败时返回 None。"""
+    try:
+        stmts = parse_sql(sql, error_level=sqlglot.ErrorLevel.RAISE)
+        for stmt in stmts:
+            if stmt and isinstance(stmt, (exp.Insert, exp.Select, exp.Create, exp.With)):
+                return stmt
+            # 裸 WITH 可能被解析为 Select 含 with_ 属性
+            if stmt and isinstance(stmt, exp.Select) and stmt.args.get('with_'):
+                return stmt
+    except Exception:
+        pass
     return None
 
 

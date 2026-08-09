@@ -53,7 +53,33 @@ pipeline {
             }
         }
 
-        // ── 2. 构建镜像 ───────────────────────────────────────
+        // ── 2. 测试门禁（pytest + vue-tsc，不过则终止流水线）────
+        stage('Test') {
+            parallel {
+                stage('Backend Tests') {
+                    steps {
+                        sh """
+                            docker run --rm \
+                                -v \${WORKSPACE}:/app -w /app \
+                                python:3.11-slim \
+                                bash -c "pip install --quiet -r backend/requirements.txt && python -m pytest backend/tests/ -q --tb=short"
+                        """
+                    }
+                }
+                stage('Frontend Type Check') {
+                    steps {
+                        sh """
+                            docker run --rm \
+                                -v \${WORKSPACE}:/app -w /app/frontend \
+                                node:20-slim \
+                                bash -c "npm ci --silent && npx vue-tsc -b"
+                        """
+                    }
+                }
+            }
+        }
+
+        // ── 3. 构建镜像 ───────────────────────────────────────
         stage('Build Images') {
             parallel {
                 stage('Backend') {
@@ -81,7 +107,7 @@ pipeline {
             }
         }
 
-        // ── 3. 推送镜像 ───────────────────────────────────────
+        // ── 4. 推送镜像 ───────────────────────────────────────
         stage('Push Images') {
             steps {
                 withCredentials([usernamePassword(
@@ -99,7 +125,7 @@ pipeline {
             }
         }
 
-        // ── 4. 部署到生产服务器 ───────────────────────────────
+        // ── 5. 部署到生产服务器 ───────────────────────────────
         stage('Deploy') {
             steps {
                 withCredentials([sshUserPrivateKey(
@@ -130,7 +156,7 @@ pipeline {
             }
         }
 
-        // ── 5. 健康检查 ───────────────────────────────────────
+        // ── 6. 健康检查 ───────────────────────────────────────
         stage('Health Check') {
             steps {
                 withCredentials([sshUserPrivateKey(

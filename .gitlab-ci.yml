@@ -1,40 +1,35 @@
 stages:
-  - build
+  - test
   - deploy
 
 variables:
-  IMAGE_BACKEND: datapilot-backend
-  IMAGE_FRONTEND: datapilot-frontend
   DEPLOY_PATH: /opt/datapilot
 
-.build_common: &build_common
-  stage: build
+# ── 后端单元测试（pytest）──────────────────────────────────────
+# 测试不通过则流水线失败，deploy 阶段不会执行
+test:backend:
+  stage: test
   tags:
     - datapilot
-  only:
-    - main
-  before_script:
-    - echo "$TCR_PASSWORD" | docker login $TCR_REGISTRY -u "$TCR_USERNAME" --password-stdin
-
-build-backend:
-  <<: *build_common
   script:
-    - docker build -f docker/Dockerfile.backend
-        -t $TCR_REGISTRY/$IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
-        -t $TCR_REGISTRY/$IMAGE_BACKEND:latest
-        .
-    - docker push $TCR_REGISTRY/$IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
-    - docker push $TCR_REGISTRY/$IMAGE_BACKEND:latest
+    - cd $CI_PROJECT_DIR
+    - python3 -m venv .venv-ci
+    - . .venv-ci/bin/activate
+    - pip install --quiet --upgrade pip
+    - pip install --quiet -r backend/requirements.txt
+    - python -m pytest backend/tests/ -q --tb=short
 
-build-frontend:
-  <<: *build_common
+# ── 前端类型检查（vue-tsc）─────────────────────────────────────
+test:frontend:
+  stage: test
+  tags:
+    - datapilot
   script:
-    - docker build -f docker/Dockerfile.frontend
-        -t $TCR_REGISTRY/$IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA
-        -t $TCR_REGISTRY/$IMAGE_FRONTEND:latest
-        ./frontend
-    - docker push $TCR_REGISTRY/$IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA
-    - docker push $TCR_REGISTRY/$IMAGE_FRONTEND:latest
+    - cd $CI_PROJECT_DIR/frontend
+    - npm ci --silent
+    # 必须用 -b（project references 构建模式）：根 tsconfig 是 files:[] + references，
+    # 裸 --noEmit 不会检查任何文件、恒为假绿。
+    - npx vue-tsc -b
 
 deploy:
   stage: deploy
@@ -44,19 +39,21 @@ deploy:
     - main
   script:
     - cd $DEPLOY_PATH
-    - export IMAGE_TAG=$CI_COMMIT_SHORT_SHA
-    - export DOCKER_REGISTRY=$TCR_REGISTRY
-    - docker-compose pull
-    - docker-compose up -d --remove-orphans
+    - git pull origin main
+    - docker compose up -d --build --remove-orphans
     - docker image prune -f
     - |
-      MAX=15; i=0
-      until curl -sf http://localhost/health > /dev/null; do
-        i=$((i+1))
-        [ $i -ge $MAX ] && echo "健康检查超时" && exit 1
-        echo "等待服务启动... ($i/$MAX)"
+      echo "等待服务启动..."
+      for i in $(seq 1 20); do
+        if curl -sf http://localhost/health > /dev/null 2>&1; then
+          echo "✓ 部署成功（$i 次检查后就绪）"
+          exit 0
+        fi
+        echo "  等待中... ($i/20)"
         sleep 5
       done
-      echo "部署成功！"
+      echo "⚠ 健康检查超时，请手动确认服务状态"
+      exit 1
   environment:
     name: production
+    url: http://10.42.0.68
