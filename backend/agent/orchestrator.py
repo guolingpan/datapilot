@@ -49,12 +49,27 @@ logger = logging.getLogger(__name__)
 # These skills may return SQL query rows, aggregate values, or evidence derived
 # from enterprise data. Their conversations must not be forwarded to the
 # external LLM used by the optional memory extraction feature.
-_MEMORY_BLOCKED_INTENTS = frozenset({"nl2sql", "analysis"})
+_MEMORY_BLOCKED_INTENTS = frozenset({"nl2sql", "analysis", "expert_analysis"})
 
 
 def is_memory_extraction_allowed(intent: str) -> bool:
     """Return whether a completed skill response may enter LLM memory extraction."""
     return intent.strip().lower() not in _MEMORY_BLOCKED_INTENTS
+
+
+def resolve_execution_intent(
+    intent: str,
+    *,
+    expert: bool = False,
+    expert_id: Optional[str] = None,
+) -> str:
+    """Apply the explicit Standard/Expert boundary after intent resolution."""
+    resolved_expert = get_expert(expert_id)
+    if resolved_expert and resolved_expert.id == "starrocks_dwm":
+        return "dwm_expert"
+    if (expert or expert_id) and intent == "analysis":
+        return "expert_analysis"
+    return intent
 
 
 class AgentOrchestrator:
@@ -290,11 +305,12 @@ class AgentOrchestrator:
         # A real expert owns its execution flow. The classified intent remains
         # useful for ordinary sessions, but DWM questions always enter the
         # evidence-first DWM pipeline.
-        resolved_expert = get_expert(expert_id)
-        if resolved_expert and resolved_expert.id == "starrocks_dwm":
-            normalized_intent = "dwm_expert"
-        else:
-            normalized_intent = normalize_intent(intent, self._skills.keys(), self._fallback_intent)
+        execution_intent = resolve_execution_intent(
+            intent, expert=expert, expert_id=expert_id,
+        )
+        normalized_intent = normalize_intent(
+            execution_intent, self._skills.keys(), self._fallback_intent,
+        )
         skill = self._skills.get(normalized_intent) or self._skills[self._fallback_intent]
 
         t_skill = time.monotonic()

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -29,3 +29,11 @@ class SQLCandidate(BaseModel):
     attempts: int = 1
     rejected: bool = False
     rejection_reason: str | None = None
+    workflow_status: str = "SUCCESS"
+    trace: list[dict[str, Any]] = Field(default_factory=list)
+    latency: dict[str, float] = Field(default_factory=dict)
+    total_latency_ms: float = 0.0
+    explain_result: dict[str, Any] | None = None
+    execution_result: dict[str, Any] | None = None
+    summary: str | None = None
+    error: str | None = None

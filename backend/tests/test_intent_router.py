@@ -4,6 +4,7 @@ intent_router 测试：mode 强制路由 + 意图归一化。
 from __future__ import annotations
 
 from backend.agent.intent_router import MODE_TO_INTENT, normalize_intent, resolve_intent_from_mode, resolve_intent_from_rules
+from backend.agent.orchestrator import resolve_execution_intent
 
 REGISTERED = ["nl2sql", "chat", "schema", "ck2sr_modeling", "dw_requirement", "alert"]
 
@@ -69,3 +70,17 @@ class TestRuleIntent:
 
     def test_mutation_request_is_not_misrouted(self):
         assert resolve_intent_from_rules("给 ads.report 加字段并修改逻辑") is None
+
+
+class TestExpertModeBoundary:
+    def test_standard_analysis_stays_deterministic(self):
+        assert resolve_execution_intent("analysis") == "analysis"
+
+    def test_explicit_expert_analysis_uses_expert_agent(self):
+        assert resolve_execution_intent("analysis", expert=True) == "expert_analysis"
+
+    def test_expert_does_not_capture_simple_nl2sql(self):
+        assert resolve_execution_intent("nl2sql", expert=True) == "nl2sql"
+
+    def test_existing_dwm_expert_keeps_precedence(self):
+        assert resolve_execution_intent("analysis", expert=True, expert_id="starrocks_dwm") == "dwm_expert"

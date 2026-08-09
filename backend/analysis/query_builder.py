@@ -19,13 +19,22 @@ _TIMEZONE = re.compile(r"^[A-Za-z_+\-]+(?:/[A-Za-z0-9_+\-]+)+$")
 class AnalysisQueryBuilder:
     """Build comparison queries from approved metric metadata, never from free text."""
 
-    def build_comparison(self, metric: MetricContext, dimension: str | None = None) -> str:
+    def build_comparison(
+        self,
+        metric: MetricContext,
+        dimension: str | None = None,
+        filters: dict[str, str | int | float] | None = None,
+    ) -> str:
         if not _TABLE.fullmatch(metric.source_table):
             raise ValueError("指标来源表名称不合法")
         if len(metric.measure_columns) != 1 or not _IDENTIFIER.fullmatch(metric.measure_columns[0]):
             raise ValueError(f"第一版分析不支持指标公式或多度量字段：{metric.formula}")
         if dimension and (dimension not in metric.dimensions or not _IDENTIFIER.fullmatch(dimension)):
             raise ValueError(f"指标不支持维度 {dimension}")
+        filters = filters or {}
+        for field in filters:
+            if field not in metric.dimensions or not _IDENTIFIER.fullmatch(field):
+                raise ValueError(f"指标不支持过滤维度 {field}")
         if not _IDENTIFIER.fullmatch(metric.date_column):
             raise ValueError("指标日期字段名称不合法")
         if metric.default_comparison != "day_over_day":
@@ -40,14 +49,27 @@ class AnalysisQueryBuilder:
         )
         dimension_select = f"`{dimension}` AS dimension_value," if dimension else "'__total__' AS dimension_value,"
         group_by = f" GROUP BY `{dimension}`" if dimension else ""
+        governed_filters = "".join(
+            f" AND `{field}` = {self._literal(value)}" for field, value in sorted(filters.items())
+        )
         return (
             f"SELECT {dimension_select} "
             f"{current_expression} AS current_value, "
             f"{baseline_expression} AS baseline_value "
             f"FROM `{metric.source_table.split('.')[0]}`.`{metric.source_table.split('.')[1]}` "
             f"WHERE `{metric.date_column}` BETWEEN {baseline_date} "
-            f"AND {latest_date}{group_by} LIMIT 200"
+            f"AND {latest_date}{governed_filters}{group_by} LIMIT 200"
         )
+
+    @staticmethod
+    def _literal(value: str | int | float) -> str:
+        if isinstance(value, bool):
+            raise ValueError("布尔值不能作为第一版分析过滤值")
+        if isinstance(value, (int, float)):
+            return str(value)
+        # Values originate from a governed query result, but still escape them
+        # before they are used in the next deterministic drill-down query.
+        return "'" + str(value).replace("'", "''") + "'"
 
     @staticmethod
     def _latest_complete_date_expression(metric: MetricContext) -> str:

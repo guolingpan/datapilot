@@ -1,5 +1,0 @@
-# 实验性 LangGraph 运行时（AGENT_RUNTIME=langgraph）专用，
-# 默认 legacy 运行时不需要，未纳入主锁定文件。
-langchain>=0.3.0
-langchain-openai>=0.2.0
-langgraph>=0.2.0

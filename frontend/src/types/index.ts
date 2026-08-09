@@ -45,6 +45,7 @@ export type SSEEventType =
   | 'query_result'   // QueryResultData
   | 'lineage_config' // LineageConfigData  ← 后端实际发送的事件名
   | 'summary'        // SummaryData
+  | 'expert_progress' // ExpertProgressData
   | 'error'          // ErrorData
   | 'done'           // DoneData
 
@@ -60,10 +61,37 @@ export interface LineageEvent     { nodes: LineageNode[]; edges: LineageEdge[]; 
 export interface TextEvent        { text: string }
 export interface ErrorEvent       { message: string; code?: string | null }
 export interface DoneEvent        { intent?: string }  // ← 后端 DoneData.intent
+export interface ExpertTodoEvent {
+  id: string
+  description: string
+  status: 'pending' | 'running' | 'completed' | 'skipped' | 'failed'
+  tool?: string | null
+  reason?: string | null
+}
+export interface ExpertToolTraceEvent {
+  step: number
+  tool: string
+  status: 'success' | 'failed' | 'rejected' | 'skipped'
+  input_summary: Record<string, unknown>
+  output_summary: string
+  latency_ms: number
+}
+export interface ExpertProgressEvent {
+  phase: string
+  status: string
+  message: string
+  plan: ExpertTodoEvent[]
+  tool?: ExpertToolTraceEvent | null
+}
+export interface ExpertProgressState {
+  message: string
+  plan: ExpertTodoEvent[]
+  tools: ExpertToolTraceEvent[]
+}
 
 export interface SSEMessage {
   event: SSEEventType
-  data: ThinkingEvent | SqlEvent | QueryResultEvent | LineageEvent | TextEvent | ErrorEvent | DoneEvent
+  data: ThinkingEvent | SqlEvent | QueryResultEvent | LineageEvent | TextEvent | ErrorEvent | DoneEvent | ExpertProgressEvent
 }
 
 // ─── Chat bubble state ────────────────────────────────────────────────────────
@@ -80,6 +108,7 @@ export interface ChatBubble {
   lineage?: LineageEvent
   intent?: string
   errorMsg?: string
+  expertProgress?: ExpertProgressState
   timestamp: number
 }
 

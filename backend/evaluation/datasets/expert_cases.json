@@ -1,0 +1,62 @@
+[
+  {
+    "id": "expert_001",
+    "question": "为什么昨天收入下降？",
+    "expected_todos": ["metric", "freshness", "overall", "country_code", "platform", "channel", "lineage", "insight"],
+    "expected_tools": ["search_metric", "check_freshness", "compare_period", "drill_down", "get_lineage"],
+    "expected_evidence": ["metric", "freshness", "comparison", "breakdown", "lineage"],
+    "expected_dimensions": ["country_code", "platform", "channel"],
+    "expected_status": "completed",
+    "scenario": "full_decline"
+  },
+  {
+    "id": "expert_002",
+    "question": "国家结构稳定时，为什么收入仍然下降？",
+    "expected_todos": ["metric", "freshness", "overall", "country_code", "platform", "lineage", "insight"],
+    "expected_tools": ["search_metric", "check_freshness", "compare_period", "drill_down", "get_lineage"],
+    "expected_evidence": ["metric", "freshness", "comparison", "breakdown", "lineage"],
+    "expected_dimensions": ["country_code", "platform", "channel"],
+    "expected_status": "completed",
+    "scenario": "stable_country_replan"
+  },
+  {
+    "id": "expert_003",
+    "question": "收入下降是否可以继续分析到渠道？",
+    "expected_todos": ["metric", "freshness", "overall", "country_code", "platform", "lineage", "insight"],
+    "expected_tools": ["search_metric", "check_freshness", "compare_period", "drill_down", "get_lineage"],
+    "expected_evidence": ["metric", "freshness", "comparison", "breakdown", "lineage"],
+    "expected_dimensions": ["country_code", "platform"],
+    "expected_status": "completed",
+    "scenario": "missing_channel"
+  },
+  {
+    "id": "expert_004",
+    "question": "为什么昨天不存在的业务指标下降？",
+    "expected_todos": [],
+    "expected_tools": ["search_metric"],
+    "expected_evidence": ["limitation"],
+    "expected_dimensions": [],
+    "expected_status": "failed",
+    "scenario": "metric_not_found"
+  },
+  {
+    "id": "expert_005",
+    "question": "昨天收入真的下降了吗？",
+    "expected_todos": ["metric", "freshness", "overall", "lineage", "insight"],
+    "expected_tools": ["search_metric", "check_freshness", "compare_period", "drill_down", "get_lineage"],
+    "expected_evidence": ["metric", "freshness", "comparison", "lineage"],
+    "expected_dimensions": ["country_code", "platform", "channel"],
+    "expected_status": "completed",
+    "scenario": "positive_change"
+  },
+  {
+    "id": "expert_006",
+    "question": "在有限调查预算下分析昨天收入下降原因。",
+    "expected_todos": ["metric", "freshness", "overall", "country_code"],
+    "expected_tools": ["search_metric", "check_freshness", "compare_period", "drill_down"],
+    "expected_evidence": ["metric", "freshness", "comparison", "breakdown"],
+    "expected_dimensions": ["country_code"],
+    "expected_status": "guard_exhausted",
+    "scenario": "budget_guard"
+  }
+]

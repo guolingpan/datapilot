@@ -10,7 +10,7 @@ import json
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.core.sql_dialect import EXECUTION_DIALECT
 
@@ -22,6 +22,7 @@ class SSEEventType(str, Enum):
     CHART      = "chart_config"    # ECharts option JSON
     LINEAGE    = "lineage_config"  # G6 血缘图 nodes/edges
     SUMMARY    = "summary"         # 查询结果数据洞察摘要
+    EXPERT     = "expert_progress" # 可公开的专家计划 / 工具执行状态
     ERROR      = "error"           # 错误信息
     DONE       = "done"            # 流结束信号
 
@@ -58,6 +59,14 @@ class LineageConfigData(BaseModel):
 
 class SummaryData(BaseModel):
     text: str              # 自然语言数据洞察摘要
+
+
+class ExpertProgressData(BaseModel):
+    phase: str
+    status: str
+    message: str
+    plan: List[Dict[str, Any]] = Field(default_factory=list)
+    tool: Optional[Dict[str, Any]] = None
 
 
 class ErrorData(BaseModel):

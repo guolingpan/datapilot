@@ -29,6 +29,7 @@ from backend.services.sql_safety import extract_table_names, inject_limit_if_mis
 from backend.core.sql_dialect import EXECUTION_DIALECT
 from backend.nl2sql import NL2SQLService
 from backend.nl2sql.adapters import VannaSQLGenerator
+from backend.nl2sql.executor import CachedStarRocksWorkflowDatabase
 from backend.nl2sql.result_summarizer import LocalResultSummarizer
 
 logger = logging.getLogger(__name__)
@@ -85,18 +86,23 @@ class NL2SQLSkill(BaseSkill):
     ) -> AsyncGenerator[str, None]:
         """Generate SQL → Validate Tables → Execute → Chart → Lineage."""
 
-        # Step 1: use the same governed pipeline as Evaluation.
+        # LangGraph owns context → generation → validation → heal → EXPLAIN → execution.
         yield self._thinking("正在解析指标、业务术语和候选表...")
+        offline_mode = self._settings.starrocks_offline_mode
+        workflow_database = None if offline_mode else CachedStarRocksWorkflowDatabase(self._starrocks)
         try:
             candidate = await NL2SQLService(
                 generator=VannaSQLGenerator(self._vanna),
-            ).generate(
+                database=workflow_database,
+            ).run(
                 question,
                 history=context,
                 user_id=kwargs.get("user_id"),
-                # Runtime keeps its database-aware heal below; avoid running
-                # both offline and EXPLAIN heal strategies for one request.
-                heal_once=False,
+                session_id=session_id,
+                max_retries=2,
+                max_rows=MAX_RESULT_ROWS,
+                enable_explain=not offline_mode,
+                enable_execution=not offline_mode,
             )
         except Exception as exc:
             yield self._error(_user_friendly_sql_error(exc))
@@ -114,54 +120,25 @@ class NL2SQLSkill(BaseSkill):
         else:
             yield self._thinking("未命中已治理候选表，将严格限制为离线安全校验。")
 
+        sql = candidate.sql
+        if not sql or (sql.startswith("--") and candidate.generator != "policy_guard"):
+            yield self._thinking(sql or "无法根据当前信息生成 SQL，请提供更多表结构信息。")
+            return
+
         if candidate.rejected:
             yield self._error(candidate.rejection_reason or "当前请求不符合只读查询边界。")
             return
 
-        sql = candidate.sql
-        if not sql or sql.startswith("--"):
-            yield self._thinking(sql or "无法根据当前信息生成 SQL，请提供更多表结构信息。")
-            return
-
         if candidate.attempts > 1:
-            yield self._thinking("初始 SQL 未通过统一校验，已完成一次自动修正。")
+            yield self._thinking(f"初始 SQL 未通过验证，已完成 {candidate.attempts - 1} 次自动修正。")
 
         yield make_sse_message(SSEEventType.SQL, SqlGeneratedData(sql=sql))
 
-        # Step 2: Readonly check
-        if not is_readonly_sql(sql):
-            yield self._error("出于安全考虑，仅允许执行只读查询（SELECT/SHOW），当前 SQL 已被拒绝执行。")
-            return
-
-        sql = inject_limit_if_missing(sql, limit=MAX_RESULT_ROWS)
-
-        # Step 3: Table validation + auto-heal
-        sql, heal_chunks = await self._validate_and_heal_sql(sql, question, context)
-        for chunk in heal_chunks:
-            yield chunk
-        if not sql:
-            return
-
-        # Step 4: EXPLAIN pre-validation + self-correction
-        sql, explain_chunks = await self._explain_and_correct(sql, question, context)
-        for chunk in explain_chunks:
-            yield chunk
-        if not sql:
-            return
-
-        # Step 5: Execute or Quick Syntax Check
-        settings = self._settings
-        offline_mode = settings.starrocks_offline_mode
-
         if offline_mode:
-            # 离线模式：快速语法检查，不执行查询
-            yield self._thinking("正在验证 SQL 语法...")
-            is_valid, check_msg = _quick_sql_syntax_check(sql)
-            if not is_valid:
-                yield self._error(f"SQL 语法错误：{check_msg}")
+            if not candidate.validation.valid:
+                yield self._error(candidate.error or "SQL 未通过离线验证")
                 return
-
-            yield self._thinking(check_msg)
+            yield self._thinking("SQL 已通过 LangGraph 离线安全与 Schema 校验。")
             yield make_sse_message(
                 SSEEventType.RESULT,
                 QueryResultData(
@@ -174,51 +151,26 @@ class NL2SQLSkill(BaseSkill):
             columns = []
             rows = []
         else:
-            # 在线模式：先查 Redis 缓存，命中则跳过 DB 执行
-            from backend.services.redis_service import get_cached_query_result, set_cached_query_result
-
-            # get_cached_query_result 内部 _try_redis 吞掉所有异常，绝不外抛，无需再包一层
-            cached = await get_cached_query_result(sql)
-
-            if cached:
-                logger.info("NL2SQL cache hit for sql hash")
-                columns = cached["columns"]
-                rows = cached["rows"]
+            if candidate.workflow_status != "SUCCESS" or not candidate.execution_result:
+                yield self._error(candidate.error or "Trusted NL2SQL Workflow 执行失败")
+                return
+            result = candidate.execution_result
+            columns = result.get("columns", [])
+            rows = result.get("rows", [])
+            if workflow_database and workflow_database.cache_hit:
                 yield self._thinking("（已命中缓存）")
-            else:
-                yield self._thinking("正在 StarRocks 中执行查询...")
-                try:
-                    columns, rows = await self._starrocks.execute_query(sql, max_rows=MAX_RESULT_ROWS)
-                    # 写缓存（fire-and-forget；set_cached_query_result 内部吞错，绝不外抛）
-                    await set_cached_query_result(sql, columns, rows)
-                except Exception as exc:
-                    err = str(exc)
-                    if "unknown table" in err.lower() or "doesn't exist" in err.lower():
-                        err += (
-                            "\n\n💡 提示：请调用 POST /api/lineage/training/auto-ddl "
-                            "让系统自动学习真实 Schema 后重试。"
-                        )
-                    yield self._error(err)
-                    return
-
-            truncated = len(rows) >= MAX_RESULT_ROWS
             yield make_sse_message(
                 SSEEventType.RESULT,
                 QueryResultData(
                     columns=columns,
                     rows=rows[:200],
                     total=len(rows),
-                    truncated=truncated,
+                    truncated=bool(result.get("truncated")),
                 ),
             )
 
-        # Step 6: Local-only result summary. Query values must never leave DataPilot.
-        if columns and rows:
-            yield self._thinking("正在本地生成查询摘要...")
-            summary_text = LocalResultSummarizer().summarize(
-                columns, rows, truncated=len(rows) >= MAX_RESULT_ROWS,
-            )
-            yield make_sse_message(SSEEventType.SUMMARY, SummaryData(text=summary_text))
+        if candidate.summary:
+            yield make_sse_message(SSEEventType.SUMMARY, SummaryData(text=candidate.summary))
 
         # Step 7: SQL lineage
         yield self._thinking("正在解析 SQL 血缘���系...")

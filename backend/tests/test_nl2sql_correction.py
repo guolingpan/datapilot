@@ -244,16 +244,18 @@ class TestValidateAndHeal:
 class TestHandleOfflineFlow:
     @pytest.mark.asyncio
     async def test_offline_full_flow_events(self):
-        vanna = FakeVanna(generate_results=["SELECT user_id FROM dwd.user"])
+        vanna = FakeVanna(generate_results=[
+            "SELECT dt FROM ads.ads_bs_day_report_v3 WHERE dt = CURRENT_DATE() LIMIT 10"
+        ])
         sr = FakeStarRocks(explain_results=[(True, "", [])])
         skill = make_skill(vanna, sr, offline=True)
         events = parse_events(await collect(skill.handle("查用户数", [], session_id="s1")))
         names = [n for n, _ in events]
         assert "sql_generated" in names
         assert "query_result" in names
-        # sql_generated 在 LIMIT 注入前发出，展示的是生成的原始 SQL
+        # sql_generated 展示 LangGraph 验证后的 SQL candidate。
         sql_evt = next(d for n, d in events if n == "sql_generated")
-        assert sql_evt["sql"].upper().startswith("SELECT USER_ID FROM DWD.USER")
+        assert sql_evt["sql"].upper().startswith("SELECT DT FROM ADS.ADS_BS_DAY_REPORT_V3")
         assert sql_evt["dialect"] == "starrocks"
         # 离线模式结果提示
         result_evt = next(d for n, d in events if n == "query_result")

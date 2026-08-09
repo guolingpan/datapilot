@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import type { SSEEventType, ChatBubble, QueryResultEvent, LineageEvent, SessionMode } from '@/types'
+import type { SSEEventType, ChatBubble, QueryResultEvent, LineageEvent, SessionMode, ExpertProgressEvent } from '@/types'
 import { useAuthStore } from '@/stores/auth'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -279,6 +279,19 @@ function applyEvent(bubble: ChatBubble, event: SSEEventType, payload: Record<str
     case 'lineage_config':
       bubble.lineage = payload as unknown as LineageEvent
       break
+    case 'expert_progress': {
+      const progress = payload as unknown as ExpertProgressEvent
+      const current = bubble.expertProgress ?? { message: '', plan: [], tools: [] }
+      if (progress.plan?.length) current.plan = progress.plan
+      if (progress.tool && !current.tools.some(item => item.step === progress.tool!.step)) {
+        current.tools.push(progress.tool)
+      }
+      current.message = progress.message
+      bubble.expertProgress = { ...current, plan: [...current.plan], tools: [...current.tools] }
+      bubble.thinkingText = progress.message
+      bubble.status = 'streaming'
+      break
+    }
     case 'error':
       bubble.status = 'error'
       bubble.errorMsg = String(payload.message ?? '未知错误')

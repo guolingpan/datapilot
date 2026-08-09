@@ -15,6 +15,7 @@ const hasSQL = computed(() => !!props.bubble.sql)
 const hasDiff = computed(() => !!props.bubble.sql && !!props.bubble.originalSql)
 const hasResult = computed(() => !!props.bubble.queryResult)
 const hasError = computed(() => props.bubble.status === 'error')
+const expertProgress = computed(() => props.bubble.expertProgress)
 
 const sqlHtml = ref<string>('')
 const sqlCopied = ref(false)
@@ -89,6 +90,45 @@ function formatTime(ts: number) {
           <span class="thinking-dot w-1.5 h-1.5 bg-cyan-400 rounded-full"></span>
         </div>
         <span class="text-xs text-slate-300 leading-relaxed">{{ bubble.thinkingText || '正在思考...' }}</span>
+      </div>
+
+      <!-- Expert Mode：只展示可公开计划和工具摘要，不展示模型隐藏思维过程 -->
+      <div v-if="expertProgress"
+        class="rounded-xl border border-violet-700/50 bg-violet-950/20 overflow-hidden">
+        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-violet-800/40 bg-violet-900/20">
+          <span class="w-2 h-2 rounded-full bg-violet-400" :class="{ 'animate-pulse': isStreaming }"></span>
+          <span class="text-xs font-semibold text-violet-200">Expert Investigation</span>
+          <span class="ml-auto text-[11px] text-violet-400">{{ expertProgress.message }}</span>
+        </div>
+        <div class="grid gap-3 p-3 md:grid-cols-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Analysis Plan</p>
+            <div class="space-y-1.5">
+              <div v-for="todo in expertProgress.plan" :key="todo.id" class="flex items-start gap-2 text-xs">
+                <span class="mt-0.5"
+                  :class="todo.status === 'completed' ? 'text-emerald-400' : todo.status === 'failed' ? 'text-red-400' : 'text-slate-500'">
+                  {{ todo.status === 'completed' ? '✓' : todo.status === 'failed' ? '!' : '○' }}
+                </span>
+                <span :class="todo.status === 'completed' ? 'text-slate-300' : 'text-slate-500'">{{ todo.description }}</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Tool Trace</p>
+            <div v-if="expertProgress.tools.length" class="space-y-1.5 max-h-40 overflow-y-auto">
+              <div v-for="tool in expertProgress.tools" :key="tool.step"
+                class="rounded-md bg-slate-900/60 px-2.5 py-1.5 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <code class="text-cyan-300">{{ tool.tool }}</code>
+                  <span :class="tool.status === 'success' ? 'text-emerald-400' : 'text-red-400'">{{ tool.status }}</span>
+                  <span class="ml-auto text-slate-600">{{ tool.latency_ms.toFixed(1) }}ms</span>
+                </div>
+                <p class="mt-0.5 text-slate-500 truncate">{{ tool.output_summary }}</p>
+              </div>
+            </div>
+            <p v-else class="text-xs text-slate-600">等待工具执行…</p>
+          </div>
+        </div>
       </div>
 
       <!-- 文字内容（Markdown 渲染） -->

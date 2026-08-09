@@ -28,9 +28,11 @@ class Settings(BaseSettings):
     llm_timeout: int = 120            # 单次 LLM API 调用超时（秒），可通过 .env 覆盖
     llm_stream_total_timeout: int = 180  # 整体 chat_stream 最长允许时间（秒）
 
-    # ── Agent runtime selection ─────────────────────────────────────────────
-    agent_runtime: str = "legacy"  # "legacy" | "langgraph"
-    agent_runtime_fallback_to_legacy: bool = True
+    # Expert Mode：DeepAgents 只负责规划，企业聚合结果不发送给外部 LLM。
+    expert_max_steps: int = 12
+    expert_max_tool_calls: int = 10
+    expert_timeout_seconds: float = 90
+    expert_max_replans: int = 2
 
     # ── StarRocks ──────────────────────────────────────────────────────────
     starrocks_host: str = "localhost"
