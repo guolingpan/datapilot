@@ -193,7 +193,7 @@ def test_required_join_relationships_use_ast_keys():
 
 def test_interview_join_references_satisfy_declared_relationships():
     dataset = EvaluationDataset.load(
-        "backend/evaluation/datasets/nl2sql_interview_cases.json"
+        "backend/evaluation/datasets/nl2sql_v1_cases.json"
     )
     join_cases = [case for case in dataset.cases if case.required_relationships]
     assert len(join_cases) == 2

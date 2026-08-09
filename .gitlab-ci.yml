@@ -56,4 +56,5 @@ deploy:
       exit 1
   environment:
     name: production
-    url: http://10.42.0.68
+    # Configure PUBLIC_APP_URL as a protected CI/CD variable.
+    url: $PUBLIC_APP_URL

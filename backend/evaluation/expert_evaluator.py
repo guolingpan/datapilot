@@ -46,7 +46,8 @@ class ExpertEvaluator:
                 details.append({
                     "id": case.id, "question": case.question,
                     "success": all(checks.values()), "checks": checks,
-                    "status": result.status, "tool_calls": result.tool_calls_used,
+                    "status": result.status, "steps": result.steps_used,
+                    "tool_calls": result.tool_calls_used,
                     "replans": result.replan_count,
                     "latency_ms": round((time.perf_counter() - case_started) * 1000, 2),
                     "summary": result.insight.summary,
@@ -54,7 +55,8 @@ class ExpertEvaluator:
             except Exception as exc:
                 details.append({
                     "id": case.id, "question": case.question, "success": False,
-                    "checks": {}, "status": "error", "tool_calls": 0, "replans": 0,
+                    "checks": {}, "status": "error", "steps": 0,
+                    "tool_calls": 0, "replans": 0,
                     "latency_ms": round((time.perf_counter() - case_started) * 1000, 2),
                     "error": str(exc),
                 })
@@ -71,6 +73,7 @@ class ExpertEvaluator:
                 if count else None for name in metric_names
             },
             "average_latency_ms": round((time.perf_counter() - started) * 1000 / count, 2) if count else 0,
+            "average_steps": round(sum(item["steps"] for item in details) / count, 2) if count else 0,
             "average_tool_calls": round(sum(item["tool_calls"] for item in details) / count, 2) if count else 0,
             "success_count": sum(int(item["success"]) for item in details),
             "failure_count": sum(int(not item["success"]) for item in details),

@@ -22,7 +22,9 @@ env/
 # Backend runtime data
 backend/.env
 backend/data/sessions.db
+backend/data/*.db
 backend/data/chroma/
+backend/data/qdrant/
 backend/users.db
 
 # 生产环境配置（含密码，绝对不提交）
@@ -55,3 +57,5 @@ pnpm-debug.log*
 
 # Claude Code
 .claude/
+# Local-only personal material. Never stage or commit this directory.
+_private/

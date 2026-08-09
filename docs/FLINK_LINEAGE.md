@@ -13,7 +13,7 @@
 - **StarRocks**: us-feha:6033 (用户: dwuser)
 
 ### 测试环境 (application.test.properties)
-- **StarRocks**: 10.10.6.52:9030 (用户: root)
+- **StarRocks**: `<starrocks-test-host>:9030`（使用只读测试账号）
 
 ---
 
