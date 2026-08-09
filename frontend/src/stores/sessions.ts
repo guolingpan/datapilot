@@ -11,7 +11,7 @@ export const useSessionsStore = defineStore('sessions', () => {
   const activeSession = computed(() =>
     list.value.find(s => s.id === activeId.value) ?? null,
   )
-  const VALID_MODES: SessionMode[] = ['analytics', 'ck2sr_modeling', 'dw_requirement']
+  const VALID_MODES: SessionMode[] = ['analytics', 'ck2sr_modeling', 'dw_requirement', 'prod_support']
   const activeMode = computed<SessionMode>(() => {
     const m = activeSession.value?.mode
     return (m && VALID_MODES.includes(m as SessionMode)) ? (m as SessionMode) : 'analytics'

@@ -28,7 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from backend.agent.runtime_selector import get_chat_runtime
-from backend.api.auth import get_current_user_optional
+from backend.api.auth import get_current_user
 from backend.config import get_settings
 from backend.db.session_store import get_session_store
 from backend.models.session import ChatRequest
@@ -45,7 +45,7 @@ HEARTBEAT_INTERVAL = 15
 @router.post("/stream")
 async def chat_stream(
     req: ChatRequest,
-    current_user: dict = Depends(get_current_user_optional),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     SSE endpoint for streaming agent responses.
@@ -59,11 +59,10 @@ async def chat_stream(
     session = await store.get_session(req.session_id)
     if not session:
         raise HTTPException(status_code=404, detail=f"Session {req.session_id} not found")
+    if session.user_id != current_user["user_id"]:
+        raise HTTPException(status_code=403, detail="Forbidden")
 
-    # JWT 用户优先；未登录时降级为前端传来的 user_id（兼容过渡期）
-    effective_user_id = (
-        current_user["user_id"] if current_user else getattr(req, "user_id", None)
-    )
+    effective_user_id = current_user["user_id"]
 
     chat_runtime = get_chat_runtime()
 

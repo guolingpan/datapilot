@@ -1,0 +1,35 @@
+[
+  {
+    "key": "new_user",
+    "name": "新用户",
+    "definition": "统计日被业务规则识别为当天新增的用户；交易与广告归因的具体判定存在不同实现。",
+    "aliases": ["新增用户", "新客", "new user"],
+    "related_fields": ["new_user_count", "new_unt", "register_date", "user_id"],
+    "rules": ["内部用户排除规则：⚠️ 待确认", "时区口径：⚠️ 待确认"],
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/指标/新增用户数指标定义.md", "evidence_level": "verified"}]
+  },
+  {
+    "key": "new_user_revenue",
+    "name": "新增用户收入",
+    "definition": "当天新增用户贡献的收入；投放日报中包含新用户内购、订阅及广告收入，修正版使用修正后的广告收入。",
+    "aliases": ["新用户收入", "新增收入", "new user revenue"],
+    "related_fields": ["new_user_income", "new_user_income_fix", "new_user_pay", "new_user_subscription", "new_ad_income_fix"],
+    "rules": ["默认优先使用修正版：new_user_income_fix", "广告与交易模块的新用户判定规则不同"],
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/starrocks/03_ads_bs_day_report_v3_投放日报指标库.md", "evidence_level": "verified"}]
+  },
+  {
+    "key": "dau",
+    "name": "日活跃用户数",
+    "definition": "统计日内满足活跃规则的去重用户数；具体事件范围仍需按应用确认。",
+    "aliases": ["日活", "活跃用户", "DAU"],
+    "related_fields": ["dau", "active_user_count", "active_unt"],
+    "rules": ["bitmap 字段使用 bitmap_count，不能直接 SUM", "有效活跃事件范围：⚠️ 待确认"],
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/指标/活跃用户指标定义.md", "evidence_level": "verified"}]
+  }
+]

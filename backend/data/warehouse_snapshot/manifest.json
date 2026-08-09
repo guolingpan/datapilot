@@ -1,0 +1,12 @@
+{
+  "asset_count": 464,
+  "contains_source_bodies": false,
+  "edge_count": 1955,
+  "schema_version": 1,
+  "snapshot_id": "94fc97f9a3455f887e45ed9285162c14e1d0c6046a5d6a10c29504fe858d3468",
+  "source_count": 517,
+  "source_root": "docs/dataware",
+  "table_count": 451,
+  "task_mapping_count": 141,
+  "warning_count": 1
+}

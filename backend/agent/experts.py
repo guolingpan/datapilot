@@ -17,6 +17,8 @@ class ExpertDefinition:
     evidence_policy: tuple[str, ...]
     answer_contract: tuple[str, ...]
     aliases: tuple[str, ...] = field(default_factory=tuple)
+    color: str = "#6366f1"
+    suggested_questions: tuple[str, ...] = field(default_factory=tuple)
 
     def public_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -47,13 +49,17 @@ _COMMON_CONTRACT = (
 
 
 def _layer(layer: str, title: str, mission: str, scope: Iterable[str]) -> ExpertDefinition:
+    scope_items = tuple(scope)
+    colors = {"src": "#06b6d4", "ods": "#3b82f6", "dwd": "#6366f1", "dwm": "#8b5cf6", "dws": "#a855f7", "ads": "#ec4899", "dim": "#14b8a6"}
     return ExpertDefinition(
         id=f"starrocks_{layer}", name=f"{title}专家", domain=f"StarRocks {layer.upper()} 层",
-        mission=mission, scope=tuple(scope),
+        mission=mission, scope=scope_items,
         out_of_scope=("不虚构线上运行状态", "不替代其他层专家做无证据的跨域结论"),
         preferred_intents=("schema", "lineage", "sql_explain", "nl2sql"),
         evidence_policy=_COMMON_EVIDENCE, answer_contract=_COMMON_CONTRACT,
         aliases=(layer, f"sr-{layer}"),
+        color=colors[layer],
+        suggested_questions=tuple(f"请基于证据分析{item}。" for item in scope_items),
     )
 
 

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "catalog_themes",
+    "question": "dwm 层有哪些表？各自的主题域是什么？",
+    "expected_type": "catalog",
+    "required_phrases": ["主题域", "证据说明"]
+  },
+  {
+    "id": "qualified_table",
+    "question": "分析 dwm.dwm_trade_user_order_1d 的粒度、指标和上游",
+    "expected_type": "table_evidence",
+    "expected_table": "dwm.dwm_trade_user_order_1d",
+    "required_phrases": ["聚合粒度", "指标证据", "直接上游", "证据质量"]
+  },
+  {
+    "id": "short_table",
+    "question": "dwm_watch_user_reel_play_1d 有哪些指标？",
+    "expected_type": "table_evidence",
+    "expected_table": "dwm.dwm_watch_user_reel_play_1d",
+    "required_phrases": ["主题域", "维度证据", "指标证据"]
+  },
+  {
+    "id": "sql_example",
+    "question": "给我一个 DWM 典型查询 SQL",
+    "expected_type": "sql_example",
+    "required_phrases": ["SQL 示例"]
+  }
+]

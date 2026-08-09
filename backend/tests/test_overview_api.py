@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from backend.api import overview as ov
+from backend.tests.conftest import override_auth
 
 
 @pytest.fixture(autouse=True)
@@ -34,6 +35,7 @@ def _reset_cache():
 async def test_summary_shape_matches_data_file():
     app = FastAPI()
     app.include_router(ov.router)
+    override_auth(app)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.get("/api/overview/summary")
     assert resp.status_code == 200
@@ -60,6 +62,7 @@ async def test_summary_shape_matches_data_file():
 async def test_expert_registry_endpoint():
     app = FastAPI()
     app.include_router(ov.router)
+    override_auth(app)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.get("/api/overview/experts")
     assert resp.status_code == 200

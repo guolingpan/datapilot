@@ -23,6 +23,9 @@ def resolve_intent_from_rules(user_message: str) -> Optional[str]:
     """Resolve unambiguous metadata questions without an LLM round trip."""
     import re
     text = user_message.strip().lower()
+    analysis_words = ("为什么", "下降原因", "上涨原因", "波动原因", "异常分析", "归因分析", "贡献度")
+    if any(word in text for word in analysis_words):
+        return "analysis"
     table_pattern = r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?|[a-z][a-z0-9]*(?:_[a-z0-9]+){2,}"
     has_table = bool(re.search(table_pattern, text))
     mutation_words = ("加字段", "新增字段", "修改字段", "改造", "需求落地", "加关联", "修改逻辑")

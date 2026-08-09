@@ -1,0 +1,1835 @@
+[
+  {
+    "implementation": "StreamPark 任务名",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "#"
+  },
+  {
+    "implementation": "us_idc_app_event_all_log",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "1"
+  },
+  {
+    "implementation": "us_idc_ods_bs_marketing_points_record",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "10"
+  },
+  {
+    "implementation": "us_idc_openapi_bs_promotion",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "11"
+  },
+  {
+    "implementation": "us_idc_ods_bs_incentive_ad",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "12"
+  },
+  {
+    "implementation": "us_idc_ods_bs_app_report",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "13"
+  },
+  {
+    "implementation": "us_idc_ods_bs_watch_history",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "14"
+  },
+  {
+    "implementation": "us_idc_ods_bs_drama_unlock",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "15"
+  },
+  {
+    "implementation": "us_idc_ods_bs_bonus_record",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "16"
+  },
+  {
+    "implementation": "us_idc_ods_bs_user",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "17"
+  },
+  {
+    "implementation": "us_idc_ods_bs_ad_match",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "18"
+  },
+  {
+    "implementation": "us_idc_monitor_BsOrder",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "19"
+  },
+  {
+    "implementation": "us_idc_app_event_all_1h",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "2"
+  },
+  {
+    "implementation": "us_idc_multigroup1",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "20"
+  },
+  {
+    "implementation": "us_idc_multigroup2",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "21"
+  },
+  {
+    "implementation": "us_idc_multigroup3",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "22"
+  },
+  {
+    "implementation": "us_idc_multigroup4",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "23"
+  },
+  {
+    "implementation": "us_idc_multigroup5",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "24"
+  },
+  {
+    "implementation": "us_idc_multigroup6",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "25"
+  },
+  {
+    "implementation": "us_idc_multigroup7",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "26"
+  },
+  {
+    "implementation": "us_idc_multigroup8",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "27"
+  },
+  {
+    "implementation": "us_idc_ods_tiktok_iaa_hour_campaign_report",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "28"
+  },
+  {
+    "implementation": "us_idc_l_bs_ad_event_record",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "29"
+  },
+  {
+    "implementation": "us_idc_audiences_event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "3"
+  },
+  {
+    "implementation": "us_idc_server_event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "4"
+  },
+  {
+    "implementation": "us_idc_ods_mg_click_ad_lp_v1",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "5"
+  },
+  {
+    "implementation": "us_idc_short_link_url",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "6"
+  },
+  {
+    "implementation": "us_idc_ios_push_send",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "7"
+  },
+  {
+    "implementation": "us_idc_AdDailyReportHourly",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "8"
+  },
+  {
+    "implementation": "us_idc_ods_bs_marketing_points_ranking",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "9"
+  },
+  {
+    "implementation": "ods.ods_bs_collect",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_collect"
+  },
+  {
+    "implementation": "ods.ods_bs_country_timezone",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_country_timezone"
+  },
+  {
+    "implementation": "ods.ods_bs_marketing_points_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_marketing_points_config"
+  },
+  {
+    "implementation": "ods.ods_bs_order",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_order"
+  },
+  {
+    "implementation": "ods.ods_bs_sign_bonus",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_sign_bonus"
+  },
+  {
+    "implementation": "ods.ods_bs_subscription_user",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_subscription_user"
+  },
+  {
+    "implementation": "ods.ods_bs_third_pay_marketing",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_third_pay_marketing"
+  },
+  {
+    "implementation": "ods.ods_bs_third_pay_order",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_third_pay_order"
+  },
+  {
+    "implementation": "ods.ods_bs_user_bind",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_user_bind"
+  },
+  {
+    "implementation": "ods.ods_bs_user_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_user_config"
+  },
+  {
+    "implementation": "ods.ods_bs_white_device",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.bs_white_device"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_ab_test",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_ab_test"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_daily_account",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_daily_account"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_daily_report",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_daily_report"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_group",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_group"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_scene",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_scene"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_traffic_group",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_traffic_group"
+  },
+  {
+    "implementation": "ods.ods_mg_ad_unit_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_ad_unit_config"
+  },
+  {
+    "implementation": "ods.ods_mg_admob_income",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_admob_income"
+  },
+  {
+    "implementation": "ods.ods_mg_admob_income_day",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_admob_income_day"
+  },
+  {
+    "implementation": "ods.ods_mg_audiences",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_audiences"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_ad",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_ad"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_ad_adcreative",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_ad_adcreative"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_ad_adset",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_ad_adset"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_ad_campaign",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_ad_campaign"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_adgroup",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_adgroup"
+  },
+  {
+    "implementation": "ods.ods_mg_auto_campaign",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_auto_campaign"
+  },
+  {
+    "implementation": "ods.ods_mg_banner_short_play",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_banner_short_play"
+  },
+  {
+    "implementation": "ods.ods_mg_campaign",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_campaign"
+  },
+  {
+    "implementation": "ods.ods_mg_channel_fee_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_channel_fee_config"
+  },
+  {
+    "implementation": "ods.ods_mg_class",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_class"
+  },
+  {
+    "implementation": "ods.ods_mg_class_language",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_class_language"
+  },
+  {
+    "implementation": "ods.ods_mg_country_currency",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_country_currency"
+  },
+  {
+    "implementation": "ods.ods_mg_coupon",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_coupon"
+  },
+  {
+    "implementation": "ods.ods_mg_cover_ab_test_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_cover_ab_test_config"
+  },
+  {
+    "implementation": "ods.ods_mg_cover_ab_test_config_detail",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_cover_ab_test_config_detail"
+  },
+  {
+    "implementation": "ods.ods_mg_default_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_default_config"
+  },
+  {
+    "implementation": "ods.ods_mg_distribution_team",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_distribution_team"
+  },
+  {
+    "implementation": "ods.ods_mg_drama",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_drama"
+  },
+  {
+    "implementation": "ods.ods_mg_drama_price_v2",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_drama_price_v2"
+  },
+  {
+    "implementation": "ods.ods_mg_drama_trailer",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_drama_trailer"
+  },
+  {
+    "implementation": "ods.ods_mg_hour_country_report",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_hour_country_report"
+  },
+  {
+    "implementation": "ods.ods_mg_label",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_label"
+  },
+  {
+    "implementation": "ods.ods_mg_language_manger",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_language_manger"
+  },
+  {
+    "implementation": "ods.ods_mg_link_generation",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_link_generation"
+  },
+  {
+    "implementation": "ods.ods_mg_marketing_campaign",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_marketing_campaign"
+  },
+  {
+    "implementation": "ods.ods_mg_marketing_link",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_marketing_link"
+  },
+  {
+    "implementation": "ods.ods_mg_material",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_material"
+  },
+  {
+    "implementation": "ods.ods_mg_material_daily_report",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_material_daily_report"
+  },
+  {
+    "implementation": "ods.ods_mg_net_alliance_cost_operate_log",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_net_alliance_cost_operate_log"
+  },
+  {
+    "implementation": "ods.ods_mg_optimizer",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_optimizer"
+  },
+  {
+    "implementation": "ods.ods_mg_pixel",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_pixel"
+  },
+  {
+    "implementation": "ods.ods_mg_points_ranking",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_points_ranking"
+  },
+  {
+    "implementation": "ods.ods_mg_price_channel_cfg_level",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_price_channel_cfg_level"
+  },
+  {
+    "implementation": "ods.ods_mg_price_country_level",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_price_country_level"
+  },
+  {
+    "implementation": "ods.ods_mg_purse_record",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_purse_record"
+  },
+  {
+    "implementation": "ods.ods_mg_push",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_push"
+  },
+  {
+    "implementation": "ods.ods_mg_put_country",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_put_country"
+  },
+  {
+    "implementation": "ods.ods_mg_resource_recommend",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_resource_recommend"
+  },
+  {
+    "implementation": "ods.ods_mg_short_link_url",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_link_url"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_app_relation",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_app_relation"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_class",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_class"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_config_batch_v2",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_config_batch_v2"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_config_v2",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_config_v2"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_country",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_country"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_label",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_label"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_language",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_language"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_make",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_make"
+  },
+  {
+    "implementation": "ods.ods_mg_short_play_new_user_rec_v2",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_short_play_new_user_rec_v2"
+  },
+  {
+    "implementation": "ods.ods_mg_sku_country_model",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_sku_country_model"
+  },
+  {
+    "implementation": "ods.ods_mg_sku_model",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_sku_model"
+  },
+  {
+    "implementation": "ods.ods_mg_sku_model_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_sku_model_config"
+  },
+  {
+    "implementation": "ods.ods_mg_sku_product",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_sku_product"
+  },
+  {
+    "implementation": "ods.ods_mg_strategy_audience_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_strategy_audience_config"
+  },
+  {
+    "implementation": "ods.ods_mg_strategy_audience_detail",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_strategy_audience_detail"
+  },
+  {
+    "implementation": "ods.ods_mg_subscription_config",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_subscription_config"
+  },
+  {
+    "implementation": "ods.ods_mg_subscription_product",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_subscription_product"
+  },
+  {
+    "implementation": "ods.ods_mg_team_contract",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_team_contract"
+  },
+  {
+    "implementation": "ods.ods_mg_video_ad",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.mg_video_ad"
+  },
+  {
+    "implementation": "ods.ods_sys_country",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.sys_country"
+  },
+  {
+    "implementation": "ods.ods_sys_dict_data",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "Flareflow.sys_dict_data"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "SR 目标表",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "MySQL 源库.表"
+  },
+  {
+    "implementation": "ffff-cms-app-adReportHourly",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_AdDailyReportHourly"
+  },
+  {
+    "implementation": "ffff-app-appEventV1",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_app_event_all_1h"
+  },
+  {
+    "implementation": "ffff-app-appEventV1",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_app_event_all_log"
+  },
+  {
+    "implementation": "ffff-app-audiences-event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_audiences_event"
+  },
+  {
+    "implementation": "ffff-app-smsMessage-event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ios_push_send"
+  },
+  {
+    "implementation": "ffff-app-report-ad-event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_l_bs_ad_event_record"
+  },
+  {
+    "implementation": "—",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_monitor_BsOrder"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_ad_match"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_app_report"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_bonus_record"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_drama_unlock"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_incentive_ad"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_marketing_points_ranking"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_marketing_points_record"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_user"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_bs_watch_history"
+  },
+  {
+    "implementation": "ffff-app-bs-ad-click-lp",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_mg_click_ad_lp_v1"
+  },
+  {
+    "implementation": "Flareflow",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_ods_tiktok_iaa_hour_campaign_report"
+  },
+  {
+    "implementation": "**ffff_openapi**",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_openapi_bs_promotion"
+  },
+  {
+    "implementation": "ffff-app-server-event",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_server_event"
+  },
+  {
+    "implementation": "ffff-openapi-short-link-url-click",
+    "mapping_source": "manual_mapping",
+    "runtime_verified": false,
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    },
+    "streampark_job": "us_idc_short_link_url"
+  }
+]

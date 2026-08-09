@@ -81,11 +81,19 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
             detail="token 无效或已过期",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return {
-        "user_id": payload["sub"],
-        "username": payload["username"],
-        "role": payload["role"],
-    }
+    async with get_user_db().get_session() as session:
+        user = await get_user_by_id(session, payload["sub"])
+        if not user or not user.is_active or int(payload.get("ver", 0)) != int(user.token_version or 0):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="账号已禁用或登录状态已失效",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return {
+            "user_id": user.id,
+            "username": user.username,
+            "role": user.role,
+        }
 
 
 async def get_current_user_optional(token: str = Depends(oauth2_scheme)) -> Optional[dict]:
@@ -93,13 +101,8 @@ async def get_current_user_optional(token: str = Depends(oauth2_scheme)) -> Opti
     if not token:
         return None
     try:
-        payload = decode_access_token(token)
-        return {
-            "user_id": payload["sub"],
-            "username": payload["username"],
-            "role": payload["role"],
-        }
-    except JWTError:
+        return await get_current_user(token)
+    except (JWTError, HTTPException):
         return None
 
 
@@ -136,6 +139,7 @@ async def login(
             user_id=user.id,
             username=user.username,
             role=user.role,
+            token_version=user.token_version,
         )
         refresh_token_plain = generate_refresh_token()
         await create_session(session, user.id, refresh_token_plain)
@@ -186,7 +190,9 @@ async def refresh(
         await revoke_session(session, us.id)
         new_refresh_plain = generate_refresh_token()
         await create_session(session, user.id, new_refresh_plain)
-        access_token = create_access_token(user.id, user.username, user.role)
+        access_token = create_access_token(
+            user.id, user.username, user.role, token_version=user.token_version
+        )
 
     new_cookie = f"{user_id}|{new_refresh_plain}"
     response.set_cookie(

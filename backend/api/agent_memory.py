@@ -55,6 +55,21 @@ def _get_shared_llm():
 router = APIRouter(prefix="/api/agent/memory", tags=["agent-memory"])
 
 
+def _authorized_user_id(current_user: dict, requested_user_id: Optional[str] = None) -> str:
+    """Bind memory access to JWT identity; admins may explicitly inspect a user."""
+    own_user_id = current_user["user_id"]
+    if not requested_user_id or requested_user_id == own_user_id:
+        return own_user_id
+    if current_user.get("role") == "admin":
+        return requested_user_id
+    raise HTTPException(status_code=403, detail="无权访问其他用户的记忆")
+
+
+def _require_memory_admin(current_user: dict) -> None:
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="需要管理员权限")
+
+
 # ── Request/Response DTOs ────────────────────────────────────────────────
 
 class MemoryWriteRequest(BaseModel):
@@ -149,6 +164,7 @@ async def write_memory(
 
     Goes through deduplication and writing pipeline.
     """
+    effective_user_id = _authorized_user_id(current_user, req.user_id)
     try:
         from backend.services.memory import (
             ExtractedMemory,
@@ -187,7 +203,7 @@ async def write_memory(
         state = await pipeline.write_memory(
             memory=memory,
             embedding=embedding,
-            user_id=req.user_id,
+            user_id=effective_user_id,
             session_id=req.session_id,
         )
 
@@ -222,6 +238,7 @@ async def retrieve_memories(
 
     Uses hybrid search (semantic + temporal + importance).
     """
+    effective_user_id = _authorized_user_id(current_user, req.user_id)
     try:
         import time
         from backend.services.qdrant_service import get_qdrant_client
@@ -247,7 +264,7 @@ async def retrieve_memories(
         memories = await retriever.retrieve(
             query=req.query,
             embedding=req.embedding,
-            user_id=req.user_id,
+            user_id=effective_user_id,
             top_k=req.top_k,
             memory_types=req.memory_types,
         )
@@ -289,6 +306,7 @@ async def list_memories(
 
     Supports pagination and filtering by type.
     """
+    user_id = _authorized_user_id(current_user, user_id)
     try:
         from sqlalchemy import select, and_
 
@@ -374,6 +392,7 @@ async def delete_memory(
     """
     Delete a memory (soft delete, purged after 7 days).
     """
+    user_id = _authorized_user_id(current_user, user_id)
     try:
         from sqlalchemy import select
         from datetime import datetime, timedelta
@@ -416,6 +435,7 @@ async def submit_feedback(
 
     This updates importance_score based on was_helpful.
     """
+    effective_user_id = _authorized_user_id(current_user, req.user_id)
     try:
         from backend.services.memory.memory_forget_curve import EbbinghausForgetCurve
         from sqlalchemy import select
@@ -425,7 +445,7 @@ async def submit_feedback(
         # Update strength based on feedback
         await forget_curve.update_on_access(
             memory_id=req.memory_id,
-            user_id=req.user_id,
+            user_id=effective_user_id,
             is_helpful=req.was_helpful,
         )
 
@@ -451,6 +471,10 @@ async def get_analytics(
 
     If user_id provided, get per-user stats.
     """
+    if user_id:
+        user_id = _authorized_user_id(current_user, user_id)
+    else:
+        _require_memory_admin(current_user)
     try:
         from sqlalchemy import select, func
 
@@ -504,6 +528,7 @@ async def get_memory_strength(
     """
     Check memory strength and explain it.
     """
+    user_id = _authorized_user_id(current_user, user_id)
     try:
         from sqlalchemy import select
         from backend.services.memory.memory_forget_curve import EbbinghausForgetCurve
@@ -552,6 +577,9 @@ async def trigger_cleanup(
 
     Useful for testing/admin operations.
     """
+    _require_memory_admin(current_user)
+    if user_id:
+        _authorized_user_id(current_user, user_id)
     try:
         ttl_mgr = MemoryTTLManager(session)
 

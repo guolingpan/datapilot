@@ -194,6 +194,14 @@ export const lineageApi = {
     api.get(`/api/lineage/metrics/${encodeURIComponent(tableName)}/fields`).then(r => r.data),
 }
 
+// ─── Governed Data Context ───────────────────────────────────────────────────
+export const dataContextApi = {
+  resolve: (question: string, purpose = 'warehouse_qa'): Promise<Record<string, unknown>> =>
+    api.get('/api/context/resolve', { params: { question, purpose } }).then(r => r.data),
+  impact: (subject: string): Promise<Record<string, unknown>> =>
+    api.get(`/api/context/impact/${encodeURIComponent(subject)}`).then(r => r.data),
+}
+
 // ─── Overview ─────────────────────────────────────────────────────────────────
 export interface OverviewLayer {
   name: string; label: string; color: string; desc: string; count: number; tables: string[]
@@ -207,9 +215,15 @@ export interface OverviewSummary {
   spark: { queue: string; engine: string; schedule: string }
   hive: { ods_tables: number; engine: string; schedule: string }
   starrocks: { fe: string; user: string }
+  metadata_status: { source: string; status: 'ready' | 'partial'; version: string; synced_at: string | null; message: string }
+}
+export interface ServerExpert {
+  id: string; name: string; domain: string; mission: string; scope: string[]
+  color: string; suggested_questions: string[]
 }
 export const overviewApi = {
   summary: (): Promise<OverviewSummary> => api.get('/api/overview/summary').then(r => r.data),
+  experts: (): Promise<{ experts: ServerExpert[] }> => api.get('/api/overview/experts').then(r => r.data),
 }
 
 // ─── Health ───────────────────────────────────────────────────────────────────

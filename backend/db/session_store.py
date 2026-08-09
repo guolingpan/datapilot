@@ -63,6 +63,13 @@ CREATE TABLE IF NOT EXISTS lineage_patches (
 
 CREATE INDEX IF NOT EXISTS idx_patches_target ON lineage_patches(target_table, active);
 CREATE INDEX IF NOT EXISTS idx_patches_source ON lineage_patches(source_table, active);
+
+CREATE TABLE IF NOT EXISTS app_schema_migrations (
+    component    TEXT NOT NULL,
+    version      INTEGER NOT NULL,
+    applied_at   TEXT NOT NULL,
+    PRIMARY KEY (component, version)
+);
 """
 
 
@@ -99,6 +106,10 @@ class SessionStore:
                     await db.execute(statement)
                 except Exception as exc:
                     logger.debug("expert session migration skipped: %s", exc)
+            await db.execute(
+                "INSERT OR IGNORE INTO app_schema_migrations(component, version, applied_at) VALUES(?,?,?)",
+                ("session_store", 2, datetime.now().isoformat()),
+            )
             await db.commit()
         logger.info("SessionStore initialized at %s", self._db_path)
 

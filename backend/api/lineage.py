@@ -12,7 +12,8 @@ import asyncio
 import logging
 from typing import List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from backend.api.auth import get_current_user, require_admin
 from pydantic import BaseModel, Field
 
 from backend.config import get_settings
@@ -37,7 +38,10 @@ from backend.services.vanna_service import get_vanna_service
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/lineage", tags=["lineage"])
+router = APIRouter(
+    prefix="/api/lineage", tags=["lineage"],
+    dependencies=[Depends(get_current_user)],
+)
 
 # 异步 Schema 训练状态，供 GET /training/status 返回，前端轮询直至结束
 _auto_ddl_state: dict = {
@@ -113,7 +117,7 @@ async def analyze_sql(req: SqlAnalyzeRequest):
 
 
 
-@router.post("/training/ddl")
+@router.post("/training/ddl", dependencies=[Depends(require_admin)])
 async def train_ddl_from_starrocks(req: TrainingRequest, background_tasks: BackgroundTasks):
     """
     Inject StarRocks table DDLs into Vanna's ChromaDB knowledge base.
@@ -167,7 +171,7 @@ async def training_status():
     }
 
 
-@router.post("/training/glossary")
+@router.post("/training/glossary", dependencies=[Depends(require_admin)])
 async def train_glossary(req: GlossaryRequest):
     """
     注入业务词典：将"业务术语 → 表名 + 说明 + 示例 SQL"的映射训练进 Vanna 知识库。
@@ -216,7 +220,7 @@ async def train_glossary(req: GlossaryRequest):
     }
 
 
-@router.post("/training/load-file-ddl")
+@router.post("/training/load-file-ddl", dependencies=[Depends(require_admin)])
 async def load_ddl_from_file(file_path: str = "backend/data/all_ddls.json"):
     """
     从本地 JSON 文件加载 DDL 注入知识库（离线模式用）。
@@ -362,7 +366,7 @@ async def list_patches(active_only: bool = False):
     return {"patches": [p.model_dump() for p in patches], "total": len(patches)}
 
 
-@router.post("/patches", summary="新增手动血缘补丁")
+@router.post("/patches", summary="新增手动血缘补丁", dependencies=[Depends(require_admin)])
 async def create_patch(req: PatchCreateRequest):
     patch = ManualLineagePatch(
         source_table=req.source_table,
@@ -378,7 +382,7 @@ async def create_patch(req: PatchCreateRequest):
     return {"status": "created", "patch": created.model_dump()}
 
 
-@router.delete("/patches/{patch_id}", summary="删除手动血缘补丁")
+@router.delete("/patches/{patch_id}", summary="删除手动血缘补丁", dependencies=[Depends(require_admin)])
 async def delete_patch(patch_id: str):
     store = get_session_store()
     ok = await store.delete_patch(patch_id)
@@ -388,7 +392,7 @@ async def delete_patch(patch_id: str):
     return {"status": "deleted", "id": patch_id}
 
 
-@router.patch("/patches/{patch_id}", summary="启用/禁用手动血缘补丁")
+@router.patch("/patches/{patch_id}", summary="启用/禁用手动血缘补丁", dependencies=[Depends(require_admin)])
 async def toggle_patch(patch_id: str, active: bool = True):
     store = get_session_store()
     ok = await store.toggle_patch(patch_id, active)
@@ -481,7 +485,7 @@ async def get_neighbors(
     return g6
 
 
-@router.post("/training/auto-ddl")
+@router.post("/training/auto-ddl", dependencies=[Depends(require_admin)])
 async def auto_train_ddl():
     """
     一键自动训练：从 StarRocks 拉取所有表的 DDL 并注入 Vanna 知识库。

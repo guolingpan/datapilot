@@ -3,7 +3,7 @@ import { ref, computed, markRaw, onMounted } from 'vue'
 import { VueFlow, useVueFlow, type Node, type Edge } from '@vue-flow/core'
 import '@vue-flow/core/dist/style.css'
 
-import { overviewApi, type OverviewSummary } from '@/api'
+import { overviewApi, type OverviewSummary, type ServerExpert } from '@/api'
 import { useSessionsStore } from '@/stores/sessions'
 import { useChatStore } from '@/stores/chat'
 import type { ExpertMeta } from '@/types'
@@ -44,6 +44,7 @@ function selectTheme(idx: number) {
 
 // ── State ──────────────────────────────────────────────────────────────────────
 const summary       = ref<OverviewSummary | null>(null)
+const serverExperts = ref<Record<string, ServerExpert>>({})
 const loading       = ref(true)
 const selectedId    = ref<string | null>(null)
 
@@ -245,12 +246,29 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
     color: string,
     intro: string,
     questions: string[],
-  ): ExpertPayload => ({
-    meta: {
-      expertId, domainTitle, color, questions,
-      context: { node_id: nodeId, domain_title: domainTitle, color, intro, questions },
-    },
-  })
+  ): ExpertPayload => {
+    const registered = serverExperts.value[expertId]
+    const effectiveDomain = registered?.domain ?? domainTitle
+    const effectiveColor = registered?.color ?? color
+    const effectiveQuestions = registered?.suggested_questions?.length
+      ? registered.suggested_questions
+      : questions
+    return ({
+      meta: {
+        expertId,
+        domainTitle: effectiveDomain,
+        color: effectiveColor,
+        questions: effectiveQuestions,
+        context: {
+          node_id: nodeId,
+          domain_title: effectiveDomain,
+          color: effectiveColor,
+          intro,
+          questions: effectiveQuestions,
+        },
+      },
+    })
+  }
 
   switch (nodeId) {
     case 'sr-src': {
@@ -389,7 +407,7 @@ function buildExpertPayload(nodeId: string, s: OverviewSummary): ExpertPayload {
 async function handleExpert(_label: string) {
   const payload = selectedId.value && summary.value
     ? buildExpertPayload(selectedId.value, summary.value)
-    : buildExpertPayload('default', summary.value ?? { layers: [], flink: { job_count: 0, platform: '', jobs: [] }, kafka: { topic_count: 0, topics: [], cluster: '' }, dolphin: { offline: { count: 0, online: 0, schedule: '', engine: '' }, realtime: { count: 0, schedule: '', engine: '' } }, mysql: { source: '', sync: '' }, spark: { queue: '', engine: '', schedule: '' }, hive: { ods_tables: 0, engine: '', schedule: '' }, starrocks: { fe: '', user: '' } })
+    : buildExpertPayload('default', summary.value ?? { layers: [], flink: { job_count: 0, platform: '', jobs: [] }, kafka: { topic_count: 0, topics: [], cluster: '' }, dolphin: { offline: { count: 0, online: 0, schedule: '', engine: '' }, realtime: { count: 0, schedule: '', engine: '' } }, mysql: { source: '', sync: '' }, spark: { queue: '', engine: '', schedule: '' }, hive: { ods_tables: 0, engine: '', schedule: '' }, starrocks: { fe: '', user: '' }, metadata_status: { source: 'local_snapshot', status: 'partial', version: 'missing', synced_at: null, message: '' } })
   expertLoading.value = true
   try {
     await sessionsStore.createSession('analytics', payload.meta.expertId, payload.meta.context)
@@ -417,7 +435,11 @@ let initTimer: ReturnType<typeof setTimeout> | null = null
 
 onMounted(async () => {
   try {
-    summary.value = await overviewApi.summary()
+    const [summaryResult, expertResult] = await Promise.all([
+      overviewApi.summary(), overviewApi.experts(),
+    ])
+    summary.value = summaryResult
+    serverExperts.value = Object.fromEntries(expertResult.experts.map(expert => [expert.id, expert]))
     buildGraph(summary.value)
     initTimer = setTimeout(() => fitView({ padding: 0.1, duration: 600 }), 100)
   } catch (err) {
@@ -460,6 +482,10 @@ onMounted(async () => {
 
       <!-- 主题切换 -->
       <div class="ov-controls">
+        <div v-if="summary?.metadata_status" class="ov-btn" :title="summary.metadata_status.message">
+          快照 {{ summary.metadata_status.status === 'ready' ? '已就绪' : '不完整' }}
+          · {{ summary.metadata_status.synced_at?.slice(0, 10) ?? '未知时间' }}
+        </div>
         <div class="theme-picker-wrap">
           <button class="ov-btn theme-btn" @click="showThemePicker = !showThemePicker">
             {{ currentTheme.icon }} {{ currentTheme.label }} ▾

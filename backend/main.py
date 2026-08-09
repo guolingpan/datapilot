@@ -2,8 +2,9 @@
 数仓助手 — FastAPI Application Entry Point
 
 Run:
-    /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 \
-        -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+    conda create -n datapilot python=3.11 -y
+    conda activate datapilot
+    python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 
 Or use the helper script:
     ./start.sh
@@ -30,6 +31,7 @@ from backend.api import agent_memory
 from backend.api import learn
 from backend.api import auth
 from backend.api import admin
+from backend.api import context as context_api
 from backend.config import get_settings
 from backend.core.logging_config import setup_logging, RequestIdMiddleware
 from backend.db.session_store import get_session_store
@@ -113,13 +115,28 @@ async def lifespan(app: FastAPI):
     try:
         from sqlalchemy.ext.asyncio import AsyncSession
         from backend.db.memory_models import get_memory_db_manager
+        from backend.db.user_store import cleanup_expired_sessions
         from backend.services.memory import MemoryTTLManager
+        from apscheduler.triggers.cron import CronTrigger
 
         memory_db_mgr = get_memory_db_manager()
         async with AsyncSession(memory_db_mgr.engine) as session:
             ttl_mgr = MemoryTTLManager(session)
             await ttl_mgr.initialize_scheduler(hour=2, minute=0)
+            async def _cleanup_user_sessions() -> None:
+                async with get_user_db().get_session() as user_session:
+                    deleted = await cleanup_expired_sessions(user_session)
+                    logger.info("Expired refresh sessions cleaned: %d", deleted)
+
+            ttl_mgr.scheduler.add_job(
+                _cleanup_user_sessions,
+                trigger=CronTrigger(hour=2, minute=30),
+                id="refresh_session_cleanup",
+                name="Refresh Session Cleanup",
+                replace_existing=True,
+            )
             await ttl_mgr.start_scheduler()
+            app.state.memory_ttl_manager = ttl_mgr
             logger.info("Memory TTL scheduler started (cleanup at 02:00)")
     except Exception as exc:
         logger.warning("Memory TTL scheduler initialization failed (non-critical): %s", exc)
@@ -133,9 +150,9 @@ async def lifespan(app: FastAPI):
     # Stop memory TTL scheduler
     try:
         from backend.services.memory import MemoryTTLManager
-        # The scheduler is an APScheduler instance; shut it down if running
-        if hasattr(MemoryTTLManager, '_scheduler_instance') and MemoryTTLManager._scheduler_instance:
-            MemoryTTLManager._scheduler_instance.shutdown(wait=False)
+        ttl_mgr = getattr(app.state, "memory_ttl_manager", None)
+        if ttl_mgr is not None:
+            await ttl_mgr.shutdown_scheduler()
             logger.info("Memory TTL scheduler stopped")
     except Exception as exc:
         logger.warning("Error stopping memory TTL scheduler: %s", exc)
@@ -219,6 +236,7 @@ app.include_router(lineage.router)
 app.include_router(overview_api.router)
 app.include_router(agent_memory.router)
 app.include_router(learn.router)
+app.include_router(context_api.router)
 
 
 # ── Health & Info endpoints ───────────────────────────────────────────────────

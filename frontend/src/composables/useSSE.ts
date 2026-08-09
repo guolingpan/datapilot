@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import type { SSEEventType, ChatBubble, QueryResultEvent, LineageEvent, SessionMode } from '@/types'
-import { getOrCreateUserId } from './useIdentity'
 import { useAuthStore } from '@/stores/auth'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -100,12 +99,14 @@ export function useSSE() {
     try {
       const response = await fetch(`${API_BASE}/api/chat/stream`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(useAuthStore().token ? { Authorization: `Bearer ${useAuthStore().token}` } : {}),
+        },
         body: JSON.stringify({
           session_id: sessionId,
           message,
           mode,
-          user_id: useAuthStore().user?.id ?? getOrCreateUserId(),
           expert,
           expert_id: expertId,
           expert_context: expertContext,

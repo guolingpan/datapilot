@@ -1,0 +1,1355 @@
+[
+  {
+    "table_name": "ads.ads_ad_perspective_v4"
+  },
+  {
+    "table_name": "ads.ads_ad_perspective_v4_new"
+  },
+  {
+    "table_name": "ads.ads_ad_perspective_v5"
+  },
+  {
+    "table_name": "ads.ads_ad_perspective_v5_new"
+  },
+  {
+    "table_name": "ads.ads_ad_scene_metrics"
+  },
+  {
+    "table_name": "ads.ads_api_user_watch_short_play_all"
+  },
+  {
+    "table_name": "ads.ads_bi_abtest_ad_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_abtest_data_1h"
+  },
+  {
+    "table_name": "ads.ads_bi_active_user_sku_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_active_user_sku_date_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_point_rank_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_info"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_info_version2"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_ltv_info"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_ltv_info_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_ltv_info_version2"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_subscribe_info"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_subscribe_info_version2"
+  },
+  {
+    "table_name": "ads.ads_bi_activity_sku_subscribe_info_version2_ed"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_board"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_daily_report_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_data"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_new_user_metrics_report_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_placement_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_ad_short_cost_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_app_flow_info"
+  },
+  {
+    "table_name": "ads.ads_bi_audience_ad_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_audience_country_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_event_user_group"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_event_user_group_mid0"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_event_user_group_mid1"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_event_user_group_mid2"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_third_pay_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_third_pay_data_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_third_pay_data_1d_mid_v2"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_third_pay_data_v2_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_audiences_user_ltv"
+  },
+  {
+    "table_name": "ads.ads_bi_base_pay_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_brand_ad_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_campaign_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_campaign_pay_1d_new"
+  },
+  {
+    "table_name": "ads.ads_bi_campaign_pay_report_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_campaign_report_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_check_in_double_reward_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_click_task_finish_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_click_task_group_info"
+  },
+  {
+    "table_name": "ads.ads_bi_click_task_group_info_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_core_data_base_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_core_data_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_core_indicators"
+  },
+  {
+    "table_name": "ads.ads_bi_core_link_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_active_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_id_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_jujuan_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_scene_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_sku_subscribe_info_ed"
+  },
+  {
+    "table_name": "ads.ads_bi_coupon_total_pay_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_create_third_pay_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_gdpr_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_h5_short_play_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_main_process_ab_charge"
+  },
+  {
+    "table_name": "ads.ads_bi_online_renewal_info"
+  },
+  {
+    "table_name": "ads.ads_bi_order_activity_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_order_activity_td"
+  },
+  {
+    "table_name": "ads.ads_bi_order_scene_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_order_strategy_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_pay_inapp_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_phoenix_project_dau_arpu_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reel_play_user_retention_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_resource_base_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_resource_summary_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_resource_summary_td"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_check_in_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_click_detail_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_base_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_base_data_not_push_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_bonus_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_bonus_data_1d_new"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_completion_progress_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_finish_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_page_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_pay_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_reward_task_type_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_search_content_info"
+  },
+  {
+    "table_name": "ads.ads_bi_search_info"
+  },
+  {
+    "table_name": "ads.ads_bi_search_is_enter_info"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_base_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_base_data_1d_view"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_base_data_td"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_campaign_v5_view"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_content_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_content_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_content_retention_1d_new"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_content_td"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_csum_info"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_episode_watch_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_exposure_3d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_hot_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_member_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_member_td"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_pay_watch_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_perspective_kanban_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_pop_rank_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_popularity_1h"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_popularity_1h_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_popularity_1h_new"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_ranking_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_ranking_3d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_recharge"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_retention_td"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_revenue_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_short_play_unlock_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_show_from_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_show_from_data_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_show_module_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_show_module_data_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_show_scene_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_show_scene_data_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_bi_strategy_conversion_income_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_task_ad_frequency_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_task_reward_finish_retention"
+  },
+  {
+    "table_name": "ads.ads_bi_third_funnel_conversion_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_third_party_payment_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_third_pay_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_auth_push_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_dau_composition_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_event_data"
+  },
+  {
+    "table_name": "ads.ads_bi_user_follow_up_drama_info"
+  },
+  {
+    "table_name": "ads.ads_bi_user_latest_active_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_latest_active_td"
+  },
+  {
+    "table_name": "ads.ads_bi_user_login_device_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_login_device_td"
+  },
+  {
+    "table_name": "ads.ads_bi_user_match_behavior_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_subscrible_info_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_user_watch_statistics_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_watch_rate_1d"
+  },
+  {
+    "table_name": "ads.ads_bi_wide_pay_data_1d"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_research_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_special_1d"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v2_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v3_new"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v3_test"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v4"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v5"
+  },
+  {
+    "table_name": "ads.ads_bs_day_report_v5_new"
+  },
+  {
+    "table_name": "ads.ads_bs_day_stats_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_day_stats_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_financial_stast_daily_rep_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_income_reg_day_report_research_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_income_reg_day_report_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_income_reg_day_report_v2_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_income_reg_day_report_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_income_reg_day_report_v5"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_research_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_v2_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_v3_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_natural_user_short_play_stats_v5"
+  },
+  {
+    "table_name": "ads.ads_bs_platform_day_report_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_platform_day_report_v2_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_platform_day_report_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_short_play_report_v2"
+  },
+  {
+    "table_name": "ads.ads_bs_short_play_report_v2_bak"
+  },
+  {
+    "table_name": "ads.ads_bs_short_play_report_v3"
+  },
+  {
+    "table_name": "ads.ads_bs_short_play_report_v5"
+  },
+  {
+    "table_name": "ads.ads_bs_short_play_watch_count_1d"
+  },
+  {
+    "table_name": "ads.ads_bs_tiktok_iaa_income_reg_day_report_1d"
+  },
+  {
+    "table_name": "ads.ads_cms_audiences_user_info"
+  },
+  {
+    "table_name": "ads.ads_cms_campaign_aioptimizer_1h"
+  },
+  {
+    "table_name": "ads.ads_cms_card_bin_rank"
+  },
+  {
+    "table_name": "ads.ads_cms_material_daily_report"
+  },
+  {
+    "table_name": "ads.ads_cms_material_daily_report_v5"
+  },
+  {
+    "table_name": "ads.ads_cms_material_designer_info"
+  },
+  {
+    "table_name": "ads.ads_cms_material_designer_info_v5"
+  },
+  {
+    "table_name": "ads.ads_cms_payment_statistics"
+  },
+  {
+    "table_name": "ads.ads_cms_short_play_ai_1h"
+  },
+  {
+    "table_name": "ads.ads_core_day_metrics_monitoring_1d"
+  },
+  {
+    "table_name": "ads.ads_core_day_metrics_monitoring_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_core_hours_error_campaign_data_1h"
+  },
+  {
+    "table_name": "ads.ads_core_hours_metrics_monitoring_1h"
+  },
+  {
+    "table_name": "ads.ads_core_metrics"
+  },
+  {
+    "table_name": "ads.ads_drama_play_error_metrics"
+  },
+  {
+    "table_name": "ads.ads_drama_play_metrics"
+  },
+  {
+    "table_name": "ads.ads_episode_play_info_td"
+  },
+  {
+    "table_name": "ads.ads_feed_drama_rate"
+  },
+  {
+    "table_name": "ads.ads_inte_user_active_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_inte_user_active_retention_1d_mid1"
+  },
+  {
+    "table_name": "ads.ads_inte_user_active_retention_1d_mid2"
+  },
+  {
+    "table_name": "ads.ads_interface_short_play_data_1d"
+  },
+  {
+    "table_name": "ads.ads_interface_short_play_data_td"
+  },
+  {
+    "table_name": "ads.ads_login_metrics"
+  },
+  {
+    "table_name": "ads.ads_miniprogram_core_metrics_1d"
+  },
+  {
+    "table_name": "ads.ads_miniprogram_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_personalize_content_meta_1d"
+  },
+  {
+    "table_name": "ads.ads_personalize_content_meta_all"
+  },
+  {
+    "table_name": "ads.ads_product_content_meta_1d"
+  },
+  {
+    "table_name": "ads.ads_product_user_short_play_1d"
+  },
+  {
+    "table_name": "ads.ads_reg_month_roi_payback_snapshot_1d"
+  },
+  {
+    "table_name": "ads.ads_user_active_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_user_active_retention_1d_bak"
+  },
+  {
+    "table_name": "ads.ads_user_active_retention_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_user_event_active_retention_1d"
+  },
+  {
+    "table_name": "ads.ads_user_event_active_retention_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_user_pay_active_retention_research_1d"
+  },
+  {
+    "table_name": "ads.ads_user_pay_active_retention_research_1d_mid"
+  },
+  {
+    "table_name": "ads.ads_wide_ad_metrics_v3_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_reel_episode_info_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_short_play_base_data_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_short_play_member_amt_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_short_play_trailer_info_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_channel_info_td"
+  },
+  {
+    "table_name": "ads.ads_wide_user_create_v3_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_create_v5_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_order_subscrible_ad_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_order_subscrible_ad_research_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_order_subscrible_ad_v5_1d"
+  },
+  {
+    "table_name": "ads.ads_wide_user_short_play_1d"
+  },
+  {
+    "table_name": "dim.dim_admob_amt_fix_rate_info"
+  },
+  {
+    "table_name": "dim.dim_bs_app_report_view"
+  },
+  {
+    "table_name": "dim.dim_bs_country_timezone_view"
+  },
+  {
+    "table_name": "dim.dim_bs_promotion_view"
+  },
+  {
+    "table_name": "dim.dim_bs_user_config_view"
+  },
+  {
+    "table_name": "dim.dim_channel_fee_config_view"
+  },
+  {
+    "table_name": "dim.dim_default_config_view"
+  },
+  {
+    "table_name": "dim.dim_inapp_sku_product_view"
+  },
+  {
+    "table_name": "dim.dim_mg_audiences_view"
+  },
+  {
+    "table_name": "dim.dim_mg_auto_ad_adcreative_view"
+  },
+  {
+    "table_name": "dim.dim_mg_campaign_info_view"
+  },
+  {
+    "table_name": "dim.dim_mg_coupon_view"
+  },
+  {
+    "table_name": "dim.dim_mg_distribution_team_view"
+  },
+  {
+    "table_name": "dim.dim_mg_link_generation_view"
+  },
+  {
+    "table_name": "dim.dim_mg_marketing_campaign_view"
+  },
+  {
+    "table_name": "dim.dim_mg_marketing_link_view"
+  },
+  {
+    "table_name": "dim.dim_mg_material_view"
+  },
+  {
+    "table_name": "dim.dim_mg_optimizer_view"
+  },
+  {
+    "table_name": "dim.dim_mg_resource_recommend_view"
+  },
+  {
+    "table_name": "dim.dim_mg_short_link_url_view"
+  },
+  {
+    "table_name": "dim.dim_mg_short_play_class_view"
+  },
+  {
+    "table_name": "dim.dim_mg_short_play_config_batch_view"
+  },
+  {
+    "table_name": "dim.dim_mg_sku_product_view"
+  },
+  {
+    "table_name": "dim.dim_mg_strategy_audience_detail_view"
+  },
+  {
+    "table_name": "dim.dim_mg_team_contract_view"
+  },
+  {
+    "table_name": "dim.dim_mg_video_ad_view"
+  },
+  {
+    "table_name": "dim.dim_resource_recommend_view"
+  },
+  {
+    "table_name": "dim.dim_short_play_config_view"
+  },
+  {
+    "table_name": "dim.dim_short_play_drama_info_view"
+  },
+  {
+    "table_name": "dim.dim_short_play_id_info"
+  },
+  {
+    "table_name": "dim.dim_short_play_info_view"
+  },
+  {
+    "table_name": "dim.dim_sku_model_config_view"
+  },
+  {
+    "table_name": "dim.dim_sub_product_info_view"
+  },
+  {
+    "table_name": "dim.dim_sys_country_info_view"
+  },
+  {
+    "table_name": "dim.dim_sys_dict_data_view"
+  },
+  {
+    "table_name": "dim.dim_user_account_view"
+  },
+  {
+    "table_name": "dim.dim_white_device_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_bs_ad_match_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_incentive_ad_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_income_rate_1d"
+  },
+  {
+    "table_name": "dwd.dwd_ad_mg_ad_daily_report_hourly_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_mg_ad_daily_report_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_mg_admob_income_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_mg_click_ad_lp_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_mg_material_daily_report_view"
+  },
+  {
+    "table_name": "dwd.dwd_ad_revenue_1d"
+  },
+  {
+    "table_name": "dwd.dwd_app_event_active_user_1d"
+  },
+  {
+    "table_name": "dwd.dwd_app_event_ad_income_1d"
+  },
+  {
+    "table_name": "dwd.dwd_app_event_all_ad_impressions_1d"
+  },
+  {
+    "table_name": "dwd.dwd_bs_marketing_points_ranking_view"
+  },
+  {
+    "table_name": "dwd.dwd_bs_marketing_points_record_view"
+  },
+  {
+    "table_name": "dwd.dwd_bs_order_research"
+  },
+  {
+    "table_name": "dwd.dwd_csum_bs_drama_unlock_view"
+  },
+  {
+    "table_name": "dwd.dwd_flow_app_audiences_event_view"
+  },
+  {
+    "table_name": "dwd.dwd_flow_app_event_all_user"
+  },
+  {
+    "table_name": "dwd.dwd_flow_app_event_all_view"
+  },
+  {
+    "table_name": "dwd.dwd_flow_app_event_all_view_new"
+  },
+  {
+    "table_name": "dwd.dwd_flow_bs_event_record_view"
+  },
+  {
+    "table_name": "dwd.dwd_flow_server_event_view"
+  },
+  {
+    "table_name": "dwd.dwd_flow_short_link_url_click_view"
+  },
+  {
+    "table_name": "dwd.dwd_grant_bs_bonus_record_view"
+  },
+  {
+    "table_name": "dwd.dwd_iaa_income_1d"
+  },
+  {
+    "table_name": "dwd.dwd_iaa_income_match_1d"
+  },
+  {
+    "table_name": "dwd.dwd_l_bs_ad_event_record_view"
+  },
+  {
+    "table_name": "dwd.dwd_natural_ad_fix_1d"
+  },
+  {
+    "table_name": "dwd.dwd_payment_data_1d"
+  },
+  {
+    "table_name": "dwd.dwd_platform_ad_revenue_1d"
+  },
+  {
+    "table_name": "dwd.dwd_platform_report_tmp_1d"
+  },
+  {
+    "table_name": "dwd.dwd_real_items_1d"
+  },
+  {
+    "table_name": "dwd.dwd_reg_ad_revenue_1d"
+  },
+  {
+    "table_name": "dwd.dwd_reg_payment_1d"
+  },
+  {
+    "table_name": "dwd.dwd_report_tmp_1d"
+  },
+  {
+    "table_name": "dwd.dwd_tiktok_iaa_day_income_incr_1d"
+  },
+  {
+    "table_name": "dwd.dwd_tiktok_iaa_hour_campaign_report_view"
+  },
+  {
+    "table_name": "dwd.dwd_tiktok_iaa_hour_income_incr_1d"
+  },
+  {
+    "table_name": "dwd.dwd_trade_bs_order_view"
+  },
+  {
+    "table_name": "dwd.dwd_trade_subscription_user_view"
+  },
+  {
+    "table_name": "dwd.dwd_trade_third_pay_order_view"
+  },
+  {
+    "table_name": "dwd.dwd_watch_user_watch_history_view"
+  },
+  {
+    "table_name": "dwm.dwm_ad_advert_place_cost_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_advert_place_cost_1h"
+  },
+  {
+    "table_name": "dwm.dwm_ad_advert_place_cost_v5_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_brand_ad_impression_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_click_ad_lp_1h"
+  },
+  {
+    "table_name": "dwm.dwm_ad_parse_to_jump_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_start_to_parse_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_tiktok_iaa_income_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_user_ad_impressions_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_user_ad_placement_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_user_ad_real_impressions_1d"
+  },
+  {
+    "table_name": "dwm.dwm_ad_user_ad_revenue_1d"
+  },
+  {
+    "table_name": "dwm.dwm_csum_user_bonus_record_1d"
+  },
+  {
+    "table_name": "dwm.dwm_csum_user_episode_unlock_ad_success_1d"
+  },
+  {
+    "table_name": "dwm.dwm_csum_user_episode_unlock_success_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_fuzzy_search_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_gdpr_message_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_request_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod0"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod1"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod2"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod3"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod4"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_reel_show_1d_mid_mod5"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_search_page_1d"
+  },
+  {
+    "table_name": "dwm.dwm_flow_user_search_result_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_check_in_click_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_check_in_double_reward_click_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_check_in_double_reward_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_reward_click_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_reward_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_task_click_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_task_click_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_task_finish_1d"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_task_finish_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_inter_user_task_finish_reward_fail_1d"
+  },
+  {
+    "table_name": "dwm.dwm_market_ios_user_push_send_1d"
+  },
+  {
+    "table_name": "dwm.dwm_market_user_activity_reel_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_market_user_bf_act_entry_show_click_all_1d"
+  },
+  {
+    "table_name": "dwm.dwm_market_user_push_info_1d"
+  },
+  {
+    "table_name": "dwm.dwm_market_user_push_info_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_order_fix_decision_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_online_subscribe_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_order_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_order_click_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_order_research_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_order_research_view"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_pay_success_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_pay_success_1d_mid"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_recharge_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_recharge_show_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_recharge_subscribe_temple_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_subscribe_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_user_subscrible_thing_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_trade_wide_order_create_info_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_not_permission_success_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_session_app_usage_duration_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_system_not_permission_show_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_trade_third_party_payment_info_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_wide_active_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_wide_active_1d_mid"
+  },
+  {
+    "table_name": "dwm.dwm_user_wide_active_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_user_wide_event_all_1d"
+  },
+  {
+    "table_name": "dwm.dwm_user_wide_event_all_ret_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_enter_reel_play_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_initial_loading_time_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_play_time_real_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_play_time_real_1d_mid"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_play_time_real_1d_mid_mod0"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_play_time_real_1d_mid_mod1"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_play_time_real_1d_new"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_playback_progress_track_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod0"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod1"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_playback_progress_track_1d_mid_mod2"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_cut_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_cut_1d_mid"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_cut_1d_mid_mod0"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_cut_1d_mid_mod1"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_play_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_play_1d_mid_mod0"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_play_1d_mid_mod1"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_play_buffering_1d"
+  },
+  {
+    "table_name": "dwm.dwm_watch_user_reel_play_fail_1d"
+  },
+  {
+    "table_name": "dws.dws_ad_advert_place_cost_td"
+  },
+  {
+    "table_name": "dws.dws_ad_user_admatch_td"
+  },
+  {
+    "table_name": "dws.dws_inter_user_history_td"
+  },
+  {
+    "table_name": "dws.dws_trade_user_first_activity_1d"
+  },
+  {
+    "table_name": "dws.dws_trade_user_pay_history_td"
+  },
+  {
+    "table_name": "dws.dws_user_behavior_1d"
+  },
+  {
+    "table_name": "dws.dws_user_wide_active_td"
+  },
+  {
+    "table_name": "dws.dws_watch_epis_play_time_real_1d"
+  },
+  {
+    "table_name": "dws.dws_watch_epis_playback_progress_track_1d"
+  },
+  {
+    "table_name": "dws.dws_watch_epis_playback_progress_track_td"
+  },
+  {
+    "table_name": "dws.dws_watch_short_play_playback_progress_track_1d"
+  },
+  {
+    "table_name": "dws.dws_watch_short_play_playback_progress_track_td"
+  },
+  {
+    "table_name": "dws.dws_watch_short_play_td"
+  },
+  {
+    "table_name": "dws.dws_watch_user_short_play_new_episode_td"
+  },
+  {
+    "table_name": "dws.dws_watch_user_watch_history_td"
+  },
+  {
+    "table_name": "ods.hi_rebates_config"
+  },
+  {
+    "table_name": "ods.ods_bs_ad_match"
+  },
+  {
+    "table_name": "ods.ods_bs_bonus_record"
+  },
+  {
+    "table_name": "ods.ods_bs_collect"
+  },
+  {
+    "table_name": "ods.ods_bs_collect_d"
+  },
+  {
+    "table_name": "ods.ods_bs_order"
+  },
+  {
+    "table_name": "ods.ods_bs_order_d"
+  },
+  {
+    "table_name": "ods.ods_bs_subscription_user"
+  },
+  {
+    "table_name": "ods.ods_bs_subscription_user_d"
+  },
+  {
+    "table_name": "ods.ods_bs_third_pay_order"
+  },
+  {
+    "table_name": "ods.ods_bs_user"
+  },
+  {
+    "table_name": "ods.ods_bs_user_bind"
+  },
+  {
+    "table_name": "ods.ods_bs_user_bind_d"
+  },
+  {
+    "table_name": "ods.ods_bs_user_d"
+  },
+  {
+    "table_name": "ods.ods_bs_white_device"
+  },
+  {
+    "table_name": "ods.ods_mg_ad_daily_report"
+  },
+  {
+    "table_name": "ods.ods_mg_admob_income"
+  },
+  {
+    "table_name": "ods.ods_mg_campaign"
+  },
+  {
+    "table_name": "ods.ods_mg_class"
+  },
+  {
+    "table_name": "ods.ods_mg_click_ad_lp"
+  },
+  {
+    "table_name": "ods.ods_mg_label"
+  },
+  {
+    "table_name": "ods.ods_mg_optimizer"
+  },
+  {
+    "table_name": "ods.ods_mg_short_play"
+  },
+  {
+    "table_name": "ods.ods_mg_short_play_class"
+  },
+  {
+    "table_name": "ods.ods_mg_short_play_label"
+  },
+  {
+    "table_name": "ods.ods_mg_short_play_language"
+  },
+  {
+    "table_name": "ods.ods_mg_sku_model_config"
+  },
+  {
+    "table_name": "ods.ods_mg_sku_product"
+  },
+  {
+    "table_name": "ods.ods_sys_country"
+  },
+  {
+    "table_name": "ods.ods_sys_dict_data"
+  },
+  {
+    "table_name": "ods.ods_tiktok_iaa_hour_campaign_report"
+  },
+  {
+    "table_name": "shorttvdata.hi_day_report_v3"
+  },
+  {
+    "table_name": "shorttvdata.hi_platform_day_report_v3"
+  },
+  {
+    "table_name": "src.src_app_event_all"
+  },
+  {
+    "table_name": "src.src_l_bs_ad_event_record"
+  },
+  {
+    "table_name": "test.dwd_flow_app_event_all_view_new"
+  },
+  {
+    "table_name": "test.dwm_trade_user_order_1d"
+  },
+  {
+    "table_name": "test.test_a"
+  },
+  {
+    "table_name": "test.test_ads_bi_gdpr_info_1d"
+  },
+  {
+    "table_name": "test.test_app_event_all_server_time"
+  },
+  {
+    "table_name": "test.test_app_event_all_server_time1"
+  },
+  {
+    "table_name": "test.test_array"
+  },
+  {
+    "table_name": "test.test_b"
+  },
+  {
+    "table_name": "test.test_bitmap"
+  },
+  {
+    "table_name": "test.test_c"
+  },
+  {
+    "table_name": "test.test_dwm_user_trade_third_party_payment_info_1d"
+  },
+  {
+    "table_name": "test.test_flow_app_event_all_user"
+  },
+  {
+    "table_name": "test.test_flow_user_reel_show_1d_mid_mod2"
+  },
+  {
+    "table_name": "test.test_trade_user_order_1d"
+  },
+  {
+    "table_name": "test.test_trade_user_subscribe_1d"
+  },
+  {
+    "table_name": "test.test_user_trade_third_party_payment_info_1d"
+  }
+]

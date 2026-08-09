@@ -1,0 +1,7 @@
+[
+  {
+    "code": "suspected_secret",
+    "detail": "source excluded",
+    "path": "flinkproject/src/main/java/com/bigdata/flink/mysqltosr/common/AbstractJDBCSchemaManager.java"
+  }
+]

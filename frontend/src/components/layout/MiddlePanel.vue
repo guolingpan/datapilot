@@ -36,12 +36,13 @@ const hasMore = computed(() => {
   return loaded < total
 })
 
-const MODES: SessionMode[] = ['analytics', 'ck2sr_modeling', 'dw_requirement']
+const MODES: SessionMode[] = ['analytics', 'ck2sr_modeling', 'dw_requirement', 'prod_support']
 
 const modePlaceholder: Record<SessionMode, string> = {
   analytics:      '查数据、问血缘、解释 SQL、做建模需求... 直接描述，AI 自动匹配',
   ck2sr_modeling: '粘贴 ClickHouse SQL，系统自动生成 StarRocks 建模方案...',
   dw_requirement: '描述改造需求，如：在 ads_sales_daily 里加 refund_amount 字段...',
+  prod_support:   '描述生产故障现象、告警时间和影响范围，我会按应急排障流程分析...',
 }
 
 function mapMessage(m: Message): ChatBubble {

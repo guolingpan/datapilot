@@ -12,13 +12,17 @@ import json
 import logging
 import os
 from collections import defaultdict
+from datetime import datetime, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from backend.agent.experts import list_experts
+from backend.api.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/overview", tags=["overview"])
+router = APIRouter(
+    prefix="/api/overview", tags=["overview"], dependencies=[Depends(get_current_user)]
+)
 
 
 @router.get("/experts")
@@ -119,6 +123,18 @@ async def get_overview_summary():
     flink_jobs = flink_cfg.get("jobs", [])
     kafka_topics = kafka_cfg.get("topics", [])
 
+    source_paths = [_OVERVIEW_PATH, _MAPPING_PATH]
+    source_mtimes = [os.path.getmtime(path) for path in source_paths if os.path.exists(path)]
+    metadata_status = {
+        "source": "local_snapshot",
+        "status": "ready" if len(source_mtimes) == len(source_paths) else "partial",
+        "version": str(int(max(source_mtimes))) if source_mtimes else "missing",
+        "synced_at": (
+            datetime.fromtimestamp(max(source_mtimes), tz=timezone.utc).isoformat()
+            if source_mtimes else None
+        ),
+        "message": "正式环境未连接时展示本地持久化快照",
+    }
     return {
         "layers": _load_layers(),
         "flink": {
@@ -136,4 +152,5 @@ async def get_overview_summary():
         "spark":     cfg.get("spark", {}),
         "hive":      cfg.get("hive", {}),
         "starrocks": cfg.get("starrocks", {}),
+        "metadata_status": metadata_status,
     }

@@ -1,10 +1,11 @@
 // ─── Session ──────────────────────────────────────────────────────────────────
-export type SessionMode = 'analytics' | 'ck2sr_modeling' | 'dw_requirement'
+export type SessionMode = 'analytics' | 'ck2sr_modeling' | 'dw_requirement' | 'prod_support'
 
 export const SESSION_MODE_LABELS: Record<SessionMode, string> = {
   analytics:       '数据分析',
   ck2sr_modeling:  'CK→SR 建模',
   dw_requirement:  '需求落地',
+  prod_support:    '生产支持',
 }
 
 export interface Session {

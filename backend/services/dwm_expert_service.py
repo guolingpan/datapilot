@@ -5,7 +5,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from backend.services.metadata_service import get_ddl, get_metric_report, list_tables, parse_columns
+from backend.context.lineage_repository import LineageRepository
+from backend.context.metadata_repository import MetadataRepository
+from backend.services.metadata_service import get_metric_report
 
 
 @dataclass
@@ -28,27 +30,38 @@ class DwmTableEvidence:
 
 
 class DwmExpertService:
+    def __init__(self) -> None:
+        self.metadata = MetadataRepository()
+        self.lineage = LineageRepository()
+
     async def catalog(self) -> list[DwmTableEvidence]:
-        return [await self.collect(table, include_lineage=False) for table in list_tables("dwm")]
+        return [await self.collect(table.table_name, include_lineage=False)
+                for table in self.metadata.list("dwm")]
 
     async def collect(self, table: str, *, include_lineage: bool = True) -> DwmTableEvidence:
         normalized = _normalize_table(table)
-        ddl = get_ddl(normalized) or ""
+        table_context = self.metadata.get(normalized)
         report = get_metric_report(normalized) or ""
-        columns = parse_columns(ddl) if ddl else []
+        columns = [{
+            "name": column["column_name"],
+            "type": column["data_type"],
+            "comment": column["description"],
+        } for column in table_context.columns] if table_context else []
         definition = _report_definition(report)
         evidence = DwmTableEvidence(
             table=normalized,
-            theme=infer_dwm_theme(normalized, definition),
+            theme=table_context.business_domain if table_context else infer_dwm_theme(normalized, definition),
             definition=definition,
-            grain=_ddl_list(ddl, r"PRIMARY\s+KEY\s*\(([^)]+)\)"),
-            partition=_ddl_text(ddl, r"PARTITION\s+BY\s+([^\n]+)"),
-            sources=_report_sources(report),
+            grain=table_context.grain if table_context else [],
+            partition=table_context.partition_column or "" if table_context else "",
+            sources=_report_sources(report) or ([ref.source for ref in table_context.evidence] if table_context else []),
         )
         evidence.dimensions, evidence.metrics = classify_columns(columns, evidence.grain)
         if include_lineage:
             evidence.upstream = await _stored_direct_upstream(normalized)
-        if not ddl:
+            if not evidence.upstream:
+                evidence.upstream = sorted({edge.source_table for edge in self.lineage.get_upstream(normalized)})
+        if not table_context:
             evidence.missing.append("DDL")
         if not report:
             evidence.missing.append("指标/业务报告")

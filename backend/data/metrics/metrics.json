@@ -1,0 +1,50 @@
+[
+  {
+    "metric_key": "new_user_revenue_fix",
+    "display_name": "新增用户收入（修正）",
+    "definition": "当天新增用户贡献的内购、订阅和修正后广告收入。",
+    "formula": "SUM(new_user_income_fix)",
+    "source_table": "ads.ads_bs_day_report_v3",
+    "measure_columns": ["new_user_income_fix"],
+    "dimensions": ["dt", "country_code", "campaign_id", "platform"],
+    "time_grain": "day",
+    "default_filters": [],
+    "owner": "admin",
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "version": "v3",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/starrocks/03_ads_bs_day_report_v3_投放日报指标库.md", "evidence_level": "verified"}]
+  },
+  {
+    "metric_key": "new_user_count_v3",
+    "display_name": "新增用户数",
+    "definition": "投放日报当前 V3 口径下的新增用户数。",
+    "formula": "SUM(new_user_count)",
+    "source_table": "ads.ads_bs_day_report_v3",
+    "measure_columns": ["new_user_count"],
+    "dimensions": ["dt", "country_code", "campaign_id", "platform"],
+    "time_grain": "day",
+    "default_filters": [],
+    "owner": "admin",
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "version": "v3",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/指标/新增用户数指标定义.md", "evidence_level": "verified"}]
+  },
+  {
+    "metric_key": "dau_bitmap",
+    "display_name": "日活跃用户数",
+    "definition": "对日活用户位图进行去重计数。",
+    "formula": "BITMAP_COUNT(BITMAP_UNION(dau))",
+    "source_table": "ads.ads_bs_day_report_v3",
+    "measure_columns": ["dau"],
+    "dimensions": ["dt", "country_code", "campaign_id", "platform"],
+    "time_grain": "day",
+    "default_filters": [],
+    "owner": "admin",
+    "evidence_level": "verified",
+    "lifecycle_status": "published",
+    "version": "v3",
+    "evidence": [{"source": "docs/dataware/realtimedatawarehouse/指标/活跃用户指标定义.md", "evidence_level": "verified"}]
+  }
+]

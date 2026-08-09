@@ -76,8 +76,10 @@ async def update_user(
             if req.role not in ("admin", "user"):
                 raise HTTPException(status_code=400, detail="role 只能是 admin 或 user")
             user.role = req.role
+            user.token_version = int(user.token_version or 0) + 1
         if req.is_active is not None:
             user.is_active = req.is_active
+            user.token_version = int(user.token_version or 0) + 1
         await session.commit()
         await session.refresh(user)
         return {"message": "更新成功", "user": user.to_dict()}

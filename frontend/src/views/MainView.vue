@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSessionsStore } from '@/stores/sessions'
 import { useChatStore } from '@/stores/chat'
 import { useAuthStore } from '@/stores/auth'
@@ -11,8 +11,9 @@ import LineageExplorer from '@/components/layout/LineageExplorer.vue'
 import SqlConverter from '@/components/layout/SqlConverter.vue'
 import DWOverview from '@/components/layout/DWOverview.vue'
 import UserManagement from '@/components/admin/UserManagement.vue'
+import AnalysisWorkspace from '@/components/analysis/AnalysisWorkspace.vue'
 
-type AppPage = 'overview' | 'chat' | 'lineage' | 'learn'
+type AppPage = 'overview' | 'chat' | 'lineage' | 'analysis' | 'learn'
 const currentPage = ref<AppPage>('overview')
 const showUserMgmt = ref(false)
 
@@ -20,6 +21,30 @@ const sessionsStore = useSessionsStore()
 const chatStore = useChatStore()
 const authStore = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+
+const PAGE_ROUTES: Record<AppPage, string> = {
+  overview: '/overview',
+  chat: '/chat',
+  lineage: '/lineage',
+  analysis: '/analysis',
+  learn: '/sql-converter',
+}
+
+function pageFromPath(path: string): AppPage {
+  if (path.startsWith('/chat')) return 'chat'
+  if (path.startsWith('/lineage')) return 'lineage'
+  if (path.startsWith('/analysis')) return 'analysis'
+  if (path.startsWith('/sql-converter')) return 'learn'
+  return 'overview'
+}
+
+function go(page: AppPage) {
+  const path = page === 'chat' && sessionsStore.activeId
+    ? `/chat/${sessionsStore.activeId}`
+    : PAGE_ROUTES[page]
+  void router.push(path)
+}
 
 async function handleLogout() {
   sessionsStore.reset()
@@ -46,6 +71,10 @@ const STORAGE_KEY = 'layout:workbench:v1'
 onMounted(async () => {
   try {
     await sessionsStore.fetchList()
+    const routedSessionId = typeof route.params.sessionId === 'string' ? route.params.sessionId : null
+    if (routedSessionId && sessionsStore.list.some(session => session.id === routedSessionId)) {
+      sessionsStore.setActive(routedSessionId)
+    }
     if (!sessionsStore.list.length) {
       await sessionsStore.createSession()
     }
@@ -94,7 +123,18 @@ watch([leftWidth, rightWidth, fullPanel], () => {
 })
 
 watch(() => chatStore.fullLineageTarget, (target) => {
-  if (target) currentPage.value = 'lineage'
+  if (target) go('lineage')
+})
+
+watch(() => route.path, path => {
+  currentPage.value = pageFromPath(path)
+  showUserMgmt.value = path === '/admin/users'
+}, { immediate: true })
+
+watch(() => sessionsStore.activeId, id => {
+  if (id && route.path.startsWith('/chat') && route.params.sessionId !== id) {
+    void router.replace(`/chat/${id}`)
+  }
 })
 
 const gridStyle = computed(() => {
@@ -166,7 +206,7 @@ function onKeyDown(e: KeyboardEvent) {
         :class="currentPage === 'overview'
           ? 'bg-sky-600/20 text-sky-300 border border-sky-700/50'
           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'"
-        @click="currentPage = 'overview'"
+        @click="go('overview')"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -180,7 +220,7 @@ function onKeyDown(e: KeyboardEvent) {
         :class="currentPage === 'chat'
           ? 'bg-blue-600/20 text-blue-300 border border-blue-700/50'
           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'"
-        @click="currentPage = 'chat'"
+        @click="go('chat')"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -194,7 +234,7 @@ function onKeyDown(e: KeyboardEvent) {
         :class="currentPage === 'lineage'
           ? 'bg-cyan-600/20 text-cyan-300 border border-cyan-700/50'
           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'"
-        @click="currentPage = 'lineage'"
+        @click="go('lineage')"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -205,10 +245,23 @@ function onKeyDown(e: KeyboardEvent) {
       <!-- SQL 转换 -->
       <button
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all"
+        :class="currentPage === 'analysis'
+          ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-700/50'
+          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'"
+        @click="go('analysis')"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V9m5 10V5m5 14v-7m5 7V3" />
+        </svg>
+        数据分析
+      </button>
+      <!-- SQL 转换 -->
+      <button
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all"
         :class="currentPage === 'learn'
           ? 'bg-violet-600/20 text-violet-300 border border-violet-700/50'
           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'"
-        @click="currentPage = 'learn'"
+        @click="go('learn')"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -229,7 +282,7 @@ function onKeyDown(e: KeyboardEvent) {
           v-if="authStore.isAdmin"
           class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs text-slate-400 hover:text-violet-300 hover:bg-violet-900/20 transition-colors"
           title="用户管理"
-          @click="showUserMgmt = true"
+          @click="router.push('/admin/users')"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -256,13 +309,15 @@ function onKeyDown(e: KeyboardEvent) {
     <div class="flex-1 min-h-0 overflow-hidden">
 
       <!-- DW Overview page -->
-      <DWOverview v-if="currentPage === 'overview'" class="h-full w-full" @switch-tab="currentPage = $event as AppPage" />
+      <DWOverview v-if="currentPage === 'overview'" class="h-full w-full" @switch-tab="go($event as AppPage)" />
 
       <!-- SQL Converter (Learn) page -->
       <SqlConverter v-else-if="currentPage === 'learn'" class="h-full w-full" />
 
       <!-- Lineage Explorer page -->
       <LineageExplorer v-else-if="currentPage === 'lineage'" class="h-full w-full" />
+
+      <AnalysisWorkspace v-else-if="currentPage === 'analysis'" class="h-full w-full" />
 
       <!-- Chat workbench page -->
       <template v-else>
@@ -312,6 +367,6 @@ function onKeyDown(e: KeyboardEvent) {
     </div>
 
     <!-- User management modal (admin only) -->
-    <UserManagement v-if="showUserMgmt" @close="showUserMgmt = false" />
+    <UserManagement v-if="showUserMgmt" @close="router.push('/overview')" />
   </div>
 </template>

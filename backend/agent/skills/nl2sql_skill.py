@@ -11,7 +11,6 @@ import logging
 from typing import Any, AsyncGenerator, Dict, List
 
 from backend.agent.base_skill import BaseSkill, LLMError
-from backend.agent.prompts import NL2SQL_SYSTEM_PROMPT, SQL_RESULT_SUMMARY_PROMPT
 from backend.models.sse_event import (
     LineageConfigData,
     QueryResultData,
@@ -27,6 +26,9 @@ from backend.services.lineage_service import (
 )
 from backend.services.openlineage_service import get_openlineage_service
 from backend.services.sql_safety import extract_table_names, inject_limit_if_missing, is_readonly_sql
+from backend.context import DataContextService
+from backend.nl2sql.adapters.vanna_generator import _context_prompt
+from backend.nl2sql.result_summarizer import LocalResultSummarizer
 
 logger = logging.getLogger(__name__)
 
@@ -83,9 +85,21 @@ class NL2SQLSkill(BaseSkill):
         """Generate SQL → Validate Tables → Execute → Chart → Lineage."""
 
         # Step 1: Generate SQL
-        yield self._thinking("正在生成 SQL 查询语句...")
+        yield self._thinking("正在解析指标、业务术语和候选表...")
+        governed_context = DataContextService().get_context(question, purpose="nl2sql")
+        if governed_context.metrics:
+            yield self._thinking(
+                "已识别指标：" + "、".join(metric.display_name for metric in governed_context.metrics[:3])
+            )
+        if governed_context.tables:
+            yield self._thinking(
+                f"已找到 {len(governed_context.tables)} 个有 DDL 证据的候选表，正在生成 SQL..."
+            )
+        else:
+            yield self._thinking("未命中已治理候选表，将严格限制为离线安全校验。")
+        governed_question = f"{question}\n\n{_context_prompt(governed_context)}"
         try:
-            sql = await self._vanna.generate_sql(question, context)
+            sql = await self._vanna.generate_sql(governed_question, context)
         except Exception as exc:
             yield self._error(_user_friendly_sql_error(exc))
             return
@@ -180,30 +194,13 @@ class NL2SQLSkill(BaseSkill):
                 ),
             )
 
-        # Step 6: Data insight summary
+        # Step 6: Local-only result summary. Query values must never leave DataPilot.
         if columns and rows:
-            yield self._thinking("正在生成数据洞察摘要...")
-            try:
-                sample_rows = rows[:5]
-                sample_str = "\n".join(
-                    ", ".join(str(v) for v in row) for row in sample_rows
-                )
-                summary_prompt = SQL_RESULT_SUMMARY_PROMPT.format(
-                    question=question,
-                    sql=sql,
-                    total=len(rows),
-                    columns=", ".join(columns),
-                    sample_rows=sample_str,
-                )
-                summary_text = await self._call_llm(
-                    [{"role": "user", "content": summary_prompt}],
-                    temperature=0.3,
-                    max_tokens=300,
-                )
-                if summary_text:
-                    yield make_sse_message(SSEEventType.SUMMARY, SummaryData(text=summary_text))
-            except Exception as exc:
-                logger.warning("Summary generation failed (non-critical): %s", exc)
+            yield self._thinking("正在本地生成查询摘要...")
+            summary_text = LocalResultSummarizer().summarize(
+                columns, rows, truncated=len(rows) >= MAX_RESULT_ROWS,
+            )
+            yield make_sse_message(SSEEventType.SUMMARY, SummaryData(text=summary_text))
 
         # Step 7: SQL lineage
         yield self._thinking("正在解析 SQL 血缘���系...")

@@ -12,10 +12,45 @@ const router = createRouter({
     },
     {
       path: '/',
-      name: 'home',
+      redirect: '/overview',
+    },
+    {
+      path: '/overview',
+      name: 'overview',
       component: () => import('@/views/MainView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/chat/:sessionId?',
+      name: 'chat',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/lineage',
+      name: 'lineage',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/analysis',
+      name: 'analysis',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/sql-converter',
+      name: 'sql-converter',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin/users',
+      name: 'admin-users',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/overview' },
   ],
 })
 
@@ -25,7 +60,10 @@ router.beforeEach((to) => {
     return { name: 'login' }
   }
   if (to.name === 'login' && auth.isLoggedIn) {
-    return { name: 'home' }
+    return { name: 'overview' }
+  }
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'overview' }
   }
 })
 

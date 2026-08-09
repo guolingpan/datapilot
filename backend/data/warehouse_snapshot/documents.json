@@ -1,0 +1,3164 @@
+[
+  {
+    "asset_id": "864e7aeea9262d9ef557ed87c38f4fe0ed0091b165eba9b7b71d5c1b2e4b0915",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "BatchDataWareHouse1",
+        "Getting started",
+        "Add your files",
+        "Integrate with your tools",
+        "Collaborate with your team",
+        "Test and Deploy",
+        "Editing this README",
+        "Suggestions for a good README",
+        "Name",
+        "Description",
+        "Badges",
+        "Visuals",
+        "Installation",
+        "Usage",
+        "Support",
+        "Roadmap",
+        "Contributing",
+        "Authors and acknowledgment",
+        "License",
+        "Project status"
+      ],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "README",
+    "source": {
+      "path": "batchdatawarehouse/README.md",
+      "repository": "batchdatawarehouse",
+      "runtime_verified": false,
+      "sha256": "864e7aeea9262d9ef557ed87c38f4fe0ed0091b165eba9b7b71d5c1b2e4b0915",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e7cff673468fae490244dd64df7b8aebcdc884ed141118f236124608d9a30e2e",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "表血缘（Spark SQL）",
+        "ADS 层",
+        "DIM 层",
+        "DWD 层",
+        "DWM 层",
+        "DWS 层",
+        "ODS 层",
+        "视图清单",
+        "dim 层视图",
+        "dwd 层视图",
+        "DWD 视图 DDL",
+        "dwd_ad_bs_ad_match_view",
+        "dwd_ad_mg_ad_daily_report_view",
+        "dwd_ad_mg_admob_income_view",
+        "dwd_flow_app_audiences_event_view",
+        "dwd_flow_app_event_all_view",
+        "dwd_grant_bs_bonus_record_view",
+        "dwd_tiktok_iaa_hour_campaign_report_view",
+        "dwd_trade_bs_order_view",
+        "dwd_trade_subscription_user_view"
+      ],
+      "metric_signals": [
+        "ROI"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_order_activity_1d",
+        "ads.ads_bi_reel_play_user_retention_mid",
+        "ads.ads_bi_resource_summary_1d",
+        "ads.ads_bi_short_play_base_data_1d",
+        "ads.ads_bi_short_play_base_data_td",
+        "ads.ads_bi_show_from_data_1d_mid",
+        "ads.ads_bi_show_module_data_1d_mid",
+        "ads.ads_bi_show_scene_data_1d_mid",
+        "ads.ads_wide_user_channel_info_td",
+        "ads.ads_wide_user_create_v3_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_bs_app_report_view",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_inapp_sku_product_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_marketing_campaign_view",
+        "dim.dim_mg_marketing_link_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_mg_resource_recommend_view",
+        "dim.dim_mg_strategy_audience_detail_view",
+        "dim.dim_short_play_config_view",
+        "dim.dim_short_play_drama_info_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_sys_country_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_ad_mg_admob_income_view",
+        "dwd.dwd_flow_app_audiences_event_view",
+        "dwd.dwd_flow_app_event_all_user",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_grant_bs_bonus_record_view",
+        "dwd.dwd_tiktok_iaa_hour_campaign_report_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_tiktok_iaa_income_1d",
+        "dwm.dwm_ad_user_ad_impressions_1d",
+        "dwm.dwm_ad_user_ad_placement_show_1d",
+        "dwm.dwm_ad_user_ad_real_impressions_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+        "dwm.dwm_csum_user_episode_unlock_success_1d",
+        "dwm.dwm_flow_user_gdpr_message_1d",
+        "dwm.dwm_flow_user_search_page_1d",
+        "dwm.dwm_flow_user_search_result_1d",
+        "dwm.dwm_inter_user_check_in_click_1d",
+        "dwm.dwm_inter_user_check_in_double_reward_show_1d",
+        "dwm.dwm_inter_user_reward_click_1d",
+        "dwm.dwm_inter_user_reward_show_1d",
+        "dwm.dwm_inter_user_task_click_1d",
+        "dwm.dwm_inter_user_task_finish_1d",
+        "dwm.dwm_inter_user_task_finish_reward_fail_1d",
+        "dwm.dwm_market_user_activity_reel_show_1d",
+        "dwm.dwm_market_user_bf_act_entry_show_click_all_1d",
+        "dwm.dwm_market_user_push_info_1d",
+        "dwm.dwm_trade_user_online_subscribe_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_pay_success_1d",
+        "dwm.dwm_trade_user_recharge_show_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_trade_wide_order_create_info_1d",
+        "dwm.dwm_user_not_permission_success_1d",
+        "dwm.dwm_user_system_not_permission_show_1d",
+        "dwm.dwm_user_trade_third_party_payment_info_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_watch_user_enter_reel_play_1d",
+        "dwm.dwm_watch_user_play_time_real_1d",
+        "dwm.dwm_watch_user_playback_progress_track_1d",
+        "dwm.dwm_watch_user_reel_play_1d",
+        "dws.dws_trade_user_first_activity_1d",
+        "ods.ods_bs_ad_match",
+        "ods.ods_bs_bonus_record",
+        "ods.ods_bs_collect",
+        "ods.ods_bs_collect_d",
+        "ods.ods_bs_order",
+        "ods.ods_bs_order_d",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_bs_subscription_user_d",
+        "ods.ods_bs_user",
+        "ods.ods_bs_user_bind",
+        "ods.ods_bs_user_bind_d",
+        "ods.ods_bs_user_d",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_admob_income",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_class",
+        "ods.ods_mg_label",
+        "ods.ods_mg_optimizer",
+        "ods.ods_mg_short_play",
+        "ods.ods_mg_short_play_class",
+        "ods.ods_mg_short_play_label",
+        "ods.ods_mg_short_play_language",
+        "ods.ods_mg_sku_product",
+        "ods.ods_sys_country",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "离线表依赖梳理",
+    "source": {
+      "path": "batchdatawarehouse/离线表依赖梳理.md",
+      "repository": "batchdatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e7cff673468fae490244dd64df7b8aebcdc884ed141118f236124608d9a30e2e",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "ea7db28553dfc137f24e9a271bb06f552cde146f3ac81b9eafb308f0e9cd97dc",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "FlinkProject",
+        "Getting started",
+        "Add your files",
+        "Integrate with your tools",
+        "Collaborate with your team",
+        "Test and Deploy",
+        "Editing this README",
+        "Suggestions for a good README",
+        "Name",
+        "Description",
+        "Badges",
+        "Visuals",
+        "Installation",
+        "Usage",
+        "Support",
+        "Roadmap",
+        "Contributing",
+        "Authors and acknowledgment",
+        "License",
+        "Project status"
+      ],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "README",
+    "source": {
+      "path": "flinkproject/README.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "ea7db28553dfc137f24e9a271bb06f552cde146f3ac81b9eafb308f0e9cd97dc",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "FlinkProject StreamPark 任务映射表",
+        "一、数据流向总览",
+        "二、链路 A：MySQL CDC → StarRocks",
+        "2.1 单表模式",
+        "2.2 多表模式",
+        "三、链路 B：事件/埋点 → StarRocks",
+        "3.1 通用事件（Broker: appevent.aws）",
+        "3.2 业务专用事件（Broker: appevent.aws.business）",
+        "四、全部任务索引（29个）"
+      ],
+      "metric_signals": [
+        "收入",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ods.ods_",
+        "ods.ods_bs_ad_match",
+        "ods.ods_bs_app_report",
+        "ods.ods_bs_bonus_record",
+        "ods.ods_bs_collect",
+        "ods.ods_bs_country_timezone",
+        "ods.ods_bs_drama_unlock",
+        "ods.ods_bs_event_record",
+        "ods.ods_bs_incentive_ad",
+        "ods.ods_bs_marketing_points_config",
+        "ods.ods_bs_marketing_points_ranking",
+        "ods.ods_bs_marketing_points_record",
+        "ods.ods_bs_order",
+        "ods.ods_bs_promotion",
+        "ods.ods_bs_sign_bonus",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_bs_third_pay_marketing",
+        "ods.ods_bs_third_pay_order",
+        "ods.ods_bs_user",
+        "ods.ods_bs_user_bind",
+        "ods.ods_bs_user_config",
+        "ods.ods_bs_watch_history",
+        "ods.ods_bs_white_device",
+        "ods.ods_mg_ad_ab_test",
+        "ods.ods_mg_ad_daily_account",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_ad_daily_report_hourly",
+        "ods.ods_mg_ad_group",
+        "ods.ods_mg_ad_scene",
+        "ods.ods_mg_ad_traffic_group",
+        "ods.ods_mg_ad_unit_config",
+        "ods.ods_mg_admob_income",
+        "ods.ods_mg_admob_income_day",
+        "ods.ods_mg_audiences",
+        "ods.ods_mg_auto_ad",
+        "ods.ods_mg_auto_ad_adcreative",
+        "ods.ods_mg_auto_ad_adset",
+        "ods.ods_mg_auto_ad_campaign",
+        "ods.ods_mg_auto_adgroup",
+        "ods.ods_mg_auto_campaign",
+        "ods.ods_mg_banner_short_play",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_channel_fee_config",
+        "ods.ods_mg_class",
+        "ods.ods_mg_class_language",
+        "ods.ods_mg_click_ad_lp",
+        "ods.ods_mg_country_currency",
+        "ods.ods_mg_coupon",
+        "ods.ods_mg_cover_ab_test_config",
+        "ods.ods_mg_cover_ab_test_config_detail",
+        "ods.ods_mg_default_config",
+        "ods.ods_mg_distribution_team",
+        "ods.ods_mg_drama",
+        "ods.ods_mg_drama_price_v2",
+        "ods.ods_mg_drama_trailer",
+        "ods.ods_mg_hour_country_report",
+        "ods.ods_mg_label",
+        "ods.ods_mg_language_manger",
+        "ods.ods_mg_link_generation",
+        "ods.ods_mg_marketing_campaign",
+        "ods.ods_mg_marketing_link",
+        "ods.ods_mg_material",
+        "ods.ods_mg_material_daily_report",
+        "ods.ods_mg_net_alliance_cost_operate_log",
+        "ods.ods_mg_optimizer",
+        "ods.ods_mg_pixel",
+        "ods.ods_mg_points_ranking",
+        "ods.ods_mg_price_channel_cfg_level",
+        "ods.ods_mg_price_country_level",
+        "ods.ods_mg_purse_record",
+        "ods.ods_mg_push",
+        "ods.ods_mg_put_country",
+        "ods.ods_mg_resource_recommend",
+        "ods.ods_mg_short_link_url",
+        "ods.ods_mg_short_play",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_mg_short_play_class",
+        "ods.ods_mg_short_play_config_batch_v2",
+        "ods.ods_mg_short_play_config_v2",
+        "ods.ods_mg_short_play_country",
+        "ods.ods_mg_short_play_label",
+        "ods.ods_mg_short_play_language",
+        "ods.ods_mg_short_play_make",
+        "ods.ods_mg_short_play_new_user_rec_v2",
+        "ods.ods_mg_sku_country_model",
+        "ods.ods_mg_sku_model",
+        "ods.ods_mg_sku_model_config",
+        "ods.ods_mg_sku_product",
+        "ods.ods_mg_strategy_audience_config",
+        "ods.ods_mg_strategy_audience_detail",
+        "ods.ods_mg_subscription_config",
+        "ods.ods_mg_subscription_product",
+        "ods.ods_mg_team_contract",
+        "ods.ods_mg_video_ad",
+        "ods.ods_sys_country",
+        "ods.ods_sys_dict_data",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "java_FlinkProject_StreamPark任务映射表",
+    "source": {
+      "path": "flinkproject/java_FlinkProject_StreamPark任务映射表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "327478620b49d4fe096d22ffd7cc0ab2a703b667d43e10efa22a011c364eb3d7",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "f1268c145b5e1cd1d30668f91d57eed7c9960994cac4a82d25e4e8bc9178420b",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "多应用管理上线 - 业务表变更汇总",
+        "总计",
+        "一、ALTER 修改的业务表（55张）",
+        "1. 广告管理（4张）",
+        "2. 受众管理（1张）",
+        "3. 用户/订单（3张）",
+        "4. 弹幕分表（32张）",
+        "5. 弹幕黑名单（1张）",
+        "6. 版本管理（1张）",
+        "7. 投放链接（1张）",
+        "8. Push管理（1张）",
+        "9. 投放素材库（1张）",
+        "10. 任务中心（1张）",
+        "11. 分销商管理（3张）",
+        "12. 首页配置（1张）",
+        "13. 举报与反馈（1张）",
+        "14. 数仓同步（2张）",
+        "15. Open-API（2张）",
+        "二、CREATE 新建的业务表（20张）",
+        "三、汇总（按模块）"
+      ],
+      "metric_signals": [
+        "用户"
+      ],
+      "referenced_tables": []
+    },
+    "name": "多应用上线业务表变更汇总",
+    "source": {
+      "path": "flinkproject/多应用上线业务表变更汇总.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "f1268c145b5e1cd1d30668f91d57eed7c9960994cac4a82d25e4e8bc9178420b",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "58badb7e170ab10d15a48403fe43a7b905c32ed0c7e65b24ca0397dddc95ba48",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "多应用上线操作手册（简约版）",
+        "第一批：app_name 加字段（07-29）",
+        "执行清单",
+        "踩坑记录",
+        "第二批：表名 v2 升级（07-30）",
+        "执行清单",
+        "参数修改速查",
+        "验证 SQL（通用）"
+      ],
+      "metric_signals": [],
+      "referenced_tables": [
+        "ods.ods_bs_order",
+        "ods.ods_bs_third_pay_order",
+        "ods.ods_mg_drama_price",
+        "ods.ods_mg_drama_price_v2",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_mg_short_play_config",
+        "ods.ods_mg_short_play_config_batch",
+        "ods.ods_mg_short_play_config_batch_v2",
+        "ods.ods_mg_short_play_config_v2",
+        "ods.ods_mg_short_play_new_user_rec",
+        "ods.ods_mg_short_play_new_user_rec_v2"
+      ]
+    },
+    "name": "多应用上线操作手册（简约版）",
+    "source": {
+      "path": "flinkproject/多应用上线操作手册（简约版）.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "58badb7e170ab10d15a48403fe43a7b905c32ed0c7e65b24ca0397dddc95ba48",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "b0a4a8181d9f58b633b8bd9f17e4d1571eb941ad98d1aa5eefc9e7d7979cb0a6",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "多应用上线 - 数仓涉及表清单",
+        "一、ALTER 修改且数仓在同步的（13张）",
+        "二、CREATE 新建且数仓在同步的（5张）",
+        "三、涉及的 Flink 任务汇总",
+        "四、数仓后续需关注事项"
+      ],
+      "metric_signals": [],
+      "referenced_tables": [
+        "ods.ods_bs_order",
+        "ods.ods_bs_promotion",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_bs_third_pay_order",
+        "ods.ods_mg_ad_ab_test",
+        "ods.ods_mg_ad_scene",
+        "ods.ods_mg_ad_traffic_group",
+        "ods.ods_mg_ad_unit_config",
+        "ods.ods_mg_audiences",
+        "ods.ods_mg_banner_short_play",
+        "ods.ods_mg_drama_price_v2",
+        "ods.ods_mg_material_daily_report",
+        "ods.ods_mg_push",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_mg_short_play_config_batch_v2",
+        "ods.ods_mg_short_play_config_v2",
+        "ods.ods_mg_short_play_new_user_rec_v2",
+        "ods.ods_mg_team_contract"
+      ]
+    },
+    "name": "多应用上线数仓涉及表",
+    "source": {
+      "path": "flinkproject/多应用上线数仓涉及表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "b0a4a8181d9f58b633b8bd9f17e4d1571eb941ad98d1aa5eefc9e7d7979cb0a6",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "0332b475d13ba82358a97d5cdf2819baf1d8625f99fb84a08b5788f543f19086",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "app_name 字段上线操作手册",
+        "一、变更概览",
+        "二、MySQL DDL",
+        "三、StarRocks DDL",
+        "四、受影响的 Flink 任务",
+        "五、Flink 操作步骤",
+        "5.1 原理说明",
+        "5.2 执行顺序",
+        "5.3 multigroup2 参数调整",
+        "六、验证 SQL",
+        "七、DWD 层视图同步（上线稳定后处理）",
+        "八、Checklist"
+      ],
+      "metric_signals": [],
+      "referenced_tables": [
+        "dwd.dwd_bs_order",
+        "dwd.dwd_bs_subscription_user",
+        "dwd.dwd_bs_third_pay_order",
+        "dwd.dwd_mg_ad_daily_report",
+        "dwd.dwd_mg_campaign",
+        "dwd.dwd_tiktok_iaa_hour_campaign_report",
+        "dwd.xxx",
+        "ods.ods_bs_order",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_bs_third_pay_order",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "多应用第一批上线操作手册",
+    "source": {
+      "path": "flinkproject/多应用第一批上线操作手册.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "0332b475d13ba82358a97d5cdf2819baf1d8625f99fb84a08b5788f543f19086",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "25212615993cfe1e42b015b4f04a8a56efd74ca1a621913def17d62ad613db76",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [
+        "ROI",
+        "收入",
+        "用户"
+      ],
+      "referenced_tables": []
+    },
+    "name": "表",
+    "source": {
+      "path": "flinkproject/表.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "25212615993cfe1e42b015b4f04a8a56efd74ca1a621913def17d62ad613db76",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "275bcad86f251d85adfaafaadd3ce73d3c4081557770de68733227f242a4b49f",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "表名 _v2 升级上线操作手册",
+        "一、变更概览",
+        "二、MySQL DDL",
+        "三、StarRocks DDL",
+        "方式一：RENAME（推荐）",
+        "方式二：新建表（如需保留旧表做对比）",
+        "四、受影响的 Flink 任务",
+        "五、Flink 操作步骤",
+        "5.1 原理说明",
+        "5.2 执行顺序",
+        "5.3 参数调整详情",
+        "六、验证 SQL",
+        "七、DWD 层视图同步（上线稳定后处理）",
+        "八、回滚方案",
+        "九、Checklist"
+      ],
+      "metric_signals": [],
+      "referenced_tables": [
+        "dwd.dwd_mg_drama_price",
+        "dwd.dwd_mg_short_play_config",
+        "dwd.dwd_mg_short_play_config_batch",
+        "dwd.dwd_mg_short_play_new_user_rec",
+        "dwd.xxx",
+        "ods.ods_mg_drama_price",
+        "ods.ods_mg_drama_price_v2",
+        "ods.ods_mg_short_play_config",
+        "ods.ods_mg_short_play_config_batch",
+        "ods.ods_mg_short_play_config_batch_v2",
+        "ods.ods_mg_short_play_config_v2",
+        "ods.ods_mg_short_play_new_user_rec",
+        "ods.ods_mg_short_play_new_user_rec_v2"
+      ]
+    },
+    "name": "表名v2升级上线操作手册",
+    "source": {
+      "path": "flinkproject/表名v2升级上线操作手册.md",
+      "repository": "flinkproject",
+      "runtime_verified": false,
+      "sha256": "275bcad86f251d85adfaafaadd3ce73d3c4081557770de68733227f242a4b49f",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "242daa86db34fb2e785a7e8b7bf029e0d02dd5375a3e32f2fc9973de79528616",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "RealtimeDataWareHouse1",
+        "Getting started",
+        "Add your files",
+        "Integrate with your tools",
+        "Collaborate with your team",
+        "Test and Deploy",
+        "Editing this README",
+        "Suggestions for a good README",
+        "Name",
+        "Description",
+        "Badges",
+        "Visuals",
+        "Installation",
+        "Usage",
+        "Support",
+        "Roadmap",
+        "Contributing",
+        "Authors and acknowledgment",
+        "License",
+        "Project status"
+      ],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "README",
+    "source": {
+      "path": "realtimedatawarehouse/README.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "242daa86db34fb2e785a7e8b7bf029e0d02dd5375a3e32f2fc9973de79528616",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "5230f63b50cdade9ac75070923382f47ed6bc7de8c26eaf15a05414b39d55287",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bs_day_report_v3 数据血缘文档",
+        "一、全链路血缘总览（树形）",
+        "二、各层级表明细",
+        "ADS 层（目标表 + 上游聚合表）",
+        "DWM 层（轻度汇总）",
+        "DIM 层（维度表）",
+        "DWD 层（明细/清洗层）",
+        "ODS 层（最终数据源）",
+        "三、层级汇总统计",
+        "四、重跑任务清单（按执行顺序）",
+        "ODS 层（数据源，确认同步即可，无需手动重跑）",
+        "DWD 层（1 个 ETL 任务）",
+        "DWM 层（8 个 ETL 任务，注意依赖顺序）",
+        "DIM 层（2 个 ETL 任务，可与 DWM 并行）",
+        "ADS 层（2 个 ETL 任务）",
+        "执行顺序简图",
+        "五、关键数据流说明",
+        "收入数据流",
+        "消耗数据流",
+        "用户归因数据流",
+        "活跃用户数据流"
+      ],
+      "metric_signals": [
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_bs_app_report_view",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_ad_mg_admob_income_view",
+        "dwd.dwd_ad_mg_click_ad_lp_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_tiktok_iaa_day_income_incr_1d",
+        "dwd.dwd_tiktok_iaa_hour_campaign_report_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_tiktok_iaa_income_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_active_1d_mid",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_class",
+        "ods.ods_mg_label",
+        "ods.ods_mg_short_play",
+        "ods.ods_mg_short_play_class",
+        "ods.ods_mg_short_play_label",
+        "ods.ods_mg_short_play_language",
+        "ods.ods_mg_sku_product",
+        "ods.ods_sys_dict_data"
+      ]
+    },
+    "name": "ads_bs_day_report_v3_lineage",
+    "source": {
+      "path": "realtimedatawarehouse/ads_bs_day_report_v3_lineage.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "5230f63b50cdade9ac75070923382f47ed6bc7de8c26eaf15a05414b39d55287",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "49ead09b5f01f0554841c83db6b3a255e88ca34191c9afef1317b9abacf060d4",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_core_metrics 数据血缘文档",
+        "一、直接上游物理表",
+        "内部 CTE 说明（非物理表，仅逻辑封装）",
+        "二、全链路血缘总览（树形）",
+        "三、最终 ODS/SRC 层去重清单",
+        "四、字段 → 上游表 对应关系",
+        "五、备注"
+      ],
+      "metric_signals": [
+        "用户"
+      ],
+      "referenced_tables": [
+        "ads.ads_core_metrics",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_bs_app_report_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_active_1d_mid",
+        "ods.ods_mg_sku_product"
+      ]
+    },
+    "name": "ads_core_metrics_lineage",
+    "source": {
+      "path": "realtimedatawarehouse/ads_core_metrics_lineage.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "49ead09b5f01f0554841c83db6b3a255e88ca34191c9afef1317b9abacf060d4",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "92c76db1d42cc5115442959c86e4a4151c9584d1ba744ec0b96cc9751a4f2098",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ADS结果表血缘总览（清晰依赖图）",
+        "1. 总体结论",
+        "2. 结果表与SQL定位",
+        "3. 每张结果表的分层血缘（直接依赖，按模块顺序）",
+        "产品数据（留存）",
+        "`ads_user_active_retention_1d`",
+        "`ads_user_event_active_retention_1d`",
+        "投放数据（V3）",
+        "`ads_bs_day_report_v3`",
+        "`ads_bs_day_stats_v3`",
+        "`ads_bs_platform_day_report_v3`",
+        "`ads_bs_natural_user_short_play_stats_v3`",
+        "`ads_bs_income_reg_day_report_v3`",
+        "`ads_cms_material_designer_info_v5`",
+        "投放数据（V5）",
+        "`ads_bs_day_report_v5`",
+        "运营数据",
+        "`ads_bi_short_play_base_data_1d`",
+        "`ads_bi_short_play_content_1d`",
+        "`ads_bi_short_play_content_retention_view`",
+        "`ads_bi_sub_renewal_info_view`",
+        "`ads_bi_short_play_csum_info`",
+        "`ads_bi_short_play_recharge`",
+        "广告管理",
+        "`ads_bi_abtest_ad_data_1d`",
+        "推荐服务相关",
+        "`ads_product_content_meta_1d`",
+        "`ads_personalize_content_meta_1d`",
+        "`ads_product_user_behavior_view`",
+        "分销收益报表"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_tiktok_iaa_income_reg_day_report_1d",
+        "ads.ads_personalize_content_meta_1d",
+        "ads.ads_product_content_meta_1d",
+        "ads.ads_user_active_retention_1d_mid",
+        "ads.ads_user_event_active_retention_1d_mid",
+        "ads.ads_wide_short_play_base_data_1d",
+        "ads.ads_wide_user_create_v3_1d",
+        "ads.ads_wide_user_create_v5_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_bs_promotion_view",
+        "dim.dim_mg_audiences_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_distribution_team_view",
+        "dim.dim_mg_material_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_mg_short_link_url_view",
+        "dim.dim_mg_short_play_config_batch_view",
+        "dim.dim_mg_team_contract_view",
+        "dim.dim_short_play_config_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_material_daily_report_view",
+        "dwd.dwd_csum_bs_drama_unlock_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_flow_short_link_url_click_view",
+        "dwd.dwd_grant_bs_bonus_record_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_advert_place_cost_v5_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+        "dwm.dwm_csum_user_episode_unlock_success_1d",
+        "dwm.dwm_trade_user_online_subscribe_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_watch_user_play_time_real_1d",
+        "dwm.dwm_watch_user_reel_play_1d",
+        "dws.dws_trade_user_pay_history_td",
+        "dws.dws_watch_short_play_td",
+        "dws.dws_watch_user_watch_history_td",
+        "ods.ods_mg_campaign"
+      ]
+    },
+    "name": "ads_result_tables_lineage_map",
+    "source": {
+      "path": "realtimedatawarehouse/ads_result_tables_lineage_map.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "92c76db1d42cc5115442959c86e4a4151c9584d1ba744ec0b96cc9751a4f2098",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "71e29c52ff4bde80ab239a29a792dff1483862dfbfdd14b34516617c8a36572a",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "dwm_ad_user_ad_revenue_1d 性能优化计划",
+        "一、慢的根因：5 次大表/大视图扫描",
+        "二、优化项明细",
+        "优化项 A：合并两次 `dwd_flow_app_event_all_view` 扫描",
+        "优化项 B：合并两次 `dwd_ad_bs_ad_match_view` 全量扫描 + 去掉 trim",
+        "优化项 C：合并两次 `dwm_ad_advert_place_cost_1d` 扫描（TikTok IAA 部分）",
+        "优化项 D：归因表加时间窗口（效果最大，需业务确认）",
+        "三、优化优先级与改动风险汇总",
+        "四、执行前检查项"
+      ],
+      "metric_signals": [
+        "指标",
+        "用户"
+      ],
+      "referenced_tables": [
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_ad_advert_place_cost_1d"
+      ]
+    },
+    "name": "dwm_ad_user_ad_revenue_1d_optimize",
+    "source": {
+      "path": "realtimedatawarehouse/dwm_ad_user_ad_revenue_1d_optimize.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "71e29c52ff4bde80ab239a29a792dff1483862dfbfdd14b34516617c8a36572a",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "9211f4911d1573b75a39c8b02c4c0a6f4fd3e16a76e9e6221af58f1e2a62a042",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "01/02 留存指标库与运行口径",
+        "1. 一句话结论",
+        "2. 公共新增用户口径",
+        "2.1 新增用户来源",
+        "2.2 新增日期口径",
+        "2.3 app_name 归属口径",
+        "3. 01：`ads_user_active_retention_1d` 运行逻辑",
+        "3.1 链路",
+        "3.2 运行步骤",
+        "3.3 当前代码中的活跃事件口径",
+        "4. 02：`ads_user_event_active_retention_1d` 运行逻辑",
+        "4.1 链路",
+        "4.2 运行步骤",
+        "4.3 事件留存判定口径",
+        "5. 01 与 02 的核心区别",
+        "6. 指标库",
+        "6.1 基础指标",
+        "6.2 留存天数指标",
+        "6.3 01 专属指标",
+        "6.4 02 专属指标",
+        "6.5 差异分析指标",
+        "7. 维度库",
+        "7.1 公共维度",
+        "7.2 01 专属维度",
+        "7.3 02 与 01 的维度差异",
+        "8. 推荐查询模板",
+        "8.1 查询 01 活跃留存率",
+        "8.2 查询 02 事件留存率",
+        "8.3 对比 01 和 02",
+        "9. 复查发现与注意事项"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "用户",
+        "留存",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_user_active_retention_1d",
+        "ads.ads_user_active_retention_1d_mid",
+        "ads.ads_user_event_active_retention_1d",
+        "ads.ads_user_event_active_retention_1d_mid",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_short_play_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_event_all_1d"
+      ]
+    },
+    "name": "01_02_留存指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/01_02_留存指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "9211f4911d1573b75a39c8b02c4c0a6f4fd3e16a76e9e6221af58f1e2a62a042",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "9d8ee72aac4c7dbef41ce0c98dba69efe14507e11d03bcc248222bdd6e6a4064",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads.ads_user_active_retention_1d 血缘分析与 app_name 透传改造方案",
+        "一、表概览",
+        "二、指标定义（2个）",
+        "三、维度定义（18个）",
+        "四、完整血缘链路",
+        "4.1 层级总览",
+        "4.2 用户新增宽表的上游（ads_wide_user_create_v3_1d）",
+        "4.3 用户活跃宽表的上游（dwm_user_wide_active_1d）",
+        "4.4 短剧维度视图的上游（dim_short_play_info_view）",
+        "五、血缘关系图（Mermaid）",
+        "六、全量表/视图清单（39个对象）",
+        "七、app_name 字段透传改造方案",
+        "7.1 为什么要做这个改造？",
+        "7.2 当前 app_name 数据流（只有一条通路）",
+        "7.3 改造方案：ODS 加字段 → DWD 透传",
+        "7.4 改造后的 app_name 数据流（6条通路全覆盖）",
+        "7.5 不推荐加的位置",
+        "八、改造 SQL 文件"
+      ],
+      "metric_signals": [
+        "ROI",
+        "指标",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_user_active_retention_1d",
+        "ads.ads_user_active_retention_1d_mid",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_bs_app_report_view",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_short_play_info_view",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_active_1d_mid",
+        "ods.ods_bs_ad_match",
+        "ods.ods_bs_app_report",
+        "ods.ods_bs_order",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_bs_user",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_channel_fee_config",
+        "ods.ods_mg_label",
+        "ods.ods_mg_optimizer",
+        "ods.ods_mg_short_play",
+        "ods.ods_mg_short_play_label",
+        "ods.ods_mg_short_play_language",
+        "ods.ods_mg_sku_product",
+        "ods.ods_sys_dict_data"
+      ]
+    },
+    "name": "01_ads_user_active_retention_1d_留存数据_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/01_ads_user_active_retention_1d_留存数据_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "9d8ee72aac4c7dbef41ce0c98dba69efe14507e11d03bcc248222bdd6e6a4064",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "23cdcc43a5ab5c5a06fce7d9850942c73e96a016c96f6d0ff56f9b155ebb4ac9",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads.ads_user_event_active_retention_1d 血缘分析与 app_name 透传改造方案",
+        "一、表概览",
+        "二、指标定义（2个）",
+        "三、维度定义（16个）",
+        "四、完整血缘链路",
+        "4.1 层级总览",
+        "4.2 全量事件宽表的上游（dwm_user_wide_event_all_1d）",
+        "4.3 用户新增宽表的上游（ads_wide_user_create_v3_1d）",
+        "五、血缘关系图（Mermaid）",
+        "六、全量表/视图清单（26个对象）",
+        "七、app_name 字段透传改造方案",
+        "7.1 当前 app_name 数据流",
+        "7.2 改造方案",
+        "7.3 改造后的 app_name 数据流（6条通路）",
+        "7.4 ads_user_event_active_retention_1d_mid 改造 SQL 要点",
+        "7.5 改造执行顺序",
+        "7.6 不推荐加的位置"
+      ],
+      "metric_signals": [
+        "指标",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_user_event_active_retention_1d",
+        "ads.ads_user_event_active_retention_1d_mid",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_bs_app_report_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_event_all_1d",
+        "ods.ods_bs_ad_match",
+        "ods.ods_bs_app_report",
+        "ods.ods_bs_user",
+        "ods.ods_mg_optimizer",
+        "ods.ods_mg_short_play"
+      ]
+    },
+    "name": "02_ads_user_event_active_retention_1d_事件留存_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/02_ads_user_event_active_retention_1d_事件留存_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "23cdcc43a5ab5c5a06fce7d9850942c73e96a016c96f6d0ff56f9b155ebb4ac9",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "21fb507f5bc91cd86470edb583cd85a3c7cfa9acaabbe10ad80e7af0301dae52",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "03 投放日报指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 CTE 拼接方式",
+        "2.2 白名单过滤",
+        "3. 维度库",
+        "3.1 主键维度（5 个）",
+        "3.2 非主键维度",
+        "3.3 时间戳字段",
+        "4. 指标库",
+        "4.1 消耗类指标（t9 块）",
+        "4.2 落地页指标（t6 块）",
+        "4.3 内购收入指标（t1 块）",
+        "4.4 订阅收入指标（t1 块）",
+        "4.5 内购+订阅合并指标（t1 块）",
+        "4.6 广告收入指标（t2 块）",
+        "4.7 总收入复合指标（最终 SELECT 层计算）",
+        "4.8 活跃用户与 DAU（t3/t4 块）",
+        "4.9 新增用户指标（t5 块）",
+        "4.10 退订指标（t10 块）",
+        "4.11 Bitmap 去重人数指标汇总",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "6. 新用户判定口径",
+        "7. app_name 口径",
+        "7.1 概述",
+        "7.2 各 CTE 的 app_name 来源",
+        "7.3 上游 DWM 表 app_name 状态",
+        "7.4 多 app 数据分布特征",
+        "8. 推荐查询模板",
+        "8.1 查看某天各 campaign 的消耗和收入（按 App 过滤）"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "03_ads_bs_day_report_v3_投放日报指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/03_ads_bs_day_report_v3_投放日报指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "21fb507f5bc91cd86470edb583cd85a3c7cfa9acaabbe10ad80e7af0301dae52",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "8b509ca315e60e97a054d355fbee510cbf34de18f8d9397b71a5af008496a514",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads.ads_bs_day_report_v3 血缘分析与 app_name 透传改造方案",
+        "一、表概览",
+        "二、指标定义",
+        "2.1 消耗类指标",
+        "2.2 落地页指标",
+        "2.3 收入类指标",
+        "2.4 用户类指标",
+        "2.5 Bitmap 类指标",
+        "2.6 退订指标",
+        "三、维度定义（4+1个）",
+        "四、完整血缘链路",
+        "4.1 层级总览",
+        "4.2 各 CTE 详细血缘",
+        "五、血缘关系图（Mermaid）",
+        "六、全量表/视图清单（33个对象）",
+        "七、app_name 字段透传改造方案",
+        "7.1 改造的特殊挑战",
+        "7.2 当前 app_name 数据流现状",
+        "7.3 改造方案",
+        "7.4 改造后的 app_name 数据流",
+        "7.5 改造策略：app_name 加入主键，彻底区分多应用",
+        "7.6 详细操作步骤",
+        "7.7 向后兼容策略",
+        "7.8 不推荐加的位置",
+        "八、迁移执行步骤（v3 → v3_new → RENAME）",
+        "8.1 Step1：并行数据核验（2 天）",
+        "8.2 Step2：历史数据回填",
+        "8.3 Step3：回填验证",
+        "8.4 Step4：RENAME 原子交换",
+        "8.5 Step5：RENAME 后验证"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_bs_day_report_v3_new",
+        "ads.ads_bs_day_report_v3_old",
+        "ads.ads_wide_user_create_v3_1d",
+        "ads.test_ads_bs_day_report_v3",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_ad_mg_click_ad_lp_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_active_1d_mid",
+        "ods.ods_mg_sku_product"
+      ]
+    },
+    "name": "03_ads_bs_day_report_v3_投放日报表_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/03_ads_bs_day_report_v3_投放日报表_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "8b509ca315e60e97a054d355fbee510cbf34de18f8d9397b71a5af008496a514",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "36b1eb02eeda4809f01e145594532b8fb4e124a4aabb3867537f2407c4aea69c",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bs_day_stats_v3 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "2.1 收入类指标",
+        "2.2 消耗类指标",
+        "2.3 常用业务衍生指标",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. app_name 改造方案",
+        "5.1 改造类型",
+        "5.2 前提条件",
+        "5.3 VIEW 改造 SQL",
+        "5.4 改造步骤",
+        "5.5 影响评估",
+        "6. 验证案例",
+        "验证1：stats 与 v3 直接聚合一致性",
+        "验证2：行数检查（每日一行）",
+        "验证3：all_income_net 计算验证",
+        "验证4：v3 表数据非空验证",
+        "验证5：消耗与收入量级合理性",
+        "验证通过标准汇总",
+        "7. app_name 改造后追加验证（待 VIEW 重建完成后执行）",
+        "验证6：新增 app_name 后行数变化",
+        "验证7：app_name 汇总还原验证"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_bs_day_stats_v3",
+        "ads.ads_wide_user_create_v3_1d",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "04_ads_bs_day_stats_v3_投放统计日报_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/04_ads_bs_day_stats_v3_投放统计日报_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "36b1eb02eeda4809f01e145594532b8fb4e124a4aabb3867537f2407c4aea69c",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "2430af3e89b62d945e6c663a188cf19338a30d38ebf9d54a19fe13620d9c58bd",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bs_platform_day_report_v3 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "2.1 收入类",
+        "2.2 消耗类",
+        "2.3 用户类",
+        "2.4 落地页 / 其他",
+        "2.5 常用业务衍生指标",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. app_name 改造方案",
+        "5.1 改造类型",
+        "5.2 前提条件",
+        "5.3 VIEW 改造 SQL",
+        "5.4 改造步骤",
+        "5.5 影响评估",
+        "6. 验证案例",
+        "验证1：platform_v3 与 v3 直接聚合一致性",
+        "验证2：行数检查（每国家每平台一行）",
+        "验证3：all_income / all_income_fix 计算验证",
+        "验证4：与 stats_v3 交叉验证",
+        "验证5：量级合理性",
+        "验证通过标准汇总",
+        "7. app_name 改造后追加验证（待 VIEW 重建完成后执行）",
+        "验证6：新增 app_name 后行数变化",
+        "验证7：app_name 汇总还原"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_bs_day_stats_v3",
+        "ads.ads_bs_platform_day_report_v3",
+        "ads.ads_platform_day_report_v3",
+        "ads.ads_wide_user_create_v3_1d",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "05_ads_bs_platform_day_report_v3_平台维度日报_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/05_ads_bs_platform_day_report_v3_平台维度日报_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "2430af3e89b62d945e6c663a188cf19338a30d38ebf9d54a19fe13620d9c58bd",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "a3ea6bfaad108ae7e772ab48234b6018b122076fe32d3d2d1ab6de358a1a649b",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "1. 表概览",
+        "2. 指标定义",
+        "2.1 收入类",
+        "2.2 用户类",
+        "2.3 Bitmap 列（去重用户集合）",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 改造类型",
+        "6.2 各 CTE 改造要点",
+        "6.3 改造步骤",
+        "6.4 改造后 FULL JOIN 示意",
+        "7. 验证案例（当前版本，无 app_name）",
+        "验证1：自然用户表与 v3 直接聚合一致性",
+        "验证2：行数检查（每 dt×country×short_play×platform 一行）",
+        "验证3：all_income 公式验证",
+        "验证4：bitmap 列与 count 列一致性",
+        "验证5：自然用户 vs 全量用户量级合理性",
+        "验证通过标准汇总",
+        "8. 重建表操作步骤（DDL + 回填 + RENAME + 验证）",
+        "8.1 Step1：建 `_new` 表（5 维主键含 app_name）",
+        "8.2 Step2：历史数据回填",
+        "8.3 Step3：回填验证",
+        "8.4 Step4：RENAME 原子交换",
+        "8.5 Step5：RENAME 后验证",
+        "8.6 清理旧表（确认无误后执行）",
+        "9. app_name 改造后追加验证",
+        "验证6：新增 app_name 后行数变化",
+        "验证7：app_name 汇总还原"
+      ],
+      "metric_signals": [
+        "公式",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_bs_natural_user_short_play_stats_v3",
+        "ads.ads_bs_natural_user_short_play_stats_v3_new",
+        "ads.ads_bs_natural_user_short_play_stats_v3_old",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "06_ads_bs_natural_user_short_play_stats_v3_自然用户短剧统计_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/06_ads_bs_natural_user_short_play_stats_v3_自然用户短剧统计_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "a3ea6bfaad108ae7e772ab48234b6018b122076fe32d3d2d1ab6de358a1a649b",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "fd0d4255458c5d038bb017cb972460fa5db98bf203fdd0eef3593e5798dffb7b",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "06 自然用户短剧统计指标库与运行口径",
+        "1. 一句话结论",
+        "2. 公共口径",
+        "2.1 自然用户判定",
+        "2.2 四个 CTE 的分工",
+        "2.3 收入修正口径（fix）",
+        "2.4 app_name 归属口径",
+        "3. 指标库",
+        "3.1 收入类指标（全量自然用户）",
+        "3.2 收入类指标（新增自然用户）",
+        "3.3 用户数指标（count 列，可直接 SUM）",
+        "3.4 Bitmap 列（去重用户集合，需用 bitmap_union_count）",
+        "3.5 衍生比率指标（需自行计算）",
+        "4. 维度库",
+        "5. 推荐查询模板",
+        "5.1 查询某日各短剧自然用户收入",
+        "5.2 用 bitmap 取去重用户数",
+        "5.3 计算自然用户 ARPU 与付费率",
+        "6. 指标使用建议"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_natural_user_short_play_stats_v3",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dim.dim_white_device_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "06_自然用户短剧统计指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/06_自然用户短剧统计指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "fd0d4255458c5d038bb017cb972460fa5db98bf203fdd0eef3593e5798dffb7b",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "deef31af54f2c28d9a436ba66d4e5e546ed4dc395a82dc478bae431b8a6b9079",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bs_income_reg_day_report_v3 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "2.1 收入类",
+        "2.2 用户类",
+        "2.3 维度字段",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 改造类型",
+        "6.2 ALTER TABLE 语句",
+        "6.3 INSERT SQL 改造",
+        "6.4 改造步骤",
+        "6.5 影响评估",
+        "7. 验证案例（当前版本，无 app_name）",
+        "验证1：income_reg 与 wide_user_order 收入一致性",
+        "验证2：days 字段计算验证",
+        "验证3：reg_date 合理性",
+        "验证4：IAA 数据隔离验证",
+        "验证通过标准汇总",
+        "8. app_name 改造后追加验证（ALTER TABLE + INSERT 改造完成后执行）",
+        "验证5：新增 app_name 后行数变化",
+        "验证6：app_name 汇总还原"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_income_reg_day_report_v3",
+        "ads.ads_bs_tiktok_iaa_income_reg_day_report_1d",
+        "ads.ads_wide_user_create_v3_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "ods.ods_mg_campaign"
+      ]
+    },
+    "name": "07_ads_bs_income_reg_day_report_v3_ROI收入日报_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/07_ads_bs_income_reg_day_report_v3_ROI收入日报_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "deef31af54f2c28d9a436ba66d4e5e546ed4dc395a82dc478bae431b8a6b9079",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "fa00b64bf59a23f93bbcb80bde1c2109918f685d0fd64e7926d8c332a4724973",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "07 ROI 收入日报指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 两部分拼接方式",
+        "2.2 注册日期 reg_date 来源",
+        "3. 维度库",
+        "3.1 主键维度（6 个）",
+        "3.2 天数维度",
+        "3.3 时间戳字段",
+        "4. 指标库",
+        "4.1 收入类指标",
+        "4.2 用户类指标",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "6. 注册日期与 IAA 隔离口径",
+        "6.1 reg_date 与 days 的关系",
+        "6.2 IAA 数据隔离逻辑",
+        "7. app_name 口径",
+        "7.1 概述",
+        "7.2 各部分 app_name 来源",
+        "7.3 改造类型说明",
+        "8. 推荐查询模板",
+        "8.1 查看某注册批次的 N 日累计回收（按 App 过滤）",
+        "8.2 按注册日 + 天数看回收曲线",
+        "8.3 按国家 + App 汇总注册批次收入",
+        "8.4 收入结构分析（内购/订阅/广告占比）",
+        "8.5 全平台日维度汇总（不加 app_name 过滤 = 全量）",
+        "9. 复查发现与注意事项",
+        "9.1 `all_pay` 字段名容易误导",
+        "9.2 reg_date 可能为空字符串",
+        "9.3 IAA 数据通过 UNION ALL 补回"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_income_reg_day_report_v3",
+        "ads.ads_bs_tiktok_iaa_income_reg_day_report_1d",
+        "ads.ads_wide_user_create_v3_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "ods.ods_mg_campaign"
+      ]
+    },
+    "name": "07_ads_bs_income_reg_day_report_v3_ROI收入日报指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/07_ads_bs_income_reg_day_report_v3_ROI收入日报指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "fa00b64bf59a23f93bbcb80bde1c2109918f685d0fd64e7926d8c332a4724973",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "a8c6108dc01053f685f1b06b005b26ddf5def513b3cb9879da58d2beae5dd67f",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_cms_material_designer_info / v5 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "2.1 广告消耗类（来自素材日报）",
+        "2.2 归因付费类（来自 match_pay CTE）",
+        "2.3 维度字段",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 改造类型",
+        "6.2 ALTER TABLE 语句（两张表均执行）",
+        "6.3 INSERT SQL 改造分析",
+        "6.4 改造步骤",
+        "6.5 影响评估",
+        "7. 验证案例",
+        "验证1：match_pay 归因付费逻辑验证",
+        "验证2：v3 vs v5 数据差异合理性",
+        "验证3：行数检查（每 dt×id 一行）",
+        "验证4：ad_channel 值分布",
+        "验证通过标准汇总",
+        "8. app_name 改造后追加验证（两张表均执行）",
+        "验证5：新增 app_name 后数据完整性",
+        "验证6：v3 vs v5 app_name 分布一致"
+      ],
+      "metric_signals": [
+        "指标",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_cms_material_designer_info",
+        "ads.ads_cms_material_designer_info_v5",
+        "dim.dim_mg_material_view",
+        "dim.dim_mg_optimizer_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_material_daily_report_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view"
+      ]
+    },
+    "name": "08_ads_cms_material_designer_info_v5_设计师数据_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/08_ads_cms_material_designer_info_v5_设计师数据_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "a8c6108dc01053f685f1b06b005b26ddf5def513b3cb9879da58d2beae5dd67f",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "83f7632bb0bc2d06068154b596cc7f44a07175f74584e513eca5d37fff1949c6",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "08 设计师素材数据指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 归因付费时间窗口",
+        "3. 维度库",
+        "4. 指标库",
+        "4.1 广告消耗类指标（来自主查询 - 素材日报）",
+        "4.2 归因付费类指标（来自 match_pay CTE）",
+        "4.3 时间戳字段",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "6. V3 vs V5 差异",
+        "7. 推荐查询模板",
+        "7.1 某天 Top 消耗素材",
+        "7.2 按设计师汇总",
+        "7.3 按渠道（TikTok vs Facebook）对比",
+        "7.4 V3 vs V5 对比",
+        "8. 注意事项",
+        "9. 指标使用建议"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_cms_material_designer_info",
+        "ads.ads_cms_material_designer_info_v5",
+        "dim.dim_mg_material_view",
+        "dim.dim_mg_optimizer_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_material_daily_report_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view"
+      ]
+    },
+    "name": "08_ads_cms_material_designer_info_设计师数据指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/08_ads_cms_material_designer_info_设计师数据指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "83f7632bb0bc2d06068154b596cc7f44a07175f74584e513eca5d37fff1949c6",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "b091a6033eade71343b6470c56eff79708d2f90f91e4792918e8f3c33ca56a6f",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "09 投放日报 V5 指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 CTE 拼接方式",
+        "2.2 与 V3 的架构差异",
+        "3. 维度库",
+        "3.1 主键维度（5 个）",
+        "3.2 非主键维度",
+        "4. 指标库",
+        "4.1 消耗类指标（cost CTE）",
+        "4.2 落地页指标（ad_click CTE）",
+        "4.3 收入类指标（pay_info CTE）",
+        "4.4 新增用户收入指标（pay_info CTE）",
+        "4.5 用户数指标",
+        "4.6 Bitmap 去重人数指标",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "6. 三口径收入对比",
+        "7. V5 vs V3 指标差异",
+        "8. 推荐查询模板",
+        "8.1 某天各 campaign 消耗和 ROI（按 App 过滤）",
+        "8.2 全平台日汇总",
+        "8.3 按 App 分组",
+        "8.4 V5 vs V3 口径对比",
+        "9. 注意事项",
+        "10. 指标使用建议"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3",
+        "ads.ads_bs_day_report_v5",
+        "ads.ads_wide_user_create_v5_1d",
+        "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_v5_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "09_ads_bs_day_report_v5_投放日报指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/09_ads_bs_day_report_v5_投放日报指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "b091a6033eade71343b6470c56eff79708d2f90f91e4792918e8f3c33ca56a6f",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "51d3ed8e084c1516edc29ffb3c7c1abfb109d6bb5e4c8c78788dbb89854e3236",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bs_day_report_v5 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. v5 vs v3 核心差异",
+        "2.1 架构差异",
+        "2.2 数据源差异",
+        "2.3 SQL 字段对比（v5 缺失的字段）",
+        "3. 指标定义",
+        "3.1 消耗类（来自 cost CTE）",
+        "3.2 落地页（来自 ad_click CTE）",
+        "3.3 收入类（来自 pay_info CTE）",
+        "3.4 用户类",
+        "3.5 Bitmap 类",
+        "4. 血缘链路",
+        "5. Mermaid 血缘图",
+        "6. 全量表清单",
+        "7. v5 待补功能",
+        "7.1 补 IAA 数据",
+        "7.2 补 `all_income_net` 字段 ✅ 已完成",
+        "7.3 补退订逻辑",
+        "8. app_name 改造方案",
+        "8.1 改造类型",
+        "8.2 新主键",
+        "8.3 各 CTE 改造要点",
+        "8.4 FULL JOIN 改造",
+        "8.5 改造步骤（执行顺序）",
+        "9. 验证案例",
+        "验证1：v5_new vs v5 原表对比（app_name='FlareFlow' 时应一致）",
+        "验证2：v5_new 主键唯一性（5维主键）",
+        "验证3：spend = cost CTE 汇总",
+        "验证4：all_income_net 已补上"
+      ],
+      "metric_signals": [
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bs_day_report_v3_new",
+        "ads.ads_bs_day_report_v5",
+        "ads.ads_bs_day_report_v5_new",
+        "ads.ads_bs_day_report_v5_old",
+        "ads.ads_wide_user_create_v5_1d",
+        "ads.ads_wide_user_order_subscrible_ad_v5_1d",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_v5_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "09_ads_bs_day_report_v5_投放日报表V5_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/09_ads_bs_day_report_v5_投放日报表V5_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "51d3ed8e084c1516edc29ffb3c7c1abfb109d6bb5e4c8c78788dbb89854e3236",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "09_ads_bs_day_report_v5_血缘与app_name透传方案_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/09_ads_bs_day_report_v5_血缘与app_name透传方案_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "98be4835bcf50d4bd8f2cc7c8391c410fef82e4986c56f8a631669a54bf579d9",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_short_play_base_data_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 核心依赖",
+        "6.2 上游 `ads_wide_short_play_base_data_1d` 改造 ✅ 已完成",
+        "6.3 ADS层 `ads_bi_short_play_base_data_1d` 改造",
+        "6.4 改造步骤",
+        "7. 执行步骤",
+        "7.1 ALTER TABLE 加列",
+        "7.2 INSERT SQL 改造 ✅ 已完成",
+        "7.3 并行验证（跑 1 天新数据后）",
+        "7.4 历史数据回填",
+        "7.5 回填验证"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_base_data_1d",
+        "ads.ads_wide_short_play_base_data_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "10_ads_bi_short_play_base_data_1d_短剧收入看板_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/10_ads_bi_short_play_base_data_1d_短剧收入看板_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "98be4835bcf50d4bd8f2cc7c8391c410fef82e4986c56f8a631669a54bf579d9",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "ee66c9f4c6abafddd9e11e041bc48f36ac29334280c5e58b7b0231248bf54154",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "10 短剧收入看板指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 本表与宽表的关系",
+        "3. 维度库",
+        "4. 指标库",
+        "4.1 收入类指标",
+        "4.2 消耗类指标",
+        "4.3 收入拆分逻辑",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "6. 推荐查询模板",
+        "6.1 某天各短剧收入排行",
+        "6.2 按渠道对比",
+        "6.3 新增 vs 存量用户收入对比",
+        "6.4 按平台（Android vs iOS）",
+        "7. 注意事项",
+        "8. 指标使用建议"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_base_data_1d",
+        "ads.ads_wide_short_play_base_data_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "10_ads_bi_short_play_base_data_1d_短剧收入看板指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/10_ads_bi_short_play_base_data_1d_短剧收入看板指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "ee66c9f4c6abafddd9e11e041bc48f36ac29334280c5e58b7b0231248bf54154",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "9e7ad9f7f9f36116072a5932d2e3a025c6289c756f08f193c320239df2b24b3c",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_short_play_content_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案 ✅ 已完成",
+        "6.1 改造要点",
+        "6.2 改造步骤",
+        "6.3 验证 SQL"
+      ],
+      "metric_signals": [
+        "指标",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_content_1d",
+        "dim.dim_short_play_id_info",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_watch_user_reel_play_1d"
+      ]
+    },
+    "name": "11_ads_bi_short_play_content_1d_内容数据_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/11_ads_bi_short_play_content_1d_内容数据_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "9e7ad9f7f9f36116072a5932d2e3a025c6289c756f08f193c320239df2b24b3c",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "feea3aa32d9ebf625e97eef66007a8e8e6ada24ff520117b9bb6c348a5136edb",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "11 短剧内容数据指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "2.1 特殊结构：150 个 episode 列",
+        "2.2 主键设计",
+        "3. 维度库",
+        "4. 指标库",
+        "4.1 每集播放用户（bitmap 列，共 151 个）",
+        "4.2 消耗指标",
+        "4.3 互动指标",
+        "5. 常用衍生指标（非字段，业务计算）",
+        "5.1 留存率类",
+        "5.2 效率类",
+        "6. 推荐查询模板",
+        "6.1 某短剧前 10 集播放人数及留存率",
+        "6.2 全平台短剧首集观众 Top 排行",
+        "6.3 定位流失断崖（UNION ALL 构造集序 + 窗口函数）",
+        "6.4 点赞用户分析",
+        "7. 注意事项",
+        "8. 指标使用建议"
+      ],
+      "metric_signals": [
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_content_1d",
+        "dim.dim_short_play_id_info",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_watch_user_reel_play_1d"
+      ]
+    },
+    "name": "11_ads_bi_short_play_content_1d_内容数据指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/11_ads_bi_short_play_content_1d_内容数据指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "feea3aa32d9ebf625e97eef66007a8e8e6ada24ff520117b9bb6c348a5136edb",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "6b91fa47fb341ad5d0f9fd2bdfb4f07f77e5ffe5c4e96244132d36597a7e9885",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_short_play_content_retention_view 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 物理表 `ads_bi_short_play_content_retention_1d` 改造",
+        "6.2 VIEW `ads_bi_short_play_content_retention_view` 改造",
+        "6.3 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "留存",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_content_retention_1d",
+        "ads.ads_bi_short_play_content_retention_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_short_play_info_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_watch_user_play_time_real_1d"
+      ]
+    },
+    "name": "12_ads_bi_short_play_content_retention_view_内容留存_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/12_ads_bi_short_play_content_retention_view_内容留存_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "6b91fa47fb341ad5d0f9fd2bdfb4f07f77e5ffe5c4e96244132d36597a7e9885",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "28768c99ad050feb37e12ccb52b90bbab3650e88a30ff56e71483f515f5353ae",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_sub_renewal_info_view 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 分析",
+        "6.2 VIEW 改造",
+        "6.3 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_sub_renewal_info_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_trade_subscription_user_view"
+      ]
+    },
+    "name": "13_ads_bi_sub_renewal_info_view_续订率数据_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/13_ads_bi_sub_renewal_info_view_续订率数据_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "28768c99ad050feb37e12ccb52b90bbab3650e88a30ff56e71483f515f5353ae",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "a036098b364db3ddf82e2a7e263cb8bb8cd62003dfdd1152a9a73a8b27f70d67",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_abtest_ad_data_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 关键依赖",
+        "6.2 改造SQL",
+        "6.3 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_abtest_ad_data_1d",
+        "dim.dim_mg_audiences_view",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "14_ads_bi_abtest_ad_data_1d_广告AB测_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/14_ads_bi_abtest_ad_data_1d_广告AB测_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "a036098b364db3ddf82e2a7e263cb8bb8cd62003dfdd1152a9a73a8b27f70d67",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "6a2ccbc422f8f5e93e86533ef41944c66c61cae3e1c20678213121bf4b2f3515",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_short_play_base_data_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 核心依赖",
+        "6.2 上游 `ads_wide_short_play_base_data_1d` 改造",
+        "6.3 ADS层 `ads_bi_short_play_base_data_1d` 改造",
+        "6.4 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_short_play_base_data_1d",
+        "ads.ads_wide_short_play_base_data_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "15_ads_bi_short_play_base_data_1d_投放管理_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/15_ads_bi_short_play_base_data_1d_投放管理_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "6a2ccbc422f8f5e93e86533ef41944c66c61cae3e1c20678213121bf4b2f3515",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "16_ods_mg_ad_traffic_group_广告流量分组_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/16_ods_mg_ad_traffic_group_广告流量分组_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "16_ods_mg_ad_traffic_group_血缘与app_name透传方案_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/16_ods_mg_ad_traffic_group_血缘与app_name透传方案_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "f1cfe12088ab94da5bb02c3d362ebb7a6a928fd0d9c07711eef0e08c4199ef12",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_product_content_meta_1d / ads_personalize_content_meta_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "ads_product_content_meta_1d",
+        "ads_personalize_content_meta_1d",
+        "2. 指标定义",
+        "ads_product_content_meta_1d",
+        "ads_personalize_content_meta_1d",
+        "3. 血缘链路",
+        "ads_product_content_meta_1d",
+        "ads_personalize_content_meta_1d",
+        "4. Mermaid 血缘图",
+        "5. app_name 改造方案",
+        "5.1 ads_product_content_meta_1d",
+        "5.2 ads_personalize_content_meta_1d",
+        "5.3 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_personalize_content_meta_1d",
+        "ads.ads_product_content_meta_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "dim.dim_mg_short_play_config_batch_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_csum_user_episode_unlock_ad_success_1d",
+        "dwm.dwm_csum_user_episode_unlock_success_1d",
+        "dwm.dwm_trade_user_online_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_watch_user_play_time_real_1d",
+        "dwm.dwm_watch_user_reel_play_1d",
+        "dws.dws_trade_user_pay_history_td",
+        "dws.dws_watch_short_play_td",
+        "dws.dws_watch_user_watch_history_td"
+      ]
+    },
+    "name": "17_ads_product_content_meta_1d_推荐内容元数据_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/17_ads_product_content_meta_1d_推荐内容元数据_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "f1cfe12088ab94da5bb02c3d362ebb7a6a928fd0d9c07711eef0e08c4199ef12",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "18_ads_personalize_content_meta_1d_推荐用户元数据_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/18_ads_personalize_content_meta_1d_推荐用户元数据_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "18_ads_personalize_content_meta_1d_血缘与app_name透传方案_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/18_ads_personalize_content_meta_1d_血缘与app_name透传方案_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "3b7540c13891b216b68d5b9d5f06d4293248d1c6f393c3b297e9c3b61754e96c",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_product_user_behavior_view 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 字段定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 分析",
+        "6.2 VIEW 改造 SQL",
+        "6.3 改造步骤"
+      ],
+      "metric_signals": [
+        "用户"
+      ],
+      "referenced_tables": [
+        "ads.ads_product_user_behavior_view",
+        "dwd.dwd_flow_app_event_all_view"
+      ]
+    },
+    "name": "19_ads_product_user_behavior_view_用户行为数据_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/19_ads_product_user_behavior_view_用户行为数据_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "3b7540c13891b216b68d5b9d5f06d4293248d1c6f393c3b297e9c3b61754e96c",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "4b194eaeccb1d22535ca93a09850f047d12153551d338449c26556e9ba88ead4",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_campaign_pay_report_1d 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 各CTE改造",
+        "6.2 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "用户",
+        "粒度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_campaign_pay_report_1d",
+        "ads.ads_wide_user_order_subscrible_ad_1d",
+        "dim.dim_bs_promotion_view",
+        "dim.dim_mg_distribution_team_view",
+        "dim.dim_mg_short_link_url_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_flow_short_link_url_click_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d"
+      ]
+    },
+    "name": "20_ads_bi_campaign_pay_report_1d_分销收益报表_富民",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/20_ads_bi_campaign_pay_report_1d_分销收益报表_富民.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "4b194eaeccb1d22535ca93a09850f047d12153551d338449c26556e9ba88ead4",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "584920664b845506592f876b395beb01786eec70448c40bcfa542628a3fab5ba",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads.ads_bi_core_data_base_1d 血缘分析与 app_name 透传改造方案",
+        "一、表概览",
+        "二、指标定义（核心指标）",
+        "2.1 用户类指标（bitmap）",
+        "2.2 播放类指标",
+        "2.3 收入类指标（decimal）",
+        "2.4 消耗类指标",
+        "2.5 其他指标",
+        "三、维度定义（10+1个）",
+        "四、完整血缘链路",
+        "4.1 核心架构：user_info CTE + 14 个 UNION ALL",
+        "4.2 user_info CTE 详细血缘",
+        "4.3 各 DWM 表的上游血缘",
+        "五、血缘关系图（Mermaid）",
+        "六、全量表/视图清单（40+ 对象）",
+        "七、app_name 字段透传改造方案",
+        "7.1 当前 app_name 数据流现状",
+        "7.2 改造方案",
+        "7.3 改造后的 app_name 数据流（多通路全覆盖）",
+        "7.4 改造执行顺序",
+        "7.5 改造复杂度评估",
+        "7.6 不推荐加的位置",
+        "7.7 改造后验证 SQL",
+        "7.8 验证结果记录（dt = '2026-07-21'）",
+        "7.9 改造结论"
+      ],
+      "metric_signals": [
+        "ROI",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_core_data_base_1d",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_channel_fee_config_view",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_sub_product_info_view",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_parse_to_jump_1d",
+        "dwm.dwm_ad_start_to_parse_1d",
+        "dwm.dwm_ad_tiktok_iaa_income_1d",
+        "dwm.dwm_ad_user_ad_placement_show_1d",
+        "dwm.dwm_ad_user_ad_real_impressions_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_market_user_push_info_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_trade_wide_order_create_info_1d",
+        "dwm.dwm_user_session_app_usage_duration_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_user_wide_active_1d_mid",
+        "dwm.dwm_watch_user_play_time_real_1d",
+        "dwm.dwm_watch_user_play_time_real_1d_mid_mod0",
+        "dwm.dwm_watch_user_play_time_real_1d_mid_mod1",
+        "dwm.dwm_watch_user_reel_play_1d",
+        "dwm.dwm_watch_user_reel_play_1d_mid_mod0",
+        "dwm.dwm_watch_user_reel_play_1d_mid_mod1",
+        "ods.ods_mg_sku_product"
+      ]
+    },
+    "name": "21_ads_bi_core_data_base_1d_核心数据_玲盼",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/21_ads_bi_core_data_base_1d_核心数据_玲盼.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "584920664b845506592f876b395beb01786eec70448c40bcfa542628a3fab5ba",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "988ae966d3175fa997180b648943c481f7135dec1d9c9000ad5b95babc6f0327",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "21 核心数据指标库与运行口径",
+        "1. 一句话结论",
+        "2. 数据链路",
+        "3. 维度库",
+        "3.1 聚合维度（11 个）",
+        "3.2 主键",
+        "4. 指标库",
+        "4.1 用户新增指标（t0 块）",
+        "4.2 活跃指标（t1 块）",
+        "4.3 视频解析指标（t3 块）",
+        "4.4 观看指标（t4/t5 块）",
+        "4.5 消耗指标（t6 块）",
+        "4.6 交易收入指标（t7 块）",
+        "4.7 广告收入指标（t8 块）",
+        "4.8 复合收入指标（最终 SELECT 层计算）",
+        "4.9 订单创建指标（t9 块）",
+        "4.10 会话指标（t10 块）",
+        "4.11 Push 推送指标（t11 块）",
+        "4.12 广告曝光指标（t12 块）",
+        "4.13 广告展示指标（t13 块）",
+        "5. 广告位分类映射",
+        "6. 推荐查询模板",
+        "6.1 查看某日核心指标总览",
+        "6.2 按国家查看 DAU 和新增",
+        "6.3 按 app_name 对比多应用数据",
+        "6.4 查看用户类型分布",
+        "7. 注意事项",
+        "7.1 bitmap 聚合函数",
+        "7.2 消耗均分逻辑",
+        "7.3 TikTok IAA 广告收入特殊处理"
+      ],
+      "metric_signals": [
+        "ROI",
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_core_data_base_1d",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_user_account_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_parse_to_jump_1d",
+        "dwm.dwm_ad_start_to_parse_1d",
+        "dwm.dwm_ad_user_ad_placement_show_1d",
+        "dwm.dwm_ad_user_ad_real_impressions_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_market_user_push_info_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_trade_wide_order_create_info_1d",
+        "dwm.dwm_user_session_app_usage_duration_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "dwm.dwm_watch_user_play_time_real_1d",
+        "dwm.dwm_watch_user_reel_play_1d"
+      ]
+    },
+    "name": "21_核心数据指标库",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/21_核心数据指标库.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "988ae966d3175fa997180b648943c481f7135dec1d9c9000ad5b95babc6f0327",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e48118b180d84690e9297ad104d9796885945175636614caf009775d6f697bdd",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ODS 表与 DWD/DIM 层视图映射关系",
+        "查询 SQL"
+      ],
+      "metric_signals": [
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dim.dim_mg_campaign_info_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_ad_mg_ad_daily_report_hourly_view",
+        "dwd.dwd_ad_mg_ad_daily_report_view",
+        "dwd.dwd_ad_mg_click_ad_lp_view",
+        "dwd.dwd_bs_order_research_all",
+        "dwd.dwd_bs_subscription_user_line_view",
+        "dwd.dwd_tiktok_iaa_hour_campaign_report_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "ods.ods_bs_order",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "ODS表与视图映射关系",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/ODS表与视图映射关系.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e48118b180d84690e9297ad104d9796885945175636614caf009775d6f697bdd",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "7816f6f511f6e98b767be35b42516077cb517e5ee3fbacfc327d31e2e9dc812d",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_ad_perspective_v4 血缘与 app_name 透传方案",
+        "1. 表概览",
+        "2. 指标定义",
+        "3. 血缘链路",
+        "4. Mermaid 血缘图",
+        "5. 全量表清单",
+        "6. app_name 改造方案",
+        "6.1 DWM层需改造的表（5张）",
+        "6.2 ADS层SQL改造",
+        "6.3 改造步骤"
+      ],
+      "metric_signals": [
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "ads.ads_ad_perspective_v4",
+        "ads.ads_wide_user_create_v3_1d",
+        "dim.dim_admob_amt_fix_rate_info",
+        "dim.dim_mg_campaign_info_view",
+        "dim.dim_mg_optimizer_view",
+        "dim.dim_short_play_id_info",
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_click_ad_lp_1h",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_trade_user_order_1d",
+        "dwm.dwm_trade_user_subscribe_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "ads_ad_perspective_v4_血缘与app_name透传方案",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/ads/ads_ad_perspective_v4_血缘与app_name透传方案.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "7816f6f511f6e98b767be35b42516077cb517e5ee3fbacfc327d31e2e9dc812d",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "a22ffcf1bd45d5e5f5c52fdc07bc043e8973eb3540574df32aea8cf40c737c6e",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_ad_board 产品形态口径修正",
+        "问题描述",
+        "根因定位：三层叠加",
+        "第一层（第 283 行）——aup 子查询把空值提前填成 'app'",
+        "第二层（第 199 行）——ifnull 把 join 不上的用户变成整数 0",
+        "第三层（第 161 行）——length <= 1 把整数 0 静默转成 'app'",
+        "完整修改方案",
+        "1. 新增 campaign_product_type CTE",
+        "2. 修改 aup 子查询（第 280-290 行）",
+        "3. 修改 product_type 取值（第 199 行）",
+        "4. 修改最终输出的 product_type（第 161 行）",
+        "修改后的数据流向",
+        "注意事项"
+      ],
+      "metric_signals": [
+        "口径",
+        "收入",
+        "用户"
+      ],
+      "referenced_tables": [
+        "ads.ads_bi_ad_board",
+        "dim.dim_mg_campaign_info_view",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_user_wide_active_1d"
+      ]
+    },
+    "name": "ads_bi_ad_board",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/ads/ads_bi_ad_board.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "a22ffcf1bd45d5e5f5c52fdc07bc043e8973eb3540574df32aea8cf40c737c6e",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "6a9415498e52dc1af903b72fde533e756c28f606a2761fe46afa93b855a76c35",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "ads_bi_campaign_pay_report_1d 逻辑说明",
+        "表用途",
+        "数据流总览",
+        "CTE 逐层说明",
+        "1. campaign_match — 归因基准表",
+        "2. order_tb — 回传侧内购收入",
+        "3. subscription — 回传侧订阅收入",
+        "4. ad — 回传侧广告收入",
+        "5. pay — 展示侧总收入",
+        "6. user — 新用户数",
+        "7. url_click — 短链点击数",
+        "8. refund — 退款金额",
+        "9. campaign_pay — 多维聚合",
+        "10. campaign_pay2 — 结算金额计算",
+        "字段说明（最终输出）",
+        "关键设计说明",
+        "回传侧 vs 展示侧",
+        "三方支付（order_type 3/4/5/6）的兜底策略",
+        "return_cycle 断链兜底",
+        "与 ClickHouse 口径的主要差异"
+      ],
+      "metric_signals": [
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view"
+      ]
+    },
+    "name": "ads_bi_campaign_pay_report_1d",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/ads/ads_bi_campaign_pay_report_1d.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "6a9415498e52dc1af903b72fde533e756c28f606a2761fe46afa93b855a76c35",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "8c3225dfc12f3c93952133d67b8ad6e91343f2c51f478c65db22bd4e199a486f",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "小程序埋点事件核对与血缘分析",
+        "一、需求中应加的埋点事件清单",
+        "1.1 P0 核心事件（影响 DAU、IAA 收入、付费转化）",
+        "1.2 P1 建议事件（影响内容/体验指标）",
+        "1.3 P2 可选事件（运营分析）",
+        "二、实际获取到的埋点事件及差异分析",
+        "2.1 查询 SQL",
+        "2.2 实际获取到的事件（42 种）",
+        "2.3 差异分析",
+        "三、IAA 小程序计算指标中用到的埋点事件",
+        "3.1 DWM 层消费的事件（19 个）",
+        "3.2 ADS 层直接消费的事件",
+        "3.3 DWS 层消费的事件（3 个）",
+        "3.4 IAA 小程序事件消费总览",
+        "四、小程序埋点数据血缘分析",
+        "4.1 数据源与 app_name 映射",
+        "4.2 数据链路总览",
+        "4.3 影响的 DWM 层表（按业务分类，仅 IAA 小程序实际上报事件）",
+        "4.4 影响的 ADS 报表（仅 IAA 小程序相关）"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dwd.dwd_flow_app_event_all_view"
+      ]
+    },
+    "name": "小程序埋点事件核对与血缘分析",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/小程序埋点事件核对与血缘分析.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "8c3225dfc12f3c93952133d67b8ad6e91343f2c51f478c65db22bd4e199a486f",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "1967c5063bd35dcd7bf58db95766dd036bb4ef3b1833cf88a8dc22d5d3380341",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "小程序埋点数据血缘与影响范围分析",
+        "1. 数据源与 app_name 映射",
+        "2. IAA 收入数据链路",
+        "2.1 两条入口路径",
+        "2.2 IAA 特殊业务规则",
+        "2.3 IAA 均摊逻辑",
+        "3. 影响的 DWM 层表（按业务分类）",
+        "3.1 用户活跃类（影响 DAU/留存/活跃时长）",
+        "3.2 播放/观看类（影响播放数据/内容分析）",
+        "3.3 广告/收入类（影响广告收入/IAA 报表）",
+        "3.4 交易/付费类（影响付费转化/收入）",
+        "3.5 推荐/流量类（影响推荐效果）",
+        "3.6 运营/推送类",
+        "4. 影响的 ADS 报表",
+        "4.1 核心投放日报",
+        "4.2 核心数据看板",
+        "4.3 ROI 收入日报",
+        "4.4 短剧相关",
+        "4.5 用户宽表",
+        "4.6 广告分析/看板",
+        "5. SDK 埋点事件规范",
+        "5.1 公共字段（每个事件必须携带）",
+        "5.2 P0 核心事件（影响 DAU、IAA 收入、付费转化）",
+        "5.3 P1 建议事件（影响内容/体验指标）",
+        "5.4 P2 可选事件（运营分析）",
+        "5.5 IAA 小程序 vs 普通小程序埋点差异",
+        "6. 新小程序接入 Checklist",
+        "前端 SDK 侧",
+        "数仓侧",
+        "广告平台侧（仅 IAA 小程序）"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dim.dim_user_account_view",
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_tiktok_iaa_day_income_incr_1d",
+        "dwm.dwm_ad_advert_place_cost_1d",
+        "dwm.dwm_ad_tiktok_iaa_income_1d",
+        "dwm.dwm_ad_user_ad_revenue_1d",
+        "dwm.dwm_user_wide_active_1d",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "小程序埋点数据血缘与影响范围分析",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/小程序埋点数据血缘与影响范围分析.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "1967c5063bd35dcd7bf58db95766dd036bb4ef3b1833cf88a8dc22d5d3380341",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "30762cb228bfc919062d557c89d35da4ac40fd975ea62aaeb496429f496d33bc",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "归因链路与逻辑总结",
+        "一、归因是怎么来的？——不是数仓算的，是业务系统算好的",
+        "三套\"有效性\"口径（下游一定要选对）",
+        "二、下游怎么\"用\"归因？——四种模式",
+        "模式 A：用户级归因（一个人贴一个标签）",
+        "模式 B：时间窗口归因（核心模式，给\"事件\"找归属）",
+        "模式 C：订单自带归因 ID（最准，有兜底）",
+        "模式 D：收入/消耗的\"归因均摊\"（没有用户粒度时，按比例分摊）",
+        "三、链路全景图",
+        "四、关键结论（敲黑板）",
+        "五、归因涉及的维度（三类来源）",
+        "① 归因记录自带（来自 `ods_bs_ad_match`）",
+        "② 维表解析出来的 `cp_*` 维度（LEFT JOIN `ods_mg_campaign` / `ods_mg_optimizer`）",
+        "③ 下游关联补充的维度（归因表没有，靠关联带出）",
+        "六、归因涉及的指标（对应指标库十大类中的六大类）",
+        "维度 × 指标的典型落地",
+        "七、埋点表存在的必要性",
+        "八、时间归因窗口的时间来源",
+        "1. 窗口的\"边界\"：归因表自己的 `create_time`",
+        "2. 窗口里被判断的\"事件时间\"：取决于事件类型，三个来源",
+        "特别注意：IAA 收入不走时间窗口",
+        "附：核心代码位置速查"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dwd.dwd_ad_bs_ad_match_view",
+        "dwd.dwd_flow_app_event_all_view",
+        "dwd.dwd_trade_bs_order_view",
+        "dwd.dwd_trade_subscription_user_view",
+        "dwm.dwm_trade_user_order_1d",
+        "ods.ods_bs_ad_match"
+      ]
+    },
+    "name": "归因链路与逻辑总结",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/归因链路与逻辑总结.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "30762cb228bfc919062d557c89d35da4ac40fd975ea62aaeb496429f496d33bc",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "1434ee0853c882e56f067a5e5f7fe40f4e4debb4e1c9507333c588a941e6fd39",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "面试题 — 朱镕坤（大数据开发工程师）",
+        "一、简历深挖（项目经历）",
+        "1.1 实时数据处理平台（电信十所，2017-2018）",
+        "1.2 平台迁移与存储治理（2016-2017）",
+        "1.3 Data Mesh 与 Pipeline 平台（空中云汇，2020-2021）",
+        "1.4 元数据平台与血缘（2022-至今，核心重点）",
+        "二、架构设计（结合我们业务）",
+        "2.1 数仓分层与建模",
+        "2.2 指标与收入架构",
+        "2.3 实时数仓与一致性",
+        "2.4 数据质量与平台稳定性",
+        "2.5 综合架构设计（压轴题，建议白板 20 分钟）",
+        "三、评估表",
+        "四、红旗清单",
+        "五、面试节奏建议（60-90 分钟）"
+      ],
+      "metric_signals": [
+        "ROI",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": []
+    },
+    "name": "面试题_朱镕坤_大数据开发",
+    "source": {
+      "path": "realtimedatawarehouse/starrocks/面试题_朱镕坤_大数据开发.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "1434ee0853c882e56f067a5e5f7fe40f4e4debb4e1c9507333c588a941e6fd39",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "ads_bs_day_report_v3_血缘与指标衍生",
+    "source": {
+      "path": "realtimedatawarehouse/指标/ads_bs_day_report_v3_血缘与指标衍生.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "新增广告收入指标定义",
+    "source": {
+      "path": "realtimedatawarehouse/指标/新增广告收入指标定义.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "新增用户数指标定义",
+    "source": {
+      "path": "realtimedatawarehouse/指标/新增用户数指标定义.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [],
+      "metric_signals": [],
+      "referenced_tables": []
+    },
+    "name": "活跃用户指标定义",
+    "source": {
+      "path": "realtimedatawarehouse/指标/活跃用户指标定义.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "1c6ea95f680e18131cc1204051917e428224c6a6367f70f3ce800e95fff689a6",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "项目指标库汇总",
+        "一、用户类指标",
+        "1.1 新增用户",
+        "1.2 活跃用户",
+        "二、消耗类指标",
+        "三、收入类指标",
+        "3.1 内购收入",
+        "3.2 订阅收入",
+        "3.3 广告收入",
+        "3.4 复合收入",
+        "四、付费人数指标（bitmap）",
+        "五、广告用户数指标（bitmap）",
+        "六、退订指标",
+        "七、落地页指标",
+        "八、留存指标（01/02）",
+        "8.1 基础留存",
+        "8.2 留存天数",
+        "8.3 01 vs 02 口径对比",
+        "九、其他指标（21 专属）",
+        "9.1 会话指标",
+        "9.2 Push 推送指标",
+        "9.3 订单创建指标",
+        "9.4 广告曝光/展示指标",
+        "十、公共规则",
+        "10.1 bitmap 聚合函数",
+        "10.2 新增用户判断口径",
+        "10.3 app_name 兜底值",
+        "10.4 TikTok IAA 特殊处理",
+        "10.5 广告消耗均分逻辑",
+        "10.6 留存 app_name 归属原则"
+      ],
+      "metric_signals": [
+        "公式",
+        "口径",
+        "指标",
+        "收入",
+        "用户",
+        "留存",
+        "维度"
+      ],
+      "referenced_tables": []
+    },
+    "name": "项目指标库汇总",
+    "source": {
+      "path": "realtimedatawarehouse/指标/项目指标库汇总.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "1c6ea95f680e18131cc1204051917e428224c6a6367f70f3ce800e95fff689a6",
+      "source_type": "documentation"
+    }
+  },
+  {
+    "asset_id": "69fc202e2f5da9ba39d1b2c9ffee3ff0b6e9d639fc63cd0d6603110d57a02bb5",
+    "asset_type": "documentation",
+    "attributes": {
+      "headings": [
+        "app\\_name 字段上线操作手册",
+        "一、变更概览",
+        "二、MySQL DDL（业务测提供，此处仅供参考）",
+        "三、StarRocks DDL",
+        "四、受影响的 Flink 任务",
+        "五、Flink 操作步骤",
+        "5.1 原理说明",
+        "5.2 执行顺序",
+        "5.3 multigroup2 参数调整",
+        "六、验证 SQL",
+        "七、DWD/DIM 层视图映射关系（上线稳定后处理）",
+        "查询 SQL",
+        "八、Checklist"
+      ],
+      "metric_signals": [
+        "收入",
+        "用户",
+        "粒度",
+        "维度"
+      ],
+      "referenced_tables": [
+        "dim.dim",
+        "dwd.dwd",
+        "dwd.xxx",
+        "ods.ods",
+        "ods.ods_bs_order",
+        "ods.ods_bs_subscription_user",
+        "ods.ods_mg_ad_daily_report",
+        "ods.ods_mg_campaign",
+        "ods.ods_mg_short_play_app_relation",
+        "ods.ods_tiktok_iaa_hour_campaign_report"
+      ]
+    },
+    "name": "页面1",
+    "source": {
+      "path": "realtimedatawarehouse/页面1.md",
+      "repository": "realtimedatawarehouse",
+      "runtime_verified": false,
+      "sha256": "69fc202e2f5da9ba39d1b2c9ffee3ff0b6e9d639fc63cd0d6603110d57a02bb5",
+      "source_type": "documentation"
+    }
+  }
+]

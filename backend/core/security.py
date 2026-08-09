@@ -51,6 +51,7 @@ def create_access_token(
     user_id: str,
     username: str,
     role: str,
+    token_version: int = 0,
     expires_delta: Optional[timedelta] = None,
 ) -> str:
     expire = datetime.now(timezone.utc) + (
@@ -60,6 +61,7 @@ def create_access_token(
         "sub": user_id,
         "username": username,
         "role": role,
+        "ver": token_version,
         "exp": expire,
         "type": "access",
     }

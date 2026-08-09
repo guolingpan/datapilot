@@ -3,7 +3,8 @@ SQL dialect conversion API — powered by sqlglot.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from backend.api.auth import get_current_user
 from pydantic import BaseModel, Field
 
 import sqlglot
@@ -13,7 +14,9 @@ from backend.config import get_settings
 from backend.db.starrocks import get_starrocks
 from backend.services.sql_converter import convert_sql_text, sql_for_explain
 
-router = APIRouter(prefix="/api/learn", tags=["learn"])
+router = APIRouter(
+    prefix="/api/learn", tags=["learn"], dependencies=[Depends(get_current_user)]
+)
 
 # Dialects shown in the UI (label → sqlglot key)
 DIALECTS: list[dict] = [

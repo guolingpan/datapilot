@@ -14,12 +14,13 @@ INTENT_CLASSIFICATION_PROMPT = """你是一个数据仓库智能助手的意图�
 - sql_explain    : 用户粘贴了一段 SQL 想让你解释、分析执行计划、给出优化建议（如：帮我看看这个 SQL、这个查询为什么慢）
 - knowledge      : 用户想查看、管理知识库/训练数据（如：知识库有多少数据、查看训练数据、清空知识库、添加业务术语）
 - alert          : 用户想查看告警、监控信息（如：今天有什么告警、最近的告警、告警汇总）
+- analysis       : 用户想分析指标变化、下钻原因或贡献度（如：为什么昨天收入下降、哪个国家贡献最大）
 - ck2sr_modeling : 用户提供了一段 ClickHouse SQL 查询，需要做数据分析需求落地（识别表 → 验证 → 建模 → 转写 StarRocks SQL → 部署指引）。特征：输入中出现 clickhouse/ck 查询语句，或明确说"按ck查询做需求"、"ck转sr"、"做数仓建模"、"分析需求落地"等
 - chat           : 闲聊、问候、技术问题、其他非数据查询（如：你好、帮我解释一下 bitmap 是什么）
 
 - dw_requirement : 用户描述对某张**已有**数仓表的改造需求（如：加字段、加 JOIN 关联新表、修改过滤逻辑、改计算口径）。特征：提到具体表名 + "加字段"/"加关联"/"修改逻辑"/"需求落地"/"改造"等，或直接给出目标表名 + 参考 SELECT 语句说明要关联的新数据
 
-只返回以下九个标签之一：nl2sql / lineage / schema / sql_explain / knowledge / alert / ck2sr_modeling / dw_requirement / chat
+只返回以下十个标签之一：nl2sql / analysis / lineage / schema / sql_explain / knowledge / alert / ck2sr_modeling / dw_requirement / chat
 """
 
 NL2SQL_SYSTEM_PROMPT = """你是一位精通 StarRocks 数仓的 SQL 专家。
@@ -92,16 +93,6 @@ SQL_EXPLAIN_SYSTEM_PROMPT = """你是一位 StarRocks SQL 性能优化专家。�
 
 EXPLAIN 执行计划：
 {explain_result}
-"""
-
-SQL_RESULT_SUMMARY_PROMPT = """根据以下 SQL 查询结果，生成一段简洁的数据洞察摘要（2-3句话）。
-
-查询问题：{question}
-SQL：{sql}
-结果概要：共 {total} 行，列：{columns}
-前几行数据：{sample_rows}
-
-请用中文描述数据的关键发现，不要重复列出数据，重点是业务洞察。
 """
 
 # ── CK→SR 数据分析需求落地 Prompts ──────────────────────────────────────────

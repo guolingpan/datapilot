@@ -6,6 +6,7 @@ from httpx import ASGITransport, AsyncClient
 
 from backend.api import chat as chat_api
 from backend.models.session import Session
+from backend.tests.conftest import override_auth
 
 
 class FakeSessionStore:
@@ -14,7 +15,7 @@ class FakeSessionStore:
 
     async def get_session(self, session_id: str):
         if self.exists:
-            return Session(id=session_id, title="demo")
+            return Session(id=session_id, title="demo", user_id="test-user")
         return None
 
 
@@ -31,6 +32,7 @@ async def test_chat_stream_returns_404_when_session_not_found(monkeypatch):
 
     app = FastAPI()
     app.include_router(chat_api.router)
+    override_auth(app)
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.post(
@@ -49,6 +51,7 @@ async def test_chat_stream_returns_sse_for_existing_session(monkeypatch):
 
     app = FastAPI()
     app.include_router(chat_api.router)
+    override_auth(app)
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.post(

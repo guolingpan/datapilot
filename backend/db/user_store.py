@@ -13,7 +13,7 @@ from typing import Optional
 from uuid import uuid4
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Enum, String, Text,
+    Boolean, Column, DateTime, Enum, Integer, String, Text, text,
     select, delete,
 )
 from sqlalchemy.ext.asyncio import (
@@ -45,6 +45,7 @@ class User(UserBase):
     password_hash = Column(String(255), nullable=False)
     role          = Column(Enum("admin", "user", name="user_role_enum"), default="user", nullable=False)
     is_active     = Column(Boolean, default=True, nullable=False)
+    token_version = Column(Integer, default=0, nullable=False)
     created_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc),
                            onupdate=lambda: datetime.now(timezone.utc), nullable=False)
@@ -56,6 +57,7 @@ class User(UserBase):
             "email": self.email,
             "role": self.role,
             "is_active": self.is_active,
+            "token_version": self.token_version,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
@@ -90,6 +92,32 @@ class UserDatabaseManager:
         )
         async with self.engine.begin() as conn:
             await conn.run_sync(UserBase.metadata.create_all)
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_schema_migrations (
+                    component VARCHAR(64) NOT NULL,
+                    version INTEGER NOT NULL,
+                    applied_at VARCHAR(40) NOT NULL,
+                    PRIMARY KEY (component, version)
+                )
+            """))
+            # Compatibility migration for installations created before forced
+            # access-token revocation was introduced.
+            try:
+                await conn.execute(text(
+                    "ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0"
+                ))
+            except Exception:
+                pass
+            dialect = self.engine.dialect.name
+            insert_prefix = "INSERT OR IGNORE" if dialect == "sqlite" else "INSERT IGNORE"
+            await conn.execute(text(
+                f"{insert_prefix} INTO app_schema_migrations(component, version, applied_at) "
+                "VALUES (:component, :version, :applied_at)"
+            ), {
+                "component": "user_store",
+                "version": 2,
+                "applied_at": datetime.now(timezone.utc).isoformat(),
+            })
         logger.info("User database initialized")
 
     def get_session(self) -> AsyncSession:
@@ -210,7 +238,7 @@ async def revoke_session(session: AsyncSession, session_id: str) -> None:
 
 
 async def revoke_all_user_sessions(session: AsyncSession, user_id: str) -> None:
-    """踢人下线：吊销该用户所有 refresh token。"""
+    """Force logout: revoke refresh tokens and invalidate access tokens."""
     result = await session.execute(
         select(UserSession).where(
             UserSession.user_id == user_id,
@@ -219,6 +247,9 @@ async def revoke_all_user_sessions(session: AsyncSession, user_id: str) -> None:
     )
     for us in result.scalars():
         us.is_revoked = True
+    user = await get_user_by_id(session, user_id)
+    if user:
+        user.token_version = int(user.token_version or 0) + 1
     await session.commit()
 
 
